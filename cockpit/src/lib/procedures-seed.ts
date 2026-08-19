@@ -61,7 +61,15 @@ export const ENTITE = {
    * Google réclame.
    */
   marque: "Marnwell Studio",
-  siteWeb: "à ouvrir sur marnwellstudio.com (domaine vérifié libre le 19/08/2026)",
+  siteWeb: "https://marnwellstudio.com",
+  /**
+   * L'adresse de contact PUBLIQUE — la même sur les quatre surfaces :
+   * profil développeur Google Play, site du studio, politique de
+   * confidentialité de chaque app, et l'app elle-même. Un écart entre
+   * elles est une question d'examen offerte au store.
+   */
+  contactPublic: "contact@marnwellstudio.com",
+  suppressionCompte: "https://marnwellstudio.com/delete-account",
 } as const;
 
 export type EtapeProcedure = {
@@ -180,8 +188,9 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "site-studio",
         titre: "Ouvrir le site du studio (marnwellstudio.com)",
         detail:
-          "Le formulaire organisation demande un site web de l'entreprise. Google s'en sert pour recouper ce que Dun & Bradstreet lui répond : un site qui NOMME Marnwell LLC et porte la même adresse et le même e-mail que la Console fait tomber une question d'examen. Il doit être en ligne AVANT l'inscription.",
+          "FAIT le 19/08/2026 : https://marnwellstudio.com est en ligne (accueil, support, suppression de compte). Il nomme Marnwell LLC et porte son adresse sur CHAQUE page — c'est l'entité que Google vérifie, pas la marque.",
         qui: "humain",
+        fait: true,
         attention:
           "La vérification porte sur MARNWELL LLC, pas sur la marque : le site peut être signé « Marnwell Studio », il doit citer la dénomination légale et l'adresse. Et l'URL du serveur d'une app ne peut pas en tenir lieu — c'est le studio qu'on vérifie, pas un produit. Il porte aussi la page PUBLIQUE de suppression de compte, que Google exige de toute app gérant des comptes : elle doit s'ouvrir sans connexion.",
       },
@@ -317,8 +326,7 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "LE MÊME que celui obtenu pour Google — rien à redemander." },
       { label: "Headquarters address", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, United States" },
       { label: "Website", valeur: "https://marnwellstudio.com",
-        alerte: true,
-        aide: "À OUVRIR. Le même site que pour Google : un seul site de studio sert les deux plateformes, et l'URL du BFF d'une app ne peut pas en tenir lieu." },
+        aide: "En ligne depuis le 19/08/2026. Le même site que pour Google : un seul site de studio sert les deux plateformes, et l'URL du BFF d'une app ne peut pas en tenir lieu." },
     ],
     etapes: [
       {

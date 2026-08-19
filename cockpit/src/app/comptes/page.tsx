@@ -93,9 +93,20 @@ export default async function ComptesPage() {
             {
               label: "Site du studio",
               valeur: ENTITE.siteWeb,
-              alerte: true,
               aide:
-                "Réclamé par les DEUX plateformes, et bloquant pour l'inscription organisation. Il doit citer Marnwell LLC et son adresse : c'est l'entité qu'on vérifie, pas la marque.",
+                "En ligne. Réclamé par les DEUX plateformes. Il cite Marnwell LLC et son adresse sur chaque page : c'est l'entité qu'on vérifie, pas la marque.",
+            },
+            {
+              label: "E-mail de contact PUBLIC",
+              valeur: ENTITE.contactPublic,
+              aide:
+                "À coller tel quel dans le profil développeur. La même adresse figure déjà sur le site, dans la politique de confidentialité et dans l'app — ne jamais en saisir une autre ici.",
+            },
+            {
+              label: "URL de suppression de compte",
+              valeur: ENTITE.suppressionCompte,
+              aide:
+                "Exigée par Google pour toute app permettant de créer un compte. À déclarer dans la fiche Play de chaque app, section Sécurité des données.",
             },
           ]}
         />

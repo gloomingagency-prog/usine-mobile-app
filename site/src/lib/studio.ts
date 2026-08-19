@@ -29,11 +29,15 @@ export const ENTITE = {
  * un écart entre les deux est une question d'examen gratuite. Une seule
  * constante, donc, pour toutes les pages.
  *
- * À BASCULER vers contact@marnwellstudio.com dès que le domaine et la
- * boîte existent — mais jamais avant : une adresse qui rebondit pendant
- * la vérification coûte plus cher qu'une adresse modeste qui répond.
+ * Basculée le 19/08/2026, après vérification que le domaine était
+ * enregistré ET que la messagerie répondait (MX ionos.fr et SPF publiés).
+ * On ne l'avait pas posée avant : une adresse qui rebondit pendant la
+ * vérification coûte plus cher qu'une adresse modeste qui répond.
  */
-export const CONTACT = 'gloomingagency@gmail.com';
+export const CONTACT = 'contact@marnwellstudio.com';
+
+/** L'adresse du site, telle qu'elle sera déclarée aux deux stores. */
+export const SITE = 'https://marnwellstudio.com';
 
 export type App = {
   slug: string;
