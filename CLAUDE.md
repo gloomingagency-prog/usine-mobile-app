@@ -82,6 +82,24 @@ l'argent.**
     Rien de dérivé n'est stocké : on recalcule, sinon deux vérités
     dérivent.
 
+13. **Tout ce que le PROPRIÉTAIRE doit faire s'écrit dans le COCKPIT,
+    jamais seulement dans une réponse de conversation.** Une marche à
+    suivre, une valeur à coller, un choix de formulaire, un piège à
+    éviter : si c'est un geste humain, sa place est dans
+    `cockpit/src/lib/procedures-seed.ts` — étapes et valeurs copiables —
+    parce que le cockpit se consulte au téléphone, là où le geste se
+    fait.
+    Deux fois le même incident le 2026-08-19 : le cheminement du
+    formulaire D-U-N-S puis le choix du numéro de téléphone livrés en
+    conversation. Résultat du premier : « Marwell Studio » saisi à la
+    main dans le moteur de Dun & Bradstreet — une faute de frappe ET la
+    marque au lieu de la dénomination légale, sur le formulaire qui
+    commande toute la chaîne du store.
+    Une conversation défile et se perd ; une valeur copiable ne se
+    retape pas. Le test avant de répondre : « est-ce que l'utilisateur
+    devra relire ce message pour agir ? » Si oui, ça va au cockpit
+    D'ABORD, et la réponse ne fait qu'y renvoyer.
+
 ## Décisions actées (détail : cockpit /decisions et docs/planning/)
 
 Portfolio propre (D1) · Google d'abord, compte organisation D-U-N-S,
