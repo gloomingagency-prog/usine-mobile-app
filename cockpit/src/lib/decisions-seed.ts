@@ -94,6 +94,17 @@ export const DECISIONS_SEED: DecisionSeed[] = [
     commentaire: "Confiance déléguée par l'utilisateur (2026-08-11).",
   },
   {
+    id: "D10",
+    titre: "Conformité : ce qui bloque le store, et ce qui tourne en parallèle",
+    detail:
+      "Un audit juridique du 2026-08-19 a listé une quinzaine de manques (RGPD art. 13 et 27, COPPA, Kids Category Apple, Data safety Google). Tout traiter avant de publier repousse le lancement de plusieurs semaines pour un studio d'une personne, sans revenus et sans utilisateurs.",
+    proposition:
+      "DÉCOUPER, et non reporter — le reste tourne en parallèle après la mise en ligne, sinon l'app n'atteint jamais le store. PHASE 1, bloquante, parce que l'examinateur la vérifie AVANT publication : téléphone d'entreprise (exigé mot pour mot par COPPA), politique de confidentialité en anglais servie sur marnwellstudio.com, cohérence formulaire Data safety ↔ politique, décision de tranche d'âge Apple (la Kids Category s'arrête à 11 ans, pas 12), retrait de PostHog et du code Stripe mort, fermeture de /api/health, note de revue Apple sur Sentry. PHASE 2, déclenchée par un ÉVÉNEMENT et jamais par une date : premier euro encaissé → représentant UE (art. 27) ; première demande d'un parent sur ses données OU 1 000 utilisateurs UE → AIPD ; avant toute réactivation d'un espace où une IA répond → avocat, non négociable ; deuxième app publiée → relecture complète.",
+    statut: "decidee",
+    commentaire:
+      "Décidé par l'utilisateur le 2026-08-19. Le raisonnement qui tranche : ce ne sont pas les mêmes contrôleurs ni le même calendrier. Un régulateur met en demeure avec un délai ; un store SUSPEND le compte, et un compte organisation non transférable, avec sa vérification D&B derrière, ne se refait pas. Réserve maintenue : les données d'ENFANTS sont la seule catégorie où les régulateurs ne font pas de proportionnalité et où la plainte d'un seul parent suffit — d'où le déclencheur « première demande d'un parent » en plus du seuil de volume.",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",
