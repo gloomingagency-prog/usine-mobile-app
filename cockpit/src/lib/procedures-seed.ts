@@ -140,6 +140,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "L'associé unique se compte lui-même. Zéro ferait douter de l'activité réelle." },
       { label: "Numéro fiscal fédéral (EIN)", valeur: "en cours d'obtention auprès de l'IRS", alerte: true,
         aide: "Nécessaire au PROFIL DE PAIEMENT, pas à la création du compte. Le conserver dans un gestionnaire de mots de passe." },
+      { label: "Doing Business As (D&B)", valeur: "LAISSER VIDE", alerte: true,
+        aide: "Le formulaire l'exige : « Must have DBA Certificate registered with the state or county ». Aucun DBA n'a été déposé. Y écrire « Marnwell Studio » serait une déclaration inexacte sur un formulaire recoupé. Et c'est inutile : Google Play n'exige PAS de DBA pour afficher un nom développeur différent de la dénomination légale — « Marnwell Studio » se saisit dans la Play Console, pas chez D&B." },
       { label: "Principal Title (D&B)", valeur: "Owner",
         aide: "Repli si absent du menu : « Managing Member », puis « Member » — le terme exact de l'Operating Agreement, qui ne connaît qu'un rôle : « the initial Member ». JAMAIS President, CEO ni Director : ce sont des titres de société par actions, absents de vos statuts." },
       { label: "Principal Name (D&B)", valeur: "nom légal complet, orthographe des statuts", alerte: true,
@@ -187,6 +189,15 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "Le champ « Business Name » attend la DÉNOMINATION LÉGALE — « MARNWELL LLC » —, jamais la marque « Marnwell Studio », qui n'existe dans aucun registre et se saisira plus tard dans la Play Console. Un nom qui ne correspond à rien crée un dossier fantôme, et un doublon est long à faire fusionner pendant que Google refuse. Vérifier aussi l'orthographe : MARNWELL prend un N après le R (piège vécu le 19/08/2026, « Marwell » saisi à la main).",
+      },
+      {
+        code: "duns-type-entite",
+        titre: "Vérifier le TYPE D'ENTITÉ à chaque écran du formulaire",
+        detail:
+          "Le parcours D&B affiche par endroits « Provide the information that best represents you as a Sole Proprietor ». Marnwell LLC n'en est PAS une : c'est une single-member LLC, structure juridiquement distincte. Le type d'entité doit être « Limited Liability Company » partout où il se choisit. Si un écran ne propose que « Sole Proprietor », c'est le mauvais parcours — revenir en arrière.",
+        qui: "humain",
+        attention:
+          "Une fiche D&B enregistrée en entreprise individuelle porte la mauvaise forme juridique. Google recoupe ensuite « Limited Liability Company » contre ce que D&B lui répond : l'écart fait échouer la vérification d'organisation APRÈS des semaines d'attente, et la corriger chez D&B en ajoute d'autres. C'est le champ le plus coûteux à se tromper de tout le formulaire.",
       },
       {
         code: "duns-express",
