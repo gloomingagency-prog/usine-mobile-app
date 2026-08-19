@@ -105,6 +105,17 @@ export const DECISIONS_SEED: DecisionSeed[] = [
       "Décidé par l'utilisateur le 2026-08-19. Le raisonnement qui tranche : ce ne sont pas les mêmes contrôleurs ni le même calendrier. Un régulateur met en demeure avec un délai ; un store SUSPEND le compte, et un compte organisation non transférable, avec sa vérification D&B derrière, ne se refait pas. Réserve maintenue : les données d'ENFANTS sont la seule catégorie où les régulateurs ne font pas de proportionnalité et où la plainte d'un seul parent suffit — d'où le déclencheur « première demande d'un parent » en plus du seuil de volume.",
   },
   {
+    id: "D11",
+    titre: "Comptes personnels d'abord, puis transfert ? — ÉCARTÉ",
+    detail:
+      "Proposition examinée le 2026-08-19 : ouvrir un compte Google Play PERSONNEL et un compte Apple INDIVIDUAL tout de suite, publier, encaisser, puis créer les comptes organisation et transférer les apps — pour éviter d'attendre le D-U-N-S et de payer l'option accélérée.",
+    proposition:
+      "ÉCARTÉE. Règle vérifiée sur la page officielle de Google : « Developers with personal accounts created after November 13, 2023, must run a closed test for their app with a minimum of 12 testers who have been opted in continuously for at least 14 days » — et elle ne vise PAS les comptes organisation. Un compte personnel neuf ne peut donc pas publier, et trouver 12 testeurs inscrits sans interruption pendant 14 jours prend plus longtemps que d'attendre le D-U-N-S, alors que le canal des 100 premiers parents manque encore. S'y ajoutent : 25 $ + 99 $/an pour des comptes destinés à l'abandon, des revenus qui tomberaient sur un profil de paiement PERSONNEL alors que la LLC existe précisément pour encaisser, et deux comptes développeur sous une même identité — le seul risque vraiment irréversible du dossier. La prémisse « l'app est déjà prête » est fausse : phase 1 de conformité inachevée, aucune fiche store, pipeline de contenu en construction.",
+    statut: "decidee",
+    commentaire:
+      "Ce qui SURVIT de la proposition : ne pas payer l'accélération. La page D-U-N-S d'Apple écrit « please allow up to 5 business days » puis « Expediting your D-U-N-S Number creation process will not shorten this waiting period ». Les 30 jours ouvrés de D&B sont un plafond contractuel, pas le délai observé. La recommandation antérieure de payer sous ~250 $ reposait sur ce plafond et n'avait pas été vérifiée : elle est retirée (voir procédure google-play-organisation, étape duns-express).",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",
