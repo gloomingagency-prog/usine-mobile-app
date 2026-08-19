@@ -8,18 +8,47 @@
 // Ce n'est pas une duplication du cockpit : le cockpit porte la
 // viabilité, les coûts, les décisions. Ce fichier ne porte que la FACE
 // PUBLIQUE, qui n'existe nulle part ailleurs.
+import { EN } from './textes.en';
+import { FR } from './textes.fr';
+import type { Lang, Textes } from './textes';
+
+/** Le dictionnaire de la langue demandée. */
+export const T = (lang: Lang): Textes => (lang === 'fr' ? FR : EN);
+
+/** Une valeur qui existe dans les deux langues. */
+export type Bilingue = Record<Lang, string>;
 
 /**
  * L'entité juridique. Elle est écrite ici PARCE QUE c'est elle qu'on
  * vérifie : Google et Apple recoupent ce site avec ce que Dun &
  * Bradstreet leur répond sur Marnwell LLC. Un site signé seulement
  * « Marnwell Studio » ne prouverait rien.
+ *
+ * Les identifiants d'État y figurent en clair : ils sont publics au
+ * registre du Nouveau-Mexique, et les donner épargne une question à
+ * l'examen. Le nom de l'associé gérant aussi — des mentions légales
+ * sans directeur de la publication nommé ne valent rien en France.
  */
 export const ENTITE = {
   marque: 'Marnwell Studio',
   denomination: 'Marnwell LLC',
-  forme: 'a limited liability company registered in New Mexico, United States',
+  forme: {
+    en: 'a limited liability company registered in New Mexico, United States',
+    fr: 'société à responsabilité limitée de droit du Nouveau-Mexique, États-Unis',
+  } as Bilingue,
+  formeDetaillee: {
+    en: 'Single-member limited liability company (LLC)',
+    fr: 'Société à responsabilité limitée à associé unique (LLC)',
+  } as Bilingue,
+  etat: {
+    en: 'New Mexico, United States',
+    fr: 'Nouveau-Mexique, États-Unis',
+  } as Bilingue,
+  idEtat: '0008118714',
+  numeroDepot: '3273477',
   adresse: '15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, United States',
+  agentEnregistre: 'Registered Agents Inc — 1209 Mountain Road Pl NE, Ste R, Albuquerque, NM 87110',
+  gerant: 'Mehdi Faid',
 } as const;
 
 /**
@@ -36,14 +65,14 @@ export const ENTITE = {
  */
 export const CONTACT = 'contact@marnwellstudio.com';
 
-/** L'adresse du site, telle qu'elle sera déclarée aux deux stores. */
+/** L'adresse du site, telle qu'elle est déclarée aux deux stores. */
 export const SITE = 'https://marnwellstudio.com';
 
 export type App = {
   slug: string;
   nom: string;
-  promesse: string;
-  public: string;
+  promesse: Bilingue;
+  public: Bilingue;
   /** Emoji tenant lieu d'icône : aucun fichier externe à charger. */
   embleme: string;
   /**
@@ -69,9 +98,14 @@ export const APPS: App[] = [
   {
     slug: 'promptlandia',
     nom: 'PromptLandia',
-    promesse:
-      'Playful lessons that teach children how to ask an AI for what they actually want — and how to doubt the answer it gives back.',
-    public: 'children aged 6 to 12, alongside a parent',
+    promesse: {
+      en: 'Playful lessons that teach children how to ask an AI for what they actually want — and how to doubt the answer it gives back.',
+      fr: 'Des leçons ludiques qui apprennent aux enfants à demander à une IA ce qu’ils veulent vraiment — et à douter de ce qu’elle répond.',
+    },
+    public: {
+      en: 'children aged 6 to 12, alongside a parent',
+      fr: 'les enfants de 6 à 12 ans, accompagnés d’un parent',
+    },
     embleme: '✨',
     // #6366f1 — la primaire consignée dans meta.identite de l'app.
     lueur: '#6366f1',
@@ -79,3 +113,5 @@ export const APPS: App[] = [
     store: null,
   },
 ];
+
+export type { Lang, Textes };

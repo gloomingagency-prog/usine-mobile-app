@@ -604,3 +604,67 @@ h2 {
     transition: none;
   }
 }
+
+/* ------------------------------------------------- ajouts bilingues */
+
+/* La bascule de langue se distingue des rubriques : ce n'est pas une
+   page de plus, c'est le même site dans une autre langue. */
+.bandeau nav a.langue {
+  border: 1px solid var(--bord);
+  color: var(--encre);
+}
+
+/* Une carte entièrement cliquable — pour l'index des pages légales, où
+   le titre seul ferait une cible minuscule au pouce. */
+a.carte-lien {
+  display: block;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+a.carte-lien:hover {
+  border-color: var(--bord-vif);
+  transform: translateY(-2px);
+}
+
+a.carte-lien h3 {
+  color: var(--encre);
+}
+
+/* Mentions légales : libellé à gauche, valeur à droite, et l'un
+   au-dessus de l'autre dès que la place manque. */
+.ligne-legale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+  font-size: 15.5px;
+}
+
+.ligne-legale > span:first-child,
+.ligne-legale > .doux {
+  flex: 0 0 190px;
+  font-size: 14px;
+}
+
+.ligne-legale > *:last-child {
+  flex: 1 1 240px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .ligne-legale > span:first-child {
+    flex-basis: 100%;
+  }
+  /* Quatre rubriques plus la bascule ne tiennent pas sur une ligne de
+     téléphone : le bandeau passe en colonne plutôt que de déborder. */
+  .bandeau {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bandeau nav {
+    flex-wrap: wrap;
+    margin-left: -14px;
+  }
+}
