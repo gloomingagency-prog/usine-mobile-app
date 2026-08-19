@@ -178,11 +178,10 @@ export const EN: Textes = {
       depotLabel: 'Filing number',
       siegeLabel: 'Registered address',
       agentLabel: 'Registered agent',
-      gerantLabel: 'Managing member',
       contactLabel: 'Contact',
       publicationTitre: 'Publication',
       publicationCorps:
-        'This site is published by the company named above, which is also the publisher of every app listed on it. The managing member is responsible for its content.',
+        'This site is published by the company named above, which is also the publisher of every app listed on it, and is responsible for its content.',
       hebergeurTitre: 'Hosting',
       hebergeurCorps:
         'This site is hosted by Vercel Inc., San Francisco, California, United States (vercel.com). Application data is stored in Frankfurt, Germany.',

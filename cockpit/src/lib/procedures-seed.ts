@@ -129,8 +129,19 @@ export const PROCEDURES: ProcedureSeed[] = [
       { label: "State ID number", valeur: "0008118714" },
       { label: "Authorized representative", valeur: "Mehdi Faid",
         aide: "Associé unique, 100 % — c'est vous qui avez autorité pour créer le compte." },
+      { label: "Recherche D&B (nom à taper)", valeur: "MARNWELL",
+        aide: "VOLONTAIREMENT court, sans « LLC » ni « Studio ». Le moteur de D&B est littéral : chercher « Marnwell Studio » ne trouverait pas une fiche enregistrée « MARNWELL LLC », et on conclurait à tort qu'il n'y a pas de doublon." },
+      { label: "Company website", valeur: "https://marnwellstudio.com",
+        aide: "En ligne et vérifié. Le même dans D&B, dans la Play Console et chez Apple." },
+      { label: "Business email", valeur: "contact@marnwellstudio.com",
+        aide: "La MÊME adresse partout : site, D&B, profil développeur public. Un écart est une question d'examen offerte." },
+      { label: "Year business started", valeur: "2026" },
+      { label: "Number of employees", valeur: "1",
+        aide: "L'associé unique se compte lui-même. Zéro ferait douter de l'activité réelle." },
       { label: "Numéro fiscal fédéral (EIN)", valeur: "en cours d'obtention auprès de l'IRS", alerte: true,
         aide: "Nécessaire au PROFIL DE PAIEMENT, pas à la création du compte. Le conserver dans un gestionnaire de mots de passe." },
+      { label: "D-U-N-S Number", valeur: "à reporter dès attribution", alerte: true,
+        aide: "À coller ici dès réception : le MÊME numéro servira ensuite pour Apple, rien à redemander." },
     ],
     etapes: [
       {
@@ -153,11 +164,23 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "duns-demande",
         titre: "Demander le numéro D-U-N-S",
         detail:
-          "Gratuit, auprès de Dun & Bradstreet. La Play Console affiche aussi un lien de demande DANS son formulaire d'inscription, à l'étape D-U-N-S : le prendre de préférence, il est rattaché à votre demande Google. Recopier la fiche d'identité ci-dessus à l'identique — les valeurs ci-dessous sont prêtes à coller.",
+          "Gratuit, auprès de Dun & Bradstreet. La Play Console affiche aussi un lien de demande DANS son formulaire d'inscription, à l'étape D-U-N-S : le prendre de préférence, il est rattaché à votre demande Google. Le cheminement complet du formulaire est à l'étape suivante, et TOUTES les valeurs à coller sont dans la fiche ci-dessus — ne rien retaper à la main.",
         qui: "humain",
         lien: "https://www.dnb.com/duns-number/get-a-duns.html",
         attention:
           "Marnwell LLC a été constituée en juillet 2026 : Dun & Bradstreet n'en a probablement aucune trace, la demande part donc de zéro. Vérifier quand même dans son outil de recherche — un doublon bloque la vérification. Attendez-vous aussi à ce que Google demande des justificatifs supplémentaires : une société récente, à une adresse de domiciliation, attire l'examen.",
+      },
+      {
+        code: "duns-formulaire",
+        titre: "Le formulaire D&B, écran par écran",
+        detail:
+          "1. « Get a D-U-N-S Number » → région : AMERICAS, puis United States. Le critère est le pays d'IMMATRICULATION de la société, pas votre lieu de résidence : Marnwell LLC est américaine. " +
+          "2. « Select Your Business » → « I'm a Google developer ». Ce parcours est co-conçu par Google et D&B : traitement prioritaire, et un numéro renvoyé dans un format que la Play Console sait recouper. « General purposes » vous met dans la file standard, sans ce rattachement. " +
+          "3. Écran de recherche → ZIP 91403, et pour le nom taper seulement MARNWELL. " +
+          "4. Aucun résultat (attendu) → poursuivre vers la création, et remplir avec les valeurs ci-dessus, dans l'ordre où elles y figurent.",
+        qui: "humain",
+        attention:
+          "Le champ « Business Name » attend la DÉNOMINATION LÉGALE — « MARNWELL LLC » —, jamais la marque « Marnwell Studio », qui n'existe dans aucun registre et se saisira plus tard dans la Play Console. Un nom qui ne correspond à rien crée un dossier fantôme, et un doublon est long à faire fusionner pendant que Google refuse. Vérifier aussi l'orthographe : MARNWELL prend un N après le R (piège vécu le 19/08/2026, « Marwell » saisi à la main).",
       },
       {
         code: "duns-attente",

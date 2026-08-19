@@ -143,7 +143,6 @@ export function Mentions({ lang }: { lang: Lang }) {
         <Ligne label={t.depotLabel} valeur={ENTITE.numeroDepot} />
         <Ligne label={t.siegeLabel} valeur={ENTITE.adresse} />
         <Ligne label={t.agentLabel} valeur={ENTITE.agentEnregistre} />
-        <Ligne label={t.gerantLabel} valeur={ENTITE.gerant} />
         <p className="ligne-legale">
           <span className="doux">{t.contactLabel}</span>
           <a href={`mailto:${CONTACT}`}>{CONTACT}</a>

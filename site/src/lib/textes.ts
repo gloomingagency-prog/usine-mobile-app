@@ -116,7 +116,6 @@ export type Textes = {
       depotLabel: string;
       siegeLabel: string;
       agentLabel: string;
-      gerantLabel: string;
       contactLabel: string;
       publicationTitre: string;
       publicationCorps: string;

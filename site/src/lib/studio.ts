@@ -26,8 +26,16 @@ export type Bilingue = Record<Lang, string>;
  *
  * Les identifiants d'État y figurent en clair : ils sont publics au
  * registre du Nouveau-Mexique, et les donner épargne une question à
- * l'examen. Le nom de l'associé gérant aussi — des mentions légales
- * sans directeur de la publication nommé ne valent rien en France.
+ * l'examen.
+ *
+ * Le nom de l'associé gérant, LUI, n'y figure PAS — retiré le
+ * 19/08/2026. Je l'avais publié en invoquant l'obligation française de
+ * nommer un directeur de la publication : elle ne s'applique pas à une
+ * société américaine, et surtout ce n'était pas à moi d'exposer une
+ * donnée personnelle sans la demander. Ni Google ni Apple ne réclament
+ * un nom de personne sur le site : ils vérifient une ENTREPRISE.
+ * Règle qui en découle : aucune donnée personnelle ne part sur une
+ * surface publique sans que le propriétaire l'ait explicitement voulu.
  */
 export const ENTITE = {
   marque: 'Marnwell Studio',
@@ -48,7 +56,6 @@ export const ENTITE = {
   numeroDepot: '3273477',
   adresse: '15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, United States',
   agentEnregistre: 'Registered Agents Inc — 1209 Mountain Road Pl NE, Ste R, Albuquerque, NM 87110',
-  gerant: 'Mehdi Faid',
 } as const;
 
 /**

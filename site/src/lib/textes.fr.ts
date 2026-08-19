@@ -187,11 +187,10 @@ export const FR: Textes = {
       depotLabel: 'Numéro de dépôt',
       siegeLabel: 'Adresse du siège',
       agentLabel: 'Agent enregistré',
-      gerantLabel: 'Associé gérant',
       contactLabel: 'Contact',
       publicationTitre: 'Directeur de la publication',
       publicationCorps:
-        'Ce site est édité par la société ci-dessus, qui édite également chacune des applications qui y figurent. L’associé gérant est responsable de son contenu.',
+        'Ce site est édité par la société ci-dessus, qui édite également chacune des applications qui y figurent, et qui est responsable de son contenu.',
       hebergeurTitre: 'Hébergement',
       hebergeurCorps:
         'Ce site est hébergé par Vercel Inc., San Francisco, Californie, États-Unis (vercel.com). Les données des applications sont stockées à Francfort, en Allemagne.',
