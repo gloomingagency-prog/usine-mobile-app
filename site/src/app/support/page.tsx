@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function Support() {
   return (
-    <>
+    <div className="page">
       <h1>Support</h1>
       <p className="chapeau">
         A person reads every message, and answers. There is no ticket number and no chatbot.
@@ -27,7 +27,7 @@ export default function Support() {
         <p>
           <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
         </p>
-        <p style={{ color: 'var(--texte-doux)' }}>
+        <p className="doux">
           Telling us which app you use, and what happened just before the problem, saves a round
           trip.
         </p>
@@ -70,13 +70,13 @@ export default function Support() {
       </div>
 
       <h2>Privacy</h2>
-      <ul className="engagements">
+      <ul className="doux">
         {APPS.map((app) => (
           <li key={app.slug}>
             {app.nom} — <a href={app.confidentialite}>privacy policy</a>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

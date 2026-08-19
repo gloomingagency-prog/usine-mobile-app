@@ -1,149 +1,606 @@
-/* Un seul fichier de style, aucune police ni feuille distante : le site
-   doit s'afficher entièrement même derrière un réseau qui bloque les
-   CDN — c'est le cas de certains réseaux d'entreprise, et un
-   examinateur qui voit une page cassée ne cherche pas pourquoi. */
+/* SYSTÈME VISUEL DU STUDIO
+ *
+ * Il n'est pas inventé : il DÉRIVE de l'identité du portfolio, telle
+ * qu'elle est consignée dans le cockpit (`apps.meta.identite`) —
+ * palette nuit profonde, spectre indigo → violet → rose, ton « joyeux,
+ * chaleureux, curieux, jamais scolaire ». Le studio doit ressembler à
+ * ce qu'il fabrique, sinon la première app dément la page d'accueil.
+ *
+ * Deux contraintes tenues :
+ *   1. AUCUNE ressource distante — ni police, ni image, ni feuille de
+ *      style. Tout est CSS et SVG en ligne. Un réseau qui bloque les CDN
+ *      ne doit pas montrer une page cassée à un examinateur de store.
+ *   2. Le mouvement est un ORNEMENT : il se coupe entièrement sous
+ *      `prefers-reduced-motion`, et rien d'utile n'en dépend.
+ */
 
 :root {
-  --fond: #fbfaf7;
-  --fond-carte: #ffffff;
-  --bord: #e7e3da;
-  --texte: #1a1a24;
-  --texte-doux: #55525f;
-  --accent: #4f46e5;
-  --accent-doux: #eef0ff;
-}
+  /* Nuit — la même base que l'app. Le site s'assume sombre : c'est
+     l'univers du portfolio, pas un thème parmi deux. */
+  --nuit: #05050b;
+  --nuit-2: #0b0b16;
+  --voile: rgba(255, 255, 255, 0.055);
+  --bord: rgba(255, 255, 255, 0.1);
+  --bord-vif: rgba(255, 255, 255, 0.18);
 
-/* Le thème sombre suit l'appareil : aucun sélecteur à cliquer, donc
-   aucun état à retenir. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #0b0b10;
-    --fond-carte: #14141c;
-    --bord: #26262f;
-    --texte: #f4f3f7;
-    --texte-doux: #a5a3af;
-    --accent: #a5b4fc;
-    --accent-doux: #1b1b2c;
-  }
+  --encre: #f7f6fb;
+  --encre-douce: #b6b3c6;
+  --encre-faible: #7d7a8d;
+
+  --indigo: #6366f1;
+  --violet: #8b5cf6;
+  --rose: #ec4899;
+  --miel: #fbbf24;
+
+  --rayon: 20px;
+  --large: 1080px;
+  --lisible: 720px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background: var(--fond);
-  color: var(--texte);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--nuit);
+  color: var(--encre);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
   line-height: 1.65;
-  /* Le contenu ne dépasse jamais en largeur : le site se lit d'abord
-     sur un téléphone, y compris par l'examinateur. */
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
 }
 
-.bandeau,
-main,
-.pied {
-  max-width: 760px;
+/* ---------------------------------------------------------- aurore */
+/* Trois halos flous qui dérivent lentement. C'est le seul « décor » du
+   site, et il ne coûte aucune image. */
+
+.aurore {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurore span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+}
+
+.aurore span:nth-child(1) {
+  width: 46vw;
+  height: 46vw;
+  min-width: 320px;
+  min-height: 320px;
+  top: -12vw;
+  left: -8vw;
+  background: var(--indigo);
+  animation: derive 26s ease-in-out infinite;
+}
+
+.aurore span:nth-child(2) {
+  width: 38vw;
+  height: 38vw;
+  min-width: 260px;
+  min-height: 260px;
+  top: 6vw;
+  right: -10vw;
+  background: var(--rose);
+  opacity: 0.32;
+  animation: derive 32s ease-in-out infinite reverse;
+}
+
+.aurore span:nth-child(3) {
+  width: 42vw;
+  height: 42vw;
+  min-width: 280px;
+  min-height: 280px;
+  top: 62vh;
+  left: 24vw;
+  background: var(--violet);
+  opacity: 0.26;
+  animation: derive 38s ease-in-out infinite;
+}
+
+@keyframes derive {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+  66% { transform: translate3d(-4vw, 7vh, 0) scale(0.94); }
+}
+
+/* -------------------------------------------------------- ossature */
+
+.enveloppe {
+  max-width: var(--large);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
 .bandeau {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
   align-items: center;
   justify-content: space-between;
-  padding-top: 26px;
-  padding-bottom: 26px;
+  gap: 16px;
+  padding: 22px 0;
 }
 
 .marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 800;
   font-size: 17px;
-  color: var(--texte);
-  text-decoration: none;
   letter-spacing: -0.2px;
+  text-decoration: none;
 }
 
 .bandeau nav {
   display: flex;
-  gap: 18px;
+  gap: 8px;
+}
+
+.bandeau nav a {
+  padding: 8px 14px;
+  border-radius: 99px;
   font-size: 15px;
+  font-weight: 600;
+  color: var(--encre-douce);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.bandeau nav a:hover {
+  background: var(--voile);
+  color: var(--encre);
+}
+
+/* ------------------------------------------------------------ hero */
+
+.hero {
+  padding: 44px 0 8px;
+  max-width: 860px;
+}
+
+.sourcil {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+  border: 1px solid var(--bord);
+  border-radius: 99px;
+  padding: 6px 14px;
+  margin-bottom: 26px;
 }
 
 h1 {
-  font-size: clamp(28px, 6vw, 38px);
-  letter-spacing: -0.6px;
-  margin: 18px 0 10px;
+  font-size: clamp(38px, 7.2vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -2px;
+  font-weight: 850;
+  margin: 0 0 22px;
 }
 
-h2 {
-  font-size: 20px;
-  margin: 36px 0 10px;
+/* Le mot qui porte la promesse prend le spectre du portfolio. */
+.eclat {
+  background: linear-gradient(100deg, var(--indigo), var(--violet) 45%, var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .chapeau {
-  font-size: 18px;
-  color: var(--texte-doux);
+  font-size: clamp(18px, 2.4vw, 21px);
+  line-height: 1.6;
+  color: var(--encre-douce);
+  max-width: 640px;
+  margin: 0 0 30px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
+}
+
+.bouton-plein {
+  background: linear-gradient(100deg, var(--indigo), var(--violet));
+  color: #fff;
+  box-shadow: 0 10px 30px -12px var(--indigo);
+}
+
+.bouton-plein:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px -12px var(--indigo);
+}
+
+.bouton-vide {
+  border-color: var(--bord-vif);
+  color: var(--encre);
+}
+
+.bouton-vide:hover {
+  background: var(--voile);
+}
+
+/* ------------------------------------- la phrase qui s'assemble */
+/* Motif consigné dans l'identité : « des pièces de puzzle qui
+   s'assemblent en une phrase ». C'est aussi, littéralement, ce que
+   l'app enseigne — formuler une demande claire. On montre donc le
+   savoir-faire au lieu de le décrire, et sans jamais dessiner une
+   interface de conversation (cliché explicitement écarté). */
+
+.atelier {
+  margin: 40px 0 0;
+  padding: 26px;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, var(--voile), transparent);
+  backdrop-filter: blur(6px);
+}
+
+.atelier-titre {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--encre-faible);
+  margin: 0 0 16px;
+}
+
+.morceaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.morceau {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 700;
+  border: 1px solid var(--bord-vif);
+  background: rgba(255, 255, 255, 0.04);
+  animation: encastre 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+}
+
+.morceau:nth-child(1) { animation-delay: 0.15s; color: #c7d2fe; border-color: rgba(99, 102, 241, 0.5); }
+.morceau:nth-child(2) { animation-delay: 0.45s; color: #ddd6fe; border-color: rgba(139, 92, 246, 0.5); }
+.morceau:nth-child(3) { animation-delay: 0.75s; color: #fbcfe8; border-color: rgba(236, 72, 153, 0.5); }
+.morceau:nth-child(4) { animation-delay: 1.05s; color: #fde68a; border-color: rgba(251, 191, 36, 0.5); }
+
+@keyframes encastre {
+  from { opacity: 0; transform: translateY(14px) rotate(-4deg) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.atelier-note {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: var(--encre-douce);
+}
+
+/* ----------------------------------------------------------- blocs */
+
+/* Une bande VIDE de près de trois cents pixels séparait le hero du
+   premier bloc : sur un fond nocturne, ça ne se lit pas comme de la
+   respiration mais comme la fin de la page. */
+section {
+  padding: 46px 0;
+}
+
+h2 {
+  font-size: clamp(26px, 3.6vw, 34px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.intro-bloc {
+  color: var(--encre-douce);
+  max-width: var(--lisible);
+  margin: 0 0 28px;
+}
+
+/* -------------------------------------------------------- portfolio */
+
+.vitrine {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+}
+
+@media (max-width: 560px) {
+  .vitrine {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  border: 1px solid var(--bord);
+  border-radius: 26px;
+  padding: 30px;
+  background: var(--nuit-2);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+/* Avec UNE seule app, la grille étirait la carte en bandeau presque
+   vide — un catalogue d'une ligne qui avait l'air d'un catalogue
+   manquant. La carte porte donc une vignette à sa gauche : elle occupe
+   la largeur avec une intention, et la mise en page tiendra encore à
+   quatre apps. */
+.app-vignette {
+  flex: 0 0 132px;
+  height: 132px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 54px;
+  line-height: 1;
+  border: 1px solid var(--bord-vif);
+  background:
+    radial-gradient(circle at 30% 25%, var(--lueur, var(--indigo)), transparent 70%),
+    rgba(255, 255, 255, 0.04);
+}
+
+.app-corps {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+@media (max-width: 620px) {
+  .app {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .app-vignette {
+    flex-basis: 100px;
+    height: 100px;
+    font-size: 42px;
+  }
+}
+
+.app:hover {
+  transform: translateY(-3px);
+  border-color: var(--bord-vif);
+}
+
+/* La lueur reprend les couleurs de l'app elle-même : chaque fiche du
+   portfolio portera les siennes, sans style écrit en dur ici. */
+.app::before {
+  content: '';
+  position: absolute;
+  inset: -40% 30% 55% -20%;
+  background: radial-gradient(circle, var(--lueur, var(--indigo)), transparent 68%);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.app > * {
+  position: relative;
+}
+
+.app h3 {
+  font-size: 25px;
+  letter-spacing: -0.6px;
   margin: 0 0 8px;
 }
 
-.carte {
-  background: var(--fond-carte);
+.app p {
+  color: var(--encre-douce);
+  margin: 0 0 12px;
+}
+
+.app-public {
+  font-size: 14px;
+  color: var(--encre-faible);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--bord-vif);
+  color: var(--encre-douce);
+}
+
+.app-liens {
+  margin-top: 18px;
+  font-size: 15px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.app-liens a {
+  color: var(--encre-douce);
+  text-decoration: none;
+  border-bottom: 1px solid var(--bord-vif);
+  padding-bottom: 1px;
+}
+
+.app-liens a:hover {
+  color: var(--encre);
+}
+
+/* ------------------------------------------------------- promesses */
+
+.promesses {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.promesse {
   border: 1px solid var(--bord);
-  border-radius: 16px;
-  padding: 20px;
+  border-radius: var(--rayon);
+  padding: 24px;
+  background: linear-gradient(180deg, var(--voile), transparent);
+}
+
+.promesse h3 {
+  font-size: 18px;
+  margin: 0 0 6px;
+  letter-spacing: -0.3px;
+}
+
+.promesse p {
+  margin: 0;
+  color: var(--encre-douce);
+  font-size: 15.5px;
+}
+
+.puce {
+  display: block;
+  width: 26px;
+  height: 3px;
+  border-radius: 99px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, var(--indigo), var(--rose));
+}
+
+/* --------------------------------------------- pages de contenu */
+
+.page {
+  max-width: var(--lisible);
+  padding: 40px 0 20px;
+}
+
+.page h1 {
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.page h2 {
+  font-size: 21px;
+  margin: 38px 0 10px;
+}
+
+.page ul {
+  padding-left: 20px;
+  color: var(--encre-douce);
+}
+
+.page li {
+  margin: 7px 0;
+}
+
+.page a {
+  color: #c7d2fe;
+}
+
+.carte {
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  padding: 22px;
   margin: 14px 0;
+  background: linear-gradient(180deg, var(--voile), transparent);
 }
 
 .carte h3 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 18px;
 }
 
-.embleme {
-  font-size: 30px;
-  line-height: 1;
+.carte p:last-child {
+  margin-bottom: 0;
 }
 
-.etiquette {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-doux);
-  border-radius: 99px;
-  padding: 3px 10px;
-  margin-top: 10px;
+.doux {
+  color: var(--encre-douce);
 }
 
-.engagements {
-  padding-left: 20px;
-  color: var(--texte-doux);
-}
-
-.engagements li {
-  margin: 6px 0;
-}
+/* ------------------------------------------------------------ pied */
 
 .pied {
-  margin-top: 56px;
-  padding-top: 20px;
-  padding-bottom: 56px;
   border-top: 1px solid var(--bord);
-  color: var(--texte-doux);
-  font-size: 14px;
+  margin-top: 40px;
+  padding: 34px 0 60px;
+  color: var(--encre-faible);
+  font-size: 14.5px;
 }
 
-.pied p {
-  margin: 4px 0;
+.pied-haut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.pied nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.pied a {
+  color: var(--encre-douce);
+  text-decoration: none;
+}
+
+.pied a:hover {
+  color: var(--encre);
+}
+
+.pied-legal p {
+  margin: 3px 0;
+  max-width: 620px;
+}
+
+/* --------------------------------------------------- accessibilité */
+
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Le mouvement est un ornement : sous cette préférence, tout s'arrête
+   et le contenu reste entier. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .aurore span,
+  .morceau {
+    animation: none;
+  }
+  .bouton,
+  .app {
+    transition: none;
+  }
 }

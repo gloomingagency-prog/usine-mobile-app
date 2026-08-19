@@ -46,6 +46,12 @@ export type App = {
   public: string;
   /** Emoji tenant lieu d'icône : aucun fichier externe à charger. */
   embleme: string;
+  /**
+   * Couleur dominante de l'app, reprise de son identité au cockpit.
+   * Elle teinte sa carte : deux apps ne se ressemblent pas, et aucune
+   * couleur n'est écrite en dur dans la feuille de style.
+   */
+  lueur: string;
   /** Politique de confidentialité PROPRE À L'APP, servie par son BFF. */
   confidentialite: string;
   /** Fiche du store — null tant que l'app n'est pas publiée. */
@@ -64,9 +70,11 @@ export const APPS: App[] = [
     slug: 'promptlandia',
     nom: 'PromptLandia',
     promesse:
-      'Playful lessons that teach children aged 6 to 12 how to talk to an AI — and how to check what it answers.',
-    public: 'Children aged 6–12, with a parent',
+      'Playful lessons that teach children how to ask an AI for what they actually want — and how to doubt the answer it gives back.',
+    public: 'children aged 6 to 12, alongside a parent',
     embleme: '✨',
+    // #6366f1 — la primaire consignée dans meta.identite de l'app.
+    lueur: '#6366f1',
     confidentialite: 'https://promptlandia-bff.vercel.app/privacy',
     store: null,
   },

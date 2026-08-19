@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function DeleteAccount() {
   return (
-    <>
+    <div className="page">
       <h1>Delete your account</h1>
       <p className="chapeau">
         You can erase your account and everything attached to it, without asking anyone.
@@ -32,7 +32,7 @@ export default function DeleteAccount() {
           Open <b>Profile → Account settings → Delete my account</b>, and confirm. The deletion
           happens straight away.
         </p>
-        <p style={{ color: 'var(--texte-doux)' }}>
+        <p className="doux">
           This part of the app is behind a parental check, so a child cannot trigger it by accident.
         </p>
       </div>
@@ -46,7 +46,7 @@ export default function DeleteAccount() {
       </div>
 
       <h2>What is deleted</h2>
-      <ul className="engagements">
+      <ul className="doux">
         <li>The parent account and its sign-in credentials.</li>
         <li>Every child profile: first name, avatar, and all progress.</li>
         <li>Finished lessons, experience points, streaks, badges and rewards.</li>
@@ -56,7 +56,7 @@ export default function DeleteAccount() {
       <p>Nothing is kept as a copy, and nothing can be restored afterwards.</p>
 
       <h2>What is not deleted</h2>
-      <ul className="engagements">
+      <ul className="doux">
         <li>
           Anonymous crash reports, which carry no account or profile identifier and are kept at most
           90 days.
@@ -68,16 +68,16 @@ export default function DeleteAccount() {
       </ul>
 
       <h2>Which apps this covers</h2>
-      <ul className="engagements">
+      <ul className="doux">
         {APPS.map((app) => (
           <li key={app.slug}>
             {app.nom} — see its <a href={app.confidentialite}>privacy policy</a>.
           </li>
         ))}
       </ul>
-      <p style={{ color: 'var(--texte-doux)' }}>
+      <p className="doux">
         Published by {ENTITE.denomination}.
       </p>
-    </>
+    </div>
   );
 }
