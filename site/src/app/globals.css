@@ -1,0 +1,149 @@
+/* Un seul fichier de style, aucune police ni feuille distante : le site
+   doit s'afficher entièrement même derrière un réseau qui bloque les
+   CDN — c'est le cas de certains réseaux d'entreprise, et un
+   examinateur qui voit une page cassée ne cherche pas pourquoi. */
+
+:root {
+  --fond: #fbfaf7;
+  --fond-carte: #ffffff;
+  --bord: #e7e3da;
+  --texte: #1a1a24;
+  --texte-doux: #55525f;
+  --accent: #4f46e5;
+  --accent-doux: #eef0ff;
+}
+
+/* Le thème sombre suit l'appareil : aucun sélecteur à cliquer, donc
+   aucun état à retenir. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0b0b10;
+    --fond-carte: #14141c;
+    --bord: #26262f;
+    --texte: #f4f3f7;
+    --texte-doux: #a5a3af;
+    --accent: #a5b4fc;
+    --accent-doux: #1b1b2c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.65;
+  /* Le contenu ne dépasse jamais en largeur : le site se lit d'abord
+     sur un téléphone, y compris par l'examinateur. */
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--accent);
+}
+
+.bandeau,
+main,
+.pied {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+
+.marque {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--texte);
+  text-decoration: none;
+  letter-spacing: -0.2px;
+}
+
+.bandeau nav {
+  display: flex;
+  gap: 18px;
+  font-size: 15px;
+}
+
+h1 {
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -0.6px;
+  margin: 18px 0 10px;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 36px 0 10px;
+}
+
+.chapeau {
+  font-size: 18px;
+  color: var(--texte-doux);
+  margin: 0 0 8px;
+}
+
+.carte {
+  background: var(--fond-carte);
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 14px 0;
+}
+
+.carte h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.embleme {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.etiquette {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-radius: 99px;
+  padding: 3px 10px;
+  margin-top: 10px;
+}
+
+.engagements {
+  padding-left: 20px;
+  color: var(--texte-doux);
+}
+
+.engagements li {
+  margin: 6px 0;
+}
+
+.pied {
+  margin-top: 56px;
+  padding-top: 20px;
+  padding-bottom: 56px;
+  border-top: 1px solid var(--bord);
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.pied p {
+  margin: 4px 0;
+}

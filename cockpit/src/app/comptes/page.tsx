@@ -84,6 +84,19 @@ export default async function ComptesPage() {
             { label: "Exercice comptable", valeur: ENTITE.exerciceComptable },
             { label: "Rapport annuel", valeur: ENTITE.rapportAnnuel },
             { label: "Numéro fiscal fédéral (EIN)", valeur: ENTITE.einStatut, alerte: true },
+            {
+              label: "Nom développeur (marque publique)",
+              valeur: ENTITE.marque,
+              aide:
+                "Affiché sous chaque app des stores. Distinct de la dénomination légale — et c'est permis. Il la contient exprès : Dun & Bradstreet, Google, Apple et le profil de paiement recoupent tous des noms entre eux.",
+            },
+            {
+              label: "Site du studio",
+              valeur: ENTITE.siteWeb,
+              alerte: true,
+              aide:
+                "Réclamé par les DEUX plateformes, et bloquant pour l'inscription organisation. Il doit citer Marnwell LLC et son adresse : c'est l'entité qu'on vérifie, pas la marque.",
+            },
           ]}
         />
       </section>

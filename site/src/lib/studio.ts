@@ -1,0 +1,69 @@
+// SOURCE UNIQUE du site public de Marnwell Studio.
+//
+// Pourquoi ce fichier, et pas un appel au cockpit : ce site est vérifié
+// par Google et par Apple. Il doit répondre même si le cockpit est en
+// panne, même si la base est éteinte. Il n'a donc AUCUNE dépendance
+// interne — pas de base, pas d'authentification, pas d'API.
+//
+// Ce n'est pas une duplication du cockpit : le cockpit porte la
+// viabilité, les coûts, les décisions. Ce fichier ne porte que la FACE
+// PUBLIQUE, qui n'existe nulle part ailleurs.
+
+/**
+ * L'entité juridique. Elle est écrite ici PARCE QUE c'est elle qu'on
+ * vérifie : Google et Apple recoupent ce site avec ce que Dun &
+ * Bradstreet leur répond sur Marnwell LLC. Un site signé seulement
+ * « Marnwell Studio » ne prouverait rien.
+ */
+export const ENTITE = {
+  marque: 'Marnwell Studio',
+  denomination: 'Marnwell LLC',
+  forme: 'a limited liability company registered in New Mexico, United States',
+  adresse: '15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, United States',
+} as const;
+
+/**
+ * L'adresse de contact PUBLIQUE.
+ *
+ * Elle doit être IDENTIQUE à celle du profil développeur Google Play :
+ * un écart entre les deux est une question d'examen gratuite. Une seule
+ * constante, donc, pour toutes les pages.
+ *
+ * À BASCULER vers contact@marnwellstudio.com dès que le domaine et la
+ * boîte existent — mais jamais avant : une adresse qui rebondit pendant
+ * la vérification coûte plus cher qu'une adresse modeste qui répond.
+ */
+export const CONTACT = 'gloomingagency@gmail.com';
+
+export type App = {
+  slug: string;
+  nom: string;
+  promesse: string;
+  public: string;
+  /** Emoji tenant lieu d'icône : aucun fichier externe à charger. */
+  embleme: string;
+  /** Politique de confidentialité PROPRE À L'APP, servie par son BFF. */
+  confidentialite: string;
+  /** Fiche du store — null tant que l'app n'est pas publiée. */
+  store: string | null;
+};
+
+/**
+ * Le portfolio, tel que le public le voit.
+ *
+ * Une app n'apparaît ici qu'à partir du moment où elle est réelle :
+ * annoncer un catalogue qui n'existe pas est exactement ce qui fait
+ * échouer une vérification d'organisation.
+ */
+export const APPS: App[] = [
+  {
+    slug: 'promptlandia',
+    nom: 'PromptLandia',
+    promesse:
+      'Playful lessons that teach children aged 6 to 12 how to talk to an AI — and how to check what it answers.',
+    public: 'Children aged 6–12, with a parent',
+    embleme: '✨',
+    confidentialite: 'https://promptlandia-bff.vercel.app/privacy',
+    store: null,
+  },
+];

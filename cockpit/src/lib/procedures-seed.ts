@@ -44,6 +44,24 @@ export const ENTITE = {
   exerciceComptable: "clôture en décembre · déclaration au 15 avril",
   rapportAnnuel: "aucun (le Nouveau-Mexique n'en exige pas pour une LLC)",
   einStatut: "EN COURS D'OBTENTION auprès de l'IRS (SS-4 et 8821 déposés, 18/08/2026)",
+  /**
+   * La marque affichée sur les stores. DISTINCTE de la dénomination
+   * légale, et c'est permis — mais elle la contient volontairement.
+   *
+   * Chaque étape à venir recoupe des noms entre eux : Dun & Bradstreet,
+   * Google, Apple, profil de paiement. Un nom développeur qui porte la
+   * dénomination légale fait raconter la même histoire à tous, et c'est
+   * la première cause de friction en moins.
+   *
+   * « Stark App Studio » avait été envisagé et ÉCARTÉ le 19/08/2026 :
+   * un studio d'apps homonyme existe déjà (starkappstudio.com,
+   * enregistré le 03/06/2026, site en ligne, « Apps and support pages
+   * by Stark App Studio ») — même métier, et le domaine correspondant
+   * était donc indisponible, c'est-à-dire précisément le site que
+   * Google réclame.
+   */
+  marque: "Marnwell Studio",
+  siteWeb: "à ouvrir sur marnwellstudio.com (domaine vérifié libre le 19/08/2026)",
 } as const;
 
 export type EtapeProcedure = {
@@ -144,7 +162,7 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "profil-public",
         titre: "Choisir l'adresse e-mail et le téléphone PUBLICS",
         detail:
-          "Le profil développeur est affiché sur Google Play, visible de tous : nom, e-mail et téléphone. Prévoir une adresse dédiée (contact@…) et un numéro qu'on accepte de rendre public.",
+          "Le profil développeur est affiché sur Google Play, visible de tous : nom, e-mail et téléphone — et l'ADRESSE pour un compte organisation. Nom développeur retenu : « Marnwell Studio ». Prévoir une adresse dédiée (contact@marnwellstudio.com) et un numéro qu'on accepte de rendre public.",
         qui: "humain",
         attention:
           "Ne PAS mettre un numéro personnel ni une adresse privée : ils resteront affichés publiquement sur la fiche de chaque app du portfolio. C'est le genre de choix qu'on ne peut pas défaire discrètement.",
@@ -157,6 +175,15 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "C'est par cette adresse qu'arriveront les avertissements de conformité et les alertes de suspension. La relever régulièrement : un message manqué peut coûter le compte.",
+      },
+      {
+        code: "site-studio",
+        titre: "Ouvrir le site du studio (marnwellstudio.com)",
+        detail:
+          "Le formulaire organisation demande un site web de l'entreprise. Google s'en sert pour recouper ce que Dun & Bradstreet lui répond : un site qui NOMME Marnwell LLC et porte la même adresse et le même e-mail que la Console fait tomber une question d'examen. Il doit être en ligne AVANT l'inscription.",
+        qui: "humain",
+        attention:
+          "La vérification porte sur MARNWELL LLC, pas sur la marque : le site peut être signé « Marnwell Studio », il doit citer la dénomination légale et l'adresse. Et l'URL du serveur d'une app ne peut pas en tenir lieu — c'est le studio qu'on vérifie, pas un produit. Il porte aussi la page PUBLIQUE de suppression de compte, que Google exige de toute app gérant des comptes : elle doit s'ouvrir sans connexion.",
       },
       {
         code: "paiement",
@@ -289,8 +316,9 @@ export const PROCEDURES: ProcedureSeed[] = [
       { label: "D-U-N-S Number", valeur: "à reporter une fois attribué", alerte: true,
         aide: "LE MÊME que celui obtenu pour Google — rien à redemander." },
       { label: "Headquarters address", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, United States" },
-      { label: "Website", valeur: "https://promptlandia-bff.vercel.app",
-        aide: "Apple exige un site rattaché à l'entreprise. Prévoir un vrai domaine avant l'inscription." },
+      { label: "Website", valeur: "https://marnwellstudio.com",
+        alerte: true,
+        aide: "À OUVRIR. Le même site que pour Google : un seul site de studio sert les deux plateformes, et l'URL du BFF d'une app ne peut pas en tenir lieu." },
     ],
     etapes: [
       {

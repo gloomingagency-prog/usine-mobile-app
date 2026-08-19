@@ -6,3 +6,7 @@
 # sur la machine et dans un coffre, jamais dans un dépôt Git — même privé,
 # un dépôt se clone, se sauvegarde et s'exporte sans qu'on y pense.
 docs/Marnwell LLC/
+
+# Site public du studio — dépendances et build
+site/node_modules/
+site/.next/
