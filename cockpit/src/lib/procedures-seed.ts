@@ -140,6 +140,12 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "L'associé unique se compte lui-même. Zéro ferait douter de l'activité réelle." },
       { label: "Numéro fiscal fédéral (EIN)", valeur: "en cours d'obtention auprès de l'IRS", alerte: true,
         aide: "Nécessaire au PROFIL DE PAIEMENT, pas à la création du compte. Le conserver dans un gestionnaire de mots de passe." },
+      { label: "Principal Title (D&B)", valeur: "Owner",
+        aide: "Repli si absent du menu : « Managing Member », puis « Member » — le terme exact de l'Operating Agreement, qui ne connaît qu'un rôle : « the initial Member ». JAMAIS President, CEO ni Director : ce sont des titres de société par actions, absents de vos statuts." },
+      { label: "Principal Name (D&B)", valeur: "nom légal complet, orthographe des statuts", alerte: true,
+        aide: "À saisir exactement comme sur l'Operating Agreement et la pièce d'identité — même orthographe, même ordre. C'est ce champ que Google recoupera avec le représentant habilité du compte. Il alimente le dossier d'entreprise D&B, PAS une page web : rien à voir avec le site, d'où aucun nom de personne n'apparaît." },
+      { label: "Téléphone public de l'entreprise", valeur: "à reporter dès obtention", alerte: true,
+        aide: "Indicatif 818 ou 747 (Sherman Oaks) — il DOIT correspondre à la région de l'adresse. Ni numéro personnel, ni numéro étranger. Une fois obtenu : à poser d'un coup dans les deux politiques de confidentialité, les mentions légales du site, et ici." },
       { label: "D-U-N-S Number", valeur: "à reporter dès attribution", alerte: true,
         aide: "À coller ici dès réception : le MÊME numéro servira ensuite pour Apple, rien à redemander." },
     ],
@@ -183,10 +189,28 @@ export const PROCEDURES: ProcedureSeed[] = [
           "Le champ « Business Name » attend la DÉNOMINATION LÉGALE — « MARNWELL LLC » —, jamais la marque « Marnwell Studio », qui n'existe dans aucun registre et se saisira plus tard dans la Play Console. Un nom qui ne correspond à rien crée un dossier fantôme, et un doublon est long à faire fusionner pendant que Google refuse. Vérifier aussi l'orthographe : MARNWELL prend un N après le R (piège vécu le 19/08/2026, « Marwell » saisi à la main).",
       },
       {
+        code: "duns-express",
+        titre: "Arbitrer l'option accélérée (8 jours au lieu de 30)",
+        detail:
+          "D&B propose deux vitesses : GRATUIT en jusqu'à 30 jours OUVRÉS — soit six semaines de calendrier —, ou PAYANT en jusqu'à 8 jours ouvrés. Le D-U-N-S commande toute la chaîne : compte Play, profil de paiement, publication, encaissement. Recommandation : prendre l'option accélérée en dessous de ~250 $.",
+        qui: "humain",
+        attention:
+          "Ce n'est PAS un coût de la première app, et il ne se compare donc pas au budget D7 (50-100 $ hors comptes) : le numéro est unique, permanent, et le MÊME servira pour Apple et pour toutes les apps du portfolio. C'est un coût d'infrastructure de l'usine, amorti sur tout ce qui suivra. Et 30 jours ouvrés est un plafond qu'une demande gratuite n'a aucune raison de battre.",
+      },
+      {
+        code: "justificatifs",
+        titre: "Préparer les justificatifs AVANT qu'on les demande",
+        detail:
+          "Marnwell LLC a moins d'un mois et son adresse est une domiciliation PARTAGÉE avec BusinessRocket Inc, la société qui l'a constituée — même immeuble, 15442 Ventura Blvd (Ste 101 pour eux, Ste 201-2828 pour nous). C'est le profil type qui déclenche un examen manuel, chez D&B comme chez Google. Les pièces sont déjà au dépôt, dans docs/Marnwell LLC/ : articles of organization déposés au Nouveau-Mexique, Operating Agreement, minutes, checklist de conformité.",
+        qui: "humain",
+        attention:
+          "Les fournir DÈS la demande plutôt qu'attendre qu'on les réclame : chaque aller-retour ajoute des jours ouvrés au délai, et c'est exactement ce que l'option accélérée cherche à éviter.",
+      },
+      {
         code: "duns-attente",
         titre: "Attendre l'attribution",
         detail:
-          "Compter plusieurs jours ouvrés, parfois davantage. C'est du temps d'attente pur : rien à faire, mais rien ne peut avancer non plus. C'est LA raison de s'y prendre tôt.",
+          "Compter plusieurs jours ouvrés, parfois davantage. C'est du temps d'attente pur : rien à faire côté D-U-N-S, mais la phase 1 de la décision D10 tourne en parallèle — c'est tout l'objet du découpage.",
         qui: "attente",
       },
       {
@@ -197,6 +221,15 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "Ne PAS mettre un numéro personnel ni une adresse privée : ils resteront affichés publiquement sur la fiche de chaque app du portfolio. C'est le genre de choix qu'on ne peut pas défaire discrètement.",
+      },
+      {
+        code: "telephone",
+        titre: "Obtenir le numéro de téléphone PUBLIC de l'entreprise",
+        detail:
+          "Exigé mot pour mot par COPPA (16 CFR 312.4) : la notice doit porter « the name, address, telephone number, and email address » de l'éditeur. Il manque aujourd'hui aux deux politiques de confidentialité. Prendre un indicatif de la région de l'ADRESSE : 818 ou 747 pour Sherman Oaks. Éviter un numéro d'un lot attribué en masse — dans une liste, les préfixes qui reviennent deux à deux en sont la signature ; préférer un préfixe unique, qui se dicte sans faire répéter.",
+        qui: "humain",
+        attention:
+          "TROIS pièges. (1) Ni numéro PERSONNEL ni numéro ÉTRANGER : un +971 sur une LLC domiciliée en Californie garantit l'examen manuel, et un numéro personnel restera affiché sous chaque app du portfolio sans pouvoir être retiré discrètement. (2) Il doit RECEVOIR SMS et appels : la Play Console le fait vérifier par code APRÈS la création du compte, et un numéro muet bloque le dossier à mi-parcours. (3) Une offre gratuite finit : le jour où l'abonnement s'arrête, le numéro publié sur le store et dans les politiques devient mort — un contact qui ne répond pas est pire qu'un contact absent. Porter la reconduction dans les coûts de l'usine.",
       },
       {
         code: "contact-google",
