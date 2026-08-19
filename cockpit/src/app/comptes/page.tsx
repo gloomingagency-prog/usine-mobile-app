@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { PROCEDURES, ENTITE, type EtapeProcedure } from "@/lib/procedures-seed";
 import { BlocCopiable } from "@/components/copiable";
+import { Etape } from "@/components/etape";
 import { basculerEtape } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -158,69 +159,32 @@ export default async function ComptesPage() {
 
             {/* Les valeurs AVANT les étapes : on ouvre cette page le
                 formulaire déjà à l'écran, pour coller — pas pour lire. */}
+            {/* Les valeurs se REPLIENT : dix-sept lignes copiables
+                dépliées repoussaient les étapes hors de l'écran, alors
+                qu'on ne les ouvre que le formulaire déjà affiché à
+                côté. Ouvertes en un tap, jamais imposées. */}
             {p.valeurs && p.valeurs.length > 0 && (
-              <BlocCopiable
-                titre="À coller dans les formulaires"
-                intro="Chaque valeur telle qu'elle doit être saisie, vérifiée sur les documents officiels."
-                valeurs={p.valeurs}
-              />
+              <details style={{ marginBottom: 18 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
+                  📋 Valeurs à coller ({p.valeurs.length})
+                </summary>
+                <BlocCopiable
+                  titre=""
+                  intro="Chaque valeur telle qu'elle doit être saisie, vérifiée sur les documents officiels."
+                  valeurs={p.valeurs}
+                />
+              </details>
             )}
 
-            <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14 }}>
+            <ol style={{ padding: 0, margin: 0, display: "grid", gap: 12 }}>
               {p.etapes.map((e, i) => (
-                <li
+                <Etape
                   key={e.code}
-                  style={{
-                    display: "flex",
-                    gap: 12,
-                    opacity: e.fait ? 0.5 : 1,
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <form action={basculerEtape}>
-                    <input type="hidden" name="procedureId" value={p.id} />
-                    <input type="hidden" name="code" value={e.code} />
-                    <button
-                      type="submit"
-                      aria-label={e.fait ? `Rouvrir : ${e.titre}` : `Marquer fait : ${e.titre}`}
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        border: `1px solid ${e.fait ? "#22c55e" : "rgba(255,255,255,0.2)"}`,
-                        background: e.fait ? "rgba(34,197,94,0.16)" : "transparent",
-                        color: e.fait ? "#22c55e" : "rgba(255,255,255,0.4)",
-                        cursor: "pointer",
-                        fontSize: 15,
-                        lineHeight: 1,
-                        padding: 0,
-                      }}
-                    >
-                      {e.fait ? "✓" : i + 1}
-                    </button>
-                  </form>
-                  <div style={{ flex: 1 }}>
-                    <strong style={{ textDecoration: e.fait ? "line-through" : "none" }}>
-                      {e.titre}
-                    </strong>
-                    {e.qui === "attente" && <span className="badge" style={{ marginLeft: 8 }}>attente</span>}
-                    <p className="meta" style={{ margin: "4px 0 0" }}>
-                      {e.detail}
-                    </p>
-                    {e.attention && (
-                      <p className="danger" style={{ margin: "6px 0 0", fontSize: 13 }}>
-                        ⚠ {e.attention}
-                      </p>
-                    )}
-                    {e.lien && (
-                      <p style={{ margin: "6px 0 0", fontSize: 13 }}>
-                        <a href={e.lien} target="_blank" rel="noreferrer">
-                          Ouvrir la page ↗
-                        </a>
-                      </p>
-                    )}
-                  </div>
-                </li>
+                  procedureId={p.id}
+                  etape={e}
+                  numero={i + 1}
+                  courante={e.code === prochaine?.code}
+                />
               ))}
             </ol>
           </section>

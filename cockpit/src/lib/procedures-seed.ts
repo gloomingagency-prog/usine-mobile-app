@@ -242,7 +242,16 @@ export const PROCEDURES: ProcedureSeed[] = [
           "Exigé mot pour mot par COPPA (16 CFR 312.4) : la notice doit porter « the name, address, telephone number, and email address » de l'éditeur. Il manque aujourd'hui aux deux politiques de confidentialité. Prendre un indicatif de la région de l'ADRESSE : 818 ou 747 pour Sherman Oaks. Éviter un numéro d'un lot attribué en masse — dans une liste, les préfixes qui reviennent deux à deux en sont la signature ; préférer un préfixe unique, qui se dicte sans faire répéter.",
         qui: "humain",
         attention:
-          "TROIS pièges. (1) Ni numéro PERSONNEL ni numéro ÉTRANGER : un +971 sur une LLC domiciliée en Californie garantit l'examen manuel, et un numéro personnel restera affiché sous chaque app du portfolio sans pouvoir être retiré discrètement. (2) Il doit RECEVOIR SMS et appels : la Play Console le fait vérifier par code APRÈS la création du compte, et un numéro muet bloque le dossier à mi-parcours. (3) Une offre gratuite finit : le jour où l'abonnement s'arrête, le numéro publié sur le store et dans les politiques devient mort — un contact qui ne répond pas est pire qu'un contact absent. Porter la reconduction dans les coûts de l'usine.",
+          "AVANT DE PAYER, poser UNE question à l'opérateur : « Does this number support inbound SMS, including from short codes ? ». Beaucoup vendent du renvoi d'appel seul — la voix passe, le SMS non, ou en option. La Play Console fait vérifier ce numéro par code SMS APRÈS la création du compte : un numéro voix seule bloque le dossier une fois payé et le D-U-N-S déjà obtenu. Les codes courts sont le second piège : certains reçoivent les SMS ordinaires mais pas ceux des plateformes. — TROIS autres pièges. (1) Ni numéro PERSONNEL ni numéro ÉTRANGER : un +971 sur une LLC domiciliée en Californie garantit l'examen manuel, et un numéro personnel restera affiché sous chaque app du portfolio sans pouvoir être retiré discrètement. (2) Il doit RECEVOIR SMS et appels : la Play Console le fait vérifier par code APRÈS la création du compte, et un numéro muet bloque le dossier à mi-parcours. (3) Une offre gratuite finit : le jour où l'abonnement s'arrête, le numéro publié sur le store et dans les politiques devient mort — un contact qui ne répond pas est pire qu'un contact absent. Porter la reconduction dans les coûts de l'usine.",
+      },
+      {
+        code: "telephone-kyc",
+        titre: "Fournir les pièces KYC de l'opérateur téléphonique",
+        detail:
+          "Un opérateur américain exige des justificatifs avant d'attribuer un numéro professionnel. Tout est déjà disponible : « Company Registration » → les articles of organization du Nouveau-Mexique, dans docs/Marnwell LLC/ ; « Company Website Link and Matching Corporate Email » → https://www.marnwellstudio.com et contact@marnwellstudio.com, sur le MÊME domaine — c'est exactement pourquoi le site et la boîte ont été faits en premier ; « Company phone number » → un numéro de rappel, le numéro personnel convient, il reste privé ; « Service Usage Description » → assistance client d'un éditeur d'applications mobiles pour enfants.",
+        qui: "humain",
+        attention:
+          "Le lien du site doit RÉPONDRE au moment où ils le vérifient : les deux formes ont été testées le 19/08/2026, avec et sans www, toutes deux en 200. Le selfie avec pièce d'identité est une donnée personnelle sensible — noter qui la détient et sous quel régime, c'est le genre d'envoi qu'on ne retrace plus six mois plus tard.",
       },
       {
         code: "contact-google",
