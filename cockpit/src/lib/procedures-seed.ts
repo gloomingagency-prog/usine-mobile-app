@@ -203,21 +203,12 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
       {
         code: "duns-express",
-        titre: "Arbitrer l'option accélérée (8 jours au lieu de 30)",
-        // Deux décisions INDÉPENDANTES, régulièrement confondues : par
-        // quel lien on arrive (Apple, Google, D&B en direct) n'a aucun
-        // effet sur le prix, et quel service D&B on prend n'a aucun
-        // effet sur le parcours. L'option payante est proposée
-        // identiquement par tous les chemins ; l'option gratuite l'est
-        // tout autant. « Passer par Apple pour ne pas payer » n'a donc
-        // pas de sens — et entrer dans le parcours organisation d'Apple
-        // contredit au passage la décision D2, qui diffère Apple pour
-        // ne pas payer 99 $/an avant d'avoir vendu."
+        titre: "NE PAS payer l'option accélérée",
         detail:
-          "D&B propose deux vitesses : GRATUIT en jusqu'à 30 jours OUVRÉS — soit six semaines de calendrier —, ou PAYANT en jusqu'à 8 jours ouvrés. Le D-U-N-S commande toute la chaîne : compte Play, profil de paiement, publication, encaissement. Recommandation : prendre l'option accélérée en dessous de ~250 $.",
+          "D&B propose deux vitesses : gratuit en « jusqu'à 30 jours ouvrés », ou payant en « jusqu'à 8 jours ouvrés ». CONCLUSION VÉRIFIÉE le 19/08/2026 : prendre la GRATUITE. La page D-U-N-S d'Apple, première main et gros volumes, écrit « please allow up to 5 business days to receive your number from D&B » puis « Expediting your D-U-N-S Number creation process will not shorten this waiting period ». Les 30 jours de D&B sont un plafond contractuel, pas le délai observé — et payer ne l'améliore pas.",
         qui: "humain",
         attention:
-          "Ce n'est PAS un coût de la première app, et il ne se compare donc pas au budget D7 (50-100 $ hors comptes) : le numéro est unique, permanent, et le MÊME servira pour Apple et pour toutes les apps du portfolio. C'est un coût d'infrastructure de l'usine, amorti sur tout ce qui suivra. Et 30 jours ouvrés est un plafond qu'une demande gratuite n'a aucune raison de battre.",
+          "CORRECTION d'une recommandation antérieure : il était écrit ici de prendre l'option payante en dessous de ~250 $, sur la foi du plafond des 30 jours ouvrés. La déclaration d'Apple la contredit, et elle n'avait pas été vérifiée. Deux décisions restent INDÉPENDANTES et se confondent souvent : par quel lien on arrive (Apple, Google, D&B en direct) n'a aucun effet sur le prix, et le service choisi n'a aucun effet sur le parcours. Enfin, rien ne presse : la phase 1 de la décision D10 et la fiche store ne sont pas terminées — le D-U-N-S n'est pas le chemin critique.",
       },
       {
         code: "justificatifs",
