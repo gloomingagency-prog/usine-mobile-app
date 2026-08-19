@@ -185,7 +185,7 @@ export const PROCEDURES: ProcedureSeed[] = [
         titre: "Le formulaire D&B, écran par écran",
         detail:
           "1. « Get a D-U-N-S Number » → région : AMERICAS, puis United States. Le critère est le pays d'IMMATRICULATION de la société, pas votre lieu de résidence : Marnwell LLC est américaine. " +
-          "2. « Select Your Business » → « I'm a Google developer ». Ce parcours est co-conçu par Google et D&B : traitement prioritaire, et un numéro renvoyé dans un format que la Play Console sait recouper. « General purposes » vous met dans la file standard, sans ce rattachement. " +
+          "2. « Select Your Business » → « I'm a Google developer ». D&B propose ce choix distinct : la demande est rattachée au parcours développeur Google plutôt qu'à la file générique. CORRECTION du 19/08/2026 : il était écrit ici que ce parcours bénéficiait d'un « traitement prioritaire ». Aucune source ne l'établit — c'était une déduction transformée en fait, exactement ce que la règle du dépôt interdit. Le choix reste le bon (rattachement explicite), mais NE COMPTEZ PAS dessus pour aller plus vite. " +
           "3. Écran de recherche → ZIP 91403, et pour le nom taper seulement MARNWELL. " +
           "4. Aucun résultat (attendu) → poursuivre vers la création, et remplir avec les valeurs ci-dessus, dans l'ordre où elles y figurent.",
         qui: "humain",
@@ -204,6 +204,15 @@ export const PROCEDURES: ProcedureSeed[] = [
       {
         code: "duns-express",
         titre: "Arbitrer l'option accélérée (8 jours au lieu de 30)",
+        // Deux décisions INDÉPENDANTES, régulièrement confondues : par
+        // quel lien on arrive (Apple, Google, D&B en direct) n'a aucun
+        // effet sur le prix, et quel service D&B on prend n'a aucun
+        // effet sur le parcours. L'option payante est proposée
+        // identiquement par tous les chemins ; l'option gratuite l'est
+        // tout autant. « Passer par Apple pour ne pas payer » n'a donc
+        // pas de sens — et entrer dans le parcours organisation d'Apple
+        // contredit au passage la décision D2, qui diffère Apple pour
+        // ne pas payer 99 $/an avant d'avoir vendu."
         detail:
           "D&B propose deux vitesses : GRATUIT en jusqu'à 30 jours OUVRÉS — soit six semaines de calendrier —, ou PAYANT en jusqu'à 8 jours ouvrés. Le D-U-N-S commande toute la chaîne : compte Play, profil de paiement, publication, encaissement. Recommandation : prendre l'option accélérée en dessous de ~250 $.",
         qui: "humain",
