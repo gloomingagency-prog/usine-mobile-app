@@ -9,6 +9,8 @@ import { STATUS_LABEL, statusBadgeClass } from "@/lib/app-status";
 import { basculerMaillon } from "./actions";
 import { BlocBanniere } from "./banniere";
 import { promptBanniere, manquesIdentite, type IdentiteApp } from "@/lib/prompt-banniere";
+import { fichesStore, SECURITE_DONNEES } from "@/lib/fiche-store";
+import { BlocCopiable } from "@/components/copiable";
 
 type Maillon = { code: string; titre: string; fait: boolean };
 type Attente = { texte: string; qui: string; fait?: boolean };
@@ -50,6 +52,10 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
   // stocké : changer la promesse d'une app change son prompt, sans
   // rien à resynchroniser nulle part.
   const prompt = promptBanniere(app.name, meta.identite);
+  // La fiche store aussi est DÉDUITE, jamais stockée : deux apps du
+  // portfolio n'auront pas la même, et la recopier à la main serait
+  // fausse dès la deuxième.
+  const fiches = fichesStore(app.name, meta.identite);
   const manques = manquesIdentite(meta.identite);
 
   return (
@@ -202,6 +208,55 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
       )}
 
       <BlocBanniere prompt={prompt} manques={manques} />
+
+      {/* LA FICHE STORE, prête à coller. Repliée : on l'ouvre le
+          formulaire de la console déjà à l'écran, pas pour la lire. */}
+      <section className="carte" style={{ marginTop: 24 }}>
+        <h2>Fiche Google Play</h2>
+        <p className="meta">
+          Déduite de l&apos;identité de l&apos;app, recalculée à chaque affichage. Les longueurs
+          sont vérifiées ici : Google refuse le formulaire au-delà des limites, et on le
+          découvre sinon dans la console.
+        </p>
+        {fiches.map((f) => (
+          <details key={f.langue} style={{ marginTop: 12 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
+              {f.langue === "fr-FR" ? "🇫🇷 Français (fr-FR)" : "🇺🇸 Anglais (en-US)"}
+            </summary>
+            <BlocCopiable
+              titre=""
+              intro="Chaque champ tel qu'il se colle dans la console."
+              valeurs={f.champs.map((c) => ({
+                label: `${c.label} — ${c.valeur.length}${c.limite ? `/${c.limite}` : ""}`,
+                valeur: c.valeur,
+                alerte: c.limite ? c.valeur.length > c.limite : false,
+                aide: [c.ou, c.aide].filter(Boolean).join(" · "),
+              }))}
+            />
+          </details>
+        ))}
+
+        <details style={{ marginTop: 12 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
+            🔒 Formulaire « Sécurité des données » ({SECURITE_DONNEES.length} réponses)
+          </summary>
+          <p className="meta" style={{ marginTop: 8 }}>
+            Chaque réponse doit correspondre à ce que la politique de confidentialité affirme
+            ET à ce que le code fait. Une case cochée sans contrepartie écrite est un motif de
+            rejet à elle seule.
+          </p>
+          <ul style={{ paddingLeft: 18, margin: 0 }}>
+            {SECURITE_DONNEES.map((q) => (
+              <li key={q.question} style={{ marginBottom: 10 }}>
+                <strong>{q.question}</strong>
+                <br />
+                <span style={{ color: "#22c55e" }}>{q.reponse}</span>
+                <p className="meta" style={{ margin: "2px 0 0" }}>{q.pourquoi}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
 
       <h2>Historique d&apos;états</h2>
       {events.length === 0 && <p className="empty">Aucun événement.</p>}
