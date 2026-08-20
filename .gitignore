@@ -10,3 +10,6 @@ docs/Marnwell LLC/
 # Site public du studio — dépendances et build
 site/node_modules/
 site/.next/
+
+# Dépendances du gate (installées sur le VPS)
+gate/node_modules/
