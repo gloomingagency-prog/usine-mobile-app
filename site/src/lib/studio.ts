@@ -72,6 +72,20 @@ export const ENTITE = {
  */
 export const CONTACT = 'contact@marnwellstudio.com';
 
+/**
+ * Le téléphone PUBLIC de l'entreprise.
+ *
+ * Il n'est pas là pour faire sérieux : COPPA l'EXIGE, mot pour mot —
+ * 16 CFR 312.4 impose que la notice porte « the name, address,
+ * telephone number, and email address » de l'éditeur. Il manquait, et
+ * c'est le manquement le plus facile à constater pour un examinateur
+ * Apple ou une autorité : il se voit en dix secondes.
+ *
+ * Format international, parce qu'un parent français qui appelle depuis
+ * son téléphone doit pouvoir composer ce qu'il lit.
+ */
+export const TELEPHONE = '+1 818 721 0412';
+
 /** L'adresse du site, telle qu'elle est déclarée aux deux stores. */
 export const SITE = 'https://marnwellstudio.com';
 

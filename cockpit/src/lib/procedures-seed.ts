@@ -257,9 +257,10 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
       {
         code: "telephone-etat",
-        titre: "Où en est le téléphone — état au 20/08/2026",
+        titre: "Téléphone — Hushed, en place",
+        fait: true,
         detail:
-          "RETENU : Hushed (+1 818 721-0412), édité par AffinityClick, Canada. Mise en service immédiate, usage très simple, indicatif cohérent avec l'adresse. C'est ce qui est utilisé maintenant. — EN ATTENTE : Twilio, profil d'entreprise en cours de validation, 20 $ de crédit déjà chargés et conservés. Le crédit ne se perd pas ; Twilio reste l'option de repli si Hushed déçoit, et l'enregistrement A2P n'y sera de toute façon nécessaire que pour ENVOYER.",
+          "RETENU ET VALIDÉ le 20/08/2026 : Hushed (+1 818 721-0412), édité par AffinityClick, Canada, 7 $/mois. Testé par le propriétaire : fonctionne, application bonne, inscription très simple, indicatif cohérent avec l'adresse. C'est la solution en place. — EN ATTENTE : Twilio, profil d'entreprise en cours de validation, 20 $ de crédit déjà chargés et conservés. Le crédit ne se perd pas ; Twilio reste l'option de repli si Hushed déçoit, et l'enregistrement A2P n'y sera de toute façon nécessaire que pour ENVOYER.",
         qui: "humain",
         attention:
           "CE QU'IL FAUT SAVOIR SUR HUSHED, et qui n'est pas rédhibitoire mais se vérifie : c'est une application de numéros JETABLES, positionnée sur la confidentialité. Deux conséquences. (1) La réception des SMS de CODES COURTS n'est annoncée nulle part sur leur site — or c'est exactement le mécanisme de vérification de la Play Console. À TESTER AVANT de payer les 25 $ et de consommer l'attente du D-U-N-S : demander un code de vérification Google sur ce numéro (ajout d'un téléphone à un compte Google). C'est gratuit, ça prend cinq minutes, et c'est le même mécanisme. (2) Les numéros de ce type expirent s'ils ne sont pas renouvelés. Ce n'est pas dramatique — perdre un numéro coûte trois modifications — mais il ne faut pas laisser l'abonnement s'arrêter tant qu'il est publié sur le store.",

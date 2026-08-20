@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ENTITE, CONTACT, T } from '@/lib/studio';
+import { ENTITE, CONTACT, TELEPHONE, T } from '@/lib/studio';
 import { lien, type Lang } from '@/lib/textes';
 import { Renard } from './renard';
 
@@ -70,6 +70,13 @@ export function Pied({ lang }: { lang: Lang }) {
         <div className="pied-legal">
           <p>{t.pied.editeur(ENTITE.marque, ENTITE.denomination, ENTITE.forme[lang])}</p>
           <p>{ENTITE.adresse}</p>
+          {/* Le téléphone figure sur CHAQUE page, comme l'adresse :
+              COPPA l'exige dans la notice, et un examinateur peut
+              arriver par un lien direct. */}
+          <p>
+            <a href={`tel:${TELEPHONE.replace(/\s/g, '')}`}>{TELEPHONE}</a> ·{' '}
+            <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+          </p>
         </div>
       </div>
     </footer>
@@ -93,6 +100,7 @@ export function DonneesStructurees({ lang }: { lang: Lang }) {
     legalName: ENTITE.denomination,
     url: 'https://marnwellstudio.com',
     email: CONTACT,
+    telephone: TELEPHONE,
     foundingDate: '2026',
     address: {
       '@type': 'PostalAddress',
@@ -106,6 +114,7 @@ export function DonneesStructurees({ lang }: { lang: Lang }) {
       '@type': 'ContactPoint',
       contactType: 'customer support',
       email: CONTACT,
+      telephone: TELEPHONE,
       availableLanguage: ['en', 'fr'],
     },
     description: T(lang).accueil.metaDescription,
