@@ -95,6 +95,19 @@ const NATIFS = [
   ["sommeil|sleep track", "Suivi du sommeil natif (Santé/Watch)"],
   ["podomètre|step count", "Podomètre natif (Santé/Fit)"],
   ["traduc", "Traduction native (Apple/Google Translate intégrés)"],
+  // AJOUTÉ le 2026-08-20. La liste ne couvrait que les utilitaires
+  // classiques — or ce qui se fait absorber par l'OS aujourd'hui, ce
+  // sont précisément les fonctions d'IA. Apple Intelligence et Gemini
+  // sur Android résument, réécrivent, transcrivent et extraient au
+  // niveau du système, gratuitement et hors ligne. Un « tier pro
+  // propulsé par l'IA » est donc la cible de sherlocking la plus
+  // exposée du moment, pas un différenciateur défendable.
+  ["résum(é|er)|summari[sz]", "Résumé natif (Apple Intelligence / Gemini)"],
+  ["réécri|reformul|rewrite|proofread", "Réécriture native (Outils d'écriture)"],
+  ["transcri|speech.to.text|dictée", "Transcription native (Notes / Enregistreur)"],
+  ["extrai|extraction de (texte|données)|ocr", "OCR et extraction natifs (Live Text / Lens)"],
+  ["génér(er|ation) d'image|image gen", "Génération d'images native (Image Playground)"],
+  ["chatbot|assistant ia|ai assistant", "Assistant natif (Siri / Gemini) — préinstallé, gratuit"],
 ];
 function checkSherlocking(texte) {
   const t = texte.toLowerCase();
@@ -220,6 +233,28 @@ function calculerBusinessPlanPub(m) {
 // ~10,7 % (RevenueCat) ; commission stores 15 % (< 1 M$/an) ; coûts fixes
 // ~10 $/mois/app. V1 volontairement simple : revenu d'une cohorte
 // mensuelle d'installs, sans churn cumulé — étiqueté comme tel.
+/**
+ * Coût mensuel d'exploitation d'une app.
+ *
+ * Les 10 $/mois d'origine décrivent un hébergement et rien d'autre.
+ * C'est vrai d'une app qui sert du contenu écrit à l'avance — ce n'est
+ * PLUS vrai d'une app dont le tier payant appelle un modèle : chaque
+ * usage coûte, et le coût suit les utilisateurs au lieu de rester plat.
+ *
+ * C'est l'hypothèse qui fonde toute l'économie de l'usine (« nos coûts
+ * de maintenance sont quasi nuls »). Une app à fonctions d'IA la casse,
+ * et le gate doit le voir AVANT qu'on la construise, pas après la
+ * première facture.
+ */
+function coutsMensuels(m, abonnes) {
+  const HEBERGEMENT = 10;
+  if (!m.fonctions_ia) return HEBERGEMENT;
+  // Hypothèse haute et assumée : un abonné qui utilise une fonction
+  // d'IA coûte de l'ordre de 0,50 $/mois en appels. En cas
+  // d'incertitude, le chiffre qui dessert l'idée.
+  return HEBERGEMENT + Math.round(abonnes * 0.5);
+}
+
 function calculerBusinessPlan(m) {
   // Un modèle publicitaire n'a rien à faire dans un calcul de
   // conversion vers l'abonnement : c'est l'erreur qui a fait juger
@@ -245,7 +280,7 @@ function calculerBusinessPlan(m) {
       conversion_pct: +(conv[nom] * 100).toFixed(1),
       abonnes_mois: abonnes,
       mrr_net_usd: mrrNet,
-      profit_mois_usd: mrrNet - COUTS_FIXES,
+      profit_mois_usd: mrrNet - coutsMensuels(m, abonnes),
     };
   });
   const seuil = Math.ceil(COUTS_FIXES / (conv.median * prixMois * (1 - COMMISSION)));
@@ -412,7 +447,7 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   // calcule les projections. DOCTRINE PRIX (décision utilisateur) :
   // faire MIEUX pour MOINS CHER — nos coûts ≈ 0 permettent de sous-coter.
   const bpChoix = await ia(
-    "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
+    "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. DÉCLARE fonctions_ia=true si le tier payant appelle un modèle d'IA : le coût cesse alors d'être fixe et suit les utilisateurs, ce qui change l'économie du tout au tout. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"fonctions_ia\":boolean,\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
     `PROPOSITION: ${JSON.stringify(proposition)}\nARCHÉTYPE: ${JSON.stringify(archetype)}\nFEATURES: ${JSON.stringify(features)}\nPRIX DES CONCURRENTS: ${JSON.stringify(similaires)}\nREPÈRES MARCHÉ: point de prix le plus fréquent 9,99 $/mois ; l'hebdo pèse 55 % du revenu abo ; annuel médian ~40-100 $.`,
   );
   const businessPlan = calculerBusinessPlan(bpChoix);
