@@ -212,6 +212,7 @@ function calculerBusinessPlanPub(m) {
   const parDau = revenuPubMensuel(1000) / 1000;
   return {
     modele: m.modele,
+    fonctions_ia: Boolean(m.fonctions_ia),
     prix_achat_unique_usd: avecAchat ? prixAchat : null,
     ecpm_utilises: ECPM_ANDROID_US,
     hypotheses: {
@@ -306,6 +307,9 @@ function calculerBusinessPlan(m) {
   const sousCotePct = prixRef ? Math.round((1 - prixMois / prixRef) * 100) : null;
   return {
     modele: m.modele,
+    // Exposé au dossier : un paramètre qui change le calcul et qu'on ne
+    // peut pas relire est un paramètre qu'on ne peut pas contester.
+    fonctions_ia: Boolean(m.fonctions_ia),
     prix_reference_concurrents_usd: prixRef,
     sous_cote_pct: sousCotePct,
     paywall: paywallDur ? "dur (onboarding)" : "freemium",
@@ -468,6 +472,26 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
     "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. DÉCLARE fonctions_ia=true si le tier payant appelle un modèle d'IA. Sur du texte le coût reste marginal (marge ~98 % à 9,99 \\$) ; le risque est la QUEUE — traitement massif, image ou audio — donc toute fonction d'IA doit porter un QUOTA. Le vrai danger n'est PAS le coût mais le SHERLOCKING : résumé, réécriture, transcription et extraction sont désormais natifs dans iOS et Android, gratuits, souvent hors ligne. Une fonction d'IA que l'OS fait déjà n'est pas un différenciateur. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"fonctions_ia\":boolean,\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
     `PROPOSITION: ${JSON.stringify(proposition)}\nARCHÉTYPE: ${JSON.stringify(archetype)}\nFEATURES: ${JSON.stringify(features)}\nPRIX DES CONCURRENTS: ${JSON.stringify(similaires)}\nREPÈRES MARCHÉ: point de prix le plus fréquent 9,99 $/mois ; l'hebdo pèse 55 % du revenu abo ; annuel médian ~40-100 $.`,
   );
+  // Le détecteur de sherlocking tournait AVANT que les features
+  // n'existent : il ne voyait que le titre et la douleur. Or c'est
+  // précisément dans les features proposées que se cache le risque —
+  // le lecteur de PDF du 20/08/2026 promettait « OCR + extraction de
+  // tableaux », que Live Text et Google Lens font nativement, et le
+  // détecteur n'a rien signalé. On le repasse donc sur ce que NOUS
+  // proposons de construire, pas seulement sur ce qui existe.
+  const sherlockingFeatures = checkSherlocking(
+    features.map((f) => `${f.feature ?? ""} ${f.argument_vente ?? ""}`).join(" "),
+  );
+  for (const x of sherlockingFeatures) if (!sherlocking.includes(x)) sherlocking.push(x);
+
+  // `fonctions_ia` était laissé à la déclaration du modèle, qui l'a
+  // simplement omis sur une app d'extraction par IA. On le DÉDUIT du
+  // texte : une déclaration facultative n'est pas une donnée.
+  if (!bpChoix.fonctions_ia) {
+    const t = `${proposition.killer_feature ?? ""} ${features.map((f) => f.feature ?? "").join(" ")}`.toLowerCase();
+    bpChoix.fonctions_ia = /\b(ia|ai|intelligence artificielle|gpt|llm|résum|summari|génér|transcri|ocr)\b/.test(t);
+  }
+
   const businessPlan = calculerBusinessPlan(bpChoix);
 
   // 4 · Quatre critiques INDÉPENDANTS (une dimension chacun)
