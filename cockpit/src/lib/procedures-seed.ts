@@ -257,12 +257,12 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "telephone-choix",
         titre: "Où prendre le numéro — décision",
         detail:
-          "1. ÉCRIRE À BUSINESSROCKET, une phrase : « Do you offer a US business phone number that receives SMS ? ». Ils ont déjà toutes les pièces KYC (ils ont constitué la LLC), et une offre de deux mois offerts avait été évoquée. Si oui : réglé, aucun document supplémentaire à envoyer. " +
-          "2. SINON, TWILIO. Tarifs relevés le 20/08/2026 : numéro local américain 1,15 $/mois, SMS entrant 0,0083 $, aucun frais de mise en service, AUCUN selfie avec pièce d'identité demandé, mise en service immédiate. Les frais d'enregistrement A2P 10DLC ne concernent que l'envoi commercial — on ne fait que recevoir. Renvoyer les SMS vers l'e-mail, et les appels vers le numéro personnel pour qu'un parent qui appelle joigne quelqu'un. " +
+          "1. ÉCRIRE À BUSINESSROCKET — UN SEUL e-mail, DEUX questions : (a) « Où en est le SS-4 ? Avez-vous un numéro de suivi et un délai annoncé ? » ; (b) « Do you offer a US business phone number that receives SMS ? ». Ils ont déjà toutes les pièces KYC puisqu'ils ont constitué la LLC, et une offre de deux mois offerts avait été évoquée. C'est la SEULE piste qui ne demande ni EIN ni nouveau selfie. " +
+          "2. TWILIO — BLOQUÉ TANT QUE L'EIN N'EST PAS LÀ. Tarifs relevés le 20/08/2026 : numéro local américain 1,15 $/mois, SMS entrant 0,0083 $, aucun frais de mise en service. MAIS, constaté sur le formulaire le même jour, Twilio exige une vérification d'identité ET un « business identifier » qui, pour une société américaine, est l'EIN — l'indication sous le champ dit « the country-specific tax identification number ». Correction d'une consigne antérieure qui affirmait qu'aucune pièce d'identité n'était demandée : c'était faux, affirmé sans avoir vu le formulaire. Ne PAS saisir le numéro de dépôt du Nouveau-Mexique à la place : ce n'est pas un identifiant fiscal, la vérification partirait en examen manuel ou échouerait, après envoi des pièces. " +
           "3. Si un vrai combiné avec application mobile est souhaité : OpenPhone, de l'ordre de 15 $/mois.",
         qui: "humain",
         attention:
-          "NE PAS SUR-OPTIMISER ce choix. Un numéro se change, et l'entreprise déménagera de toute façon un jour — adresse comprise. Prendre la première option qui reçoit les SMS et avancer : le D-U-N-S, la fiche store et la phase 1 de la décision D10 sont le vrai chemin critique.",
+          "L'EIN EST DEVENU LE VRAI GOULOT. Il n'était nécessaire qu'au profil de PAIEMENT Google ; il bloque aussi, depuis le 20/08/2026, la vérification d'entreprise de Twilio. C'est la démarche la plus longue (associé déclaré FOREIGN/NON-DOMESTIC, donc IRS par fax ou téléphone) : la relancer est l'action qui débloque le plus de portes. — NE PAS SUR-OPTIMISER ce choix. Un numéro se change, et l'entreprise déménagera de toute façon un jour — adresse comprise. Prendre la première option qui reçoit les SMS et avancer : le D-U-N-S, la fiche store et la phase 1 de la décision D10 sont le vrai chemin critique.",
       },
       {
         code: "contact-google",
