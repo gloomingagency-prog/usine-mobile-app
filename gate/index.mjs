@@ -249,10 +249,28 @@ function calculerBusinessPlanPub(m) {
 function coutsMensuels(m, abonnes) {
   const HEBERGEMENT = 10;
   if (!m.fonctions_ia) return HEBERGEMENT;
-  // Hypothèse haute et assumée : un abonné qui utilise une fonction
-  // d'IA coûte de l'ordre de 0,50 $/mois en appels. En cas
-  // d'incertitude, le chiffre qui dessert l'idée.
-  return HEBERGEMENT + Math.round(abonnes * 0.5);
+  // CORRIGÉ le 2026-08-20 après vérification des tarifs. La valeur
+  // précédente (0,50 $/abonné) avait été posée à vue et surestimait
+  // d'un facteur trois à dix.
+  //
+  // DeepSeek V4-Flash, relevé ce jour : 0,22 $/M en entrée et 0,66 $/M
+  // en sortie hors pointe (0,44 / 1,32 aux heures de pointe, 01:00-04:00
+  // et 06:00-10:00 UTC ; cache atteint facturé cinquante fois moins).
+  // Un résumé de document — 10 000 jetons en entrée, 1 000 en sortie —
+  // revient à 0,0029 $. Cinquante opérations par mois et par abonné
+  // coûtent donc 0,15 $.
+  //
+  // Ce que cela signifie, et qu'il faut dire au lieu de le masquer
+  // derrière une marge de prudence : sur du TEXTE, l'IA ne menace pas
+  // l'économie de l'usine. À cinquante abonnés à 9,99 $, la marge reste
+  // à 98 %. Le vrai risque n'est pas le coût moyen, c'est la QUEUE —
+  // un utilisateur qui traite mille documents, ou une fonction qui
+  // manipule de l'image ou de l'audio, où les tarifs n'ont rien à voir.
+  // D'où la règle qui suit, qui est une règle de PRODUIT et pas de
+  // calcul : toute fonction d'IA doit porter un quota. Sans quota,
+  // c'est un engagement de dépense illimité.
+  const PAR_ABONNE = 0.15;
+  return HEBERGEMENT + Math.round(abonnes * PAR_ABONNE);
 }
 
 function calculerBusinessPlan(m) {
@@ -447,7 +465,7 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   // calcule les projections. DOCTRINE PRIX (décision utilisateur) :
   // faire MIEUX pour MOINS CHER — nos coûts ≈ 0 permettent de sous-coter.
   const bpChoix = await ia(
-    "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. DÉCLARE fonctions_ia=true si le tier payant appelle un modèle d'IA : le coût cesse alors d'être fixe et suit les utilisateurs, ce qui change l'économie du tout au tout. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"fonctions_ia\":boolean,\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
+    "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. DÉCLARE fonctions_ia=true si le tier payant appelle un modèle d'IA. Sur du texte le coût reste marginal (marge ~98 % à 9,99 \\$) ; le risque est la QUEUE — traitement massif, image ou audio — donc toute fonction d'IA doit porter un QUOTA. Le vrai danger n'est PAS le coût mais le SHERLOCKING : résumé, réécriture, transcription et extraction sont désormais natifs dans iOS et Android, gratuits, souvent hors ligne. Une fonction d'IA que l'OS fait déjà n'est pas un différenciateur. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"fonctions_ia\":boolean,\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
     `PROPOSITION: ${JSON.stringify(proposition)}\nARCHÉTYPE: ${JSON.stringify(archetype)}\nFEATURES: ${JSON.stringify(features)}\nPRIX DES CONCURRENTS: ${JSON.stringify(similaires)}\nREPÈRES MARCHÉ: point de prix le plus fréquent 9,99 $/mois ; l'hebdo pèse 55 % du revenu abo ; annuel médian ~40-100 $.`,
   );
   const businessPlan = calculerBusinessPlan(bpChoix);
