@@ -151,7 +151,7 @@ export const PROCEDURES: ProcedureSeed[] = [
       { label: "Principal Name (D&B)", valeur: "nom légal complet, orthographe des statuts", alerte: true,
         aide: "À saisir exactement comme sur l'Operating Agreement et la pièce d'identité — même orthographe, même ordre. C'est ce champ que Google recoupera avec le représentant habilité du compte. Il alimente le dossier d'entreprise D&B, PAS une page web : rien à voir avec le site, d'où aucun nom de personne n'apparaît." },
       { label: "Téléphone public de l'entreprise", valeur: "+1 (818) 721-0412",
-        aide: "Numéro Hushed obtenu le 20/08/2026, indicatif 818 — la zone de Sherman Oaks, cohérent avec l'adresse. RESTE À VÉRIFIER qu'il reçoit les SMS (s'envoyer un message, puis Monitor → Logs → Messaging) : c'est ce qui conditionne la vérification du compte Play. Configurer aussi le renvoi d'appel vers le numéro personnel — D&B comme Google peuvent appeler, et un appel de vérification qui sonne dans le vide bloque le dossier." },
+        aide: "Numéro HUSHED obtenu le 20/08/2026, indicatif 818 — la zone de Sherman Oaks, cohérent avec l'adresse. RESTE À VÉRIFIER qu'il reçoit les SMS (s'envoyer un message, puis Monitor → Logs → Messaging) : c'est ce qui conditionne la vérification du compte Play. Configurer aussi le renvoi d'appel vers le numéro personnel — D&B comme Google peuvent appeler, et un appel de vérification qui sonne dans le vide bloque le dossier." },
       { label: "D-U-N-S Number", valeur: "à reporter dès attribution", alerte: true,
         aide: "À coller ici dès réception : le MÊME numéro servira ensuite pour Apple, rien à redemander." },
     ],
@@ -256,6 +256,15 @@ export const PROCEDURES: ProcedureSeed[] = [
           "UN SEUL CRITÈRE BLOQUANT : le numéro doit RECEVOIR LES SMS, codes courts compris — la Play Console le vérifie par code APRÈS la création du compte, et un numéro voix seule arrête le dossier là. Le reste se répare : perdre un numéro coûte TROIS modifications (profil Play Console, deux politiques de confidentialité, mentions légales du site), pas un désastre. CORRECTION du 20/08/2026 : il était écrit ici de traiter ce numéro « comme un nom de domaine », donc de le choisir sur sa portabilité. C'était disproportionné et ça a fait perdre du temps en comparaisons de conditions générales. La portabilité est un confort, pas un critère de sélection. — CHOIX DU FOURNISSEUR, principe : à service équivalent, préférer celui qui détient DÉJÀ vos papiers. BusinessRocket a constitué la LLC et détient donc pièce d'identité, adresse et statuts : y prendre le numéro n'expose rien de nouveau. Chaque nouveau prestataire est un dépositaire de plus d'un selfie avec pièce d'identité — le document même qui sert aux usurpations. Si un autre opérateur est retenu (United World Telecom L.C., Floride, domaine de 2002, société réelle et identifiable, mais AUCUNE politique publiée de conservation des pièces d'identité) : demander par écrit la durée de conservation et le mode de suppression, demander si statuts + justificatif d'adresse suffisent à la place du selfie, filigraner l'image (« pour vérification X uniquement, date »), et passer par le formulaire HTTPS jamais par e-mail. — Le lien du site doit RÉPONDRE au moment où ils le vérifient : les deux formes ont été testées le 19/08/2026, avec et sans www, toutes deux en 200. Le selfie avec pièce d'identité est une donnée personnelle sensible — noter qui la détient et sous quel régime, c'est le genre d'envoi qu'on ne retrace plus six mois plus tard.",
       },
       {
+        code: "telephone-etat",
+        titre: "Où en est le téléphone — état au 20/08/2026",
+        detail:
+          "RETENU : Hushed (+1 818 721-0412), édité par AffinityClick, Canada. Mise en service immédiate, usage très simple, indicatif cohérent avec l'adresse. C'est ce qui est utilisé maintenant. — EN ATTENTE : Twilio, profil d'entreprise en cours de validation, 20 $ de crédit déjà chargés et conservés. Le crédit ne se perd pas ; Twilio reste l'option de repli si Hushed déçoit, et l'enregistrement A2P n'y sera de toute façon nécessaire que pour ENVOYER.",
+        qui: "humain",
+        attention:
+          "CE QU'IL FAUT SAVOIR SUR HUSHED, et qui n'est pas rédhibitoire mais se vérifie : c'est une application de numéros JETABLES, positionnée sur la confidentialité. Deux conséquences. (1) La réception des SMS de CODES COURTS n'est annoncée nulle part sur leur site — or c'est exactement le mécanisme de vérification de la Play Console. À TESTER AVANT de payer les 25 $ et de consommer l'attente du D-U-N-S : demander un code de vérification Google sur ce numéro (ajout d'un téléphone à un compte Google). C'est gratuit, ça prend cinq minutes, et c'est le même mécanisme. (2) Les numéros de ce type expirent s'ils ne sont pas renouvelés. Ce n'est pas dramatique — perdre un numéro coûte trois modifications — mais il ne faut pas laisser l'abonnement s'arrêter tant qu'il est publié sur le store.",
+      },
+      {
         code: "telephone-choix",
         titre: "Où prendre le numéro — décision",
         detail:
@@ -305,6 +314,7 @@ export const PROCEDURES: ProcedureSeed[] = [
       {
         code: "duns-documents",
         titre: "Les DEUX documents à joindre chez D&B",
+        fait: true,
         detail:
           "D&B en exige au moins DEUX, aux nom et adresse de la société. Ils existent déjà, et ils étaient dans UN SEUL fichier — ce qui n'en aurait compté qu'un. Le fichier a été découpé le 20/08/2026, les deux PDF sont dans docs/Marnwell LLC/ : (1) « MARNWELL LLC - Certificate of Organization (NM Secretary of State).pdf » → répond à « Secretary of State Approved Business Registration », scellé et signé par la Secretary of State ; (2) « MARNWELL LLC - Articles of Organization FILED (NM SOS 3273477).pdf », 3 pages → répond à « Articles of Incorporation » et à « Secretary of State Certificate of Filing », tamponné -FILED- le 23/07/2026.",
         qui: "humain",
