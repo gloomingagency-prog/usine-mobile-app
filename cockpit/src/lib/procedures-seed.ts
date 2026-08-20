@@ -150,8 +150,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "Le menu réel (relevé le 19/08/2026) propose : Administrator, CEO, Chairman of the Board, Executive Director, Managing Member, Member, President. « Owner » n'y est PAS. « Managing Member » est le bon : associé unique qui gère lui-même — il dit à la fois la détention ET l'autorité d'agir, que Google recoupera pour le représentant habilité. « Member » seul décrirait un associé passif et appellerait la question « qui dirige alors ? ». Les autres sont des titres de société par actions, absents de l'Operating Agreement." },
       { label: "Principal Name (D&B)", valeur: "nom légal complet, orthographe des statuts", alerte: true,
         aide: "À saisir exactement comme sur l'Operating Agreement et la pièce d'identité — même orthographe, même ordre. C'est ce champ que Google recoupera avec le représentant habilité du compte. Il alimente le dossier d'entreprise D&B, PAS une page web : rien à voir avec le site, d'où aucun nom de personne n'apparaît." },
-      { label: "Téléphone public de l'entreprise", valeur: "+1 (818) 873-5774",
-        aide: "Numéro Twilio obtenu le 20/08/2026, indicatif 818 — la zone de Sherman Oaks, cohérent avec l'adresse. RESTE À VÉRIFIER qu'il reçoit les SMS (s'envoyer un message, puis Monitor → Logs → Messaging) : c'est ce qui conditionne la vérification du compte Play. Configurer aussi le renvoi d'appel vers le numéro personnel — D&B comme Google peuvent appeler, et un appel de vérification qui sonne dans le vide bloque le dossier." },
+      { label: "Téléphone public de l'entreprise", valeur: "+1 (818) 721-0412",
+        aide: "Numéro Hushed obtenu le 20/08/2026, indicatif 818 — la zone de Sherman Oaks, cohérent avec l'adresse. RESTE À VÉRIFIER qu'il reçoit les SMS (s'envoyer un message, puis Monitor → Logs → Messaging) : c'est ce qui conditionne la vérification du compte Play. Configurer aussi le renvoi d'appel vers le numéro personnel — D&B comme Google peuvent appeler, et un appel de vérification qui sonne dans le vide bloque le dossier." },
       { label: "D-U-N-S Number", valeur: "à reporter dès attribution", alerte: true,
         aide: "À coller ici dès réception : le MÊME numéro servira ensuite pour Apple, rien à redemander." },
     ],
@@ -301,6 +301,15 @@ export const PROCEDURES: ProcedureSeed[] = [
         lien: "https://play.google.com/console/signup",
         attention:
           "Ne JAMAIS créer un second compte développeur, même « pour tester ». Google associe les comptes entre eux : la sanction d'un compte tombe sur tous les autres, et c'est irréversible.",
+      },
+      {
+        code: "duns-documents",
+        titre: "Les DEUX documents à joindre chez D&B",
+        detail:
+          "D&B en exige au moins DEUX, aux nom et adresse de la société. Ils existent déjà, et ils étaient dans UN SEUL fichier — ce qui n'en aurait compté qu'un. Le fichier a été découpé le 20/08/2026, les deux PDF sont dans docs/Marnwell LLC/ : (1) « MARNWELL LLC - Certificate of Organization (NM Secretary of State).pdf » → répond à « Secretary of State Approved Business Registration », scellé et signé par la Secretary of State ; (2) « MARNWELL LLC - Articles of Organization FILED (NM SOS 3273477).pdf », 3 pages → répond à « Articles of Incorporation » et à « Secretary of State Certificate of Filing », tamponné -FILED- le 23/07/2026.",
+        qui: "humain",
+        attention:
+          "NE PAS ENVOYER LE SS-4. C'est la DEMANDE d'EIN, pas la lettre de confirmation que D&B accepte — et ce formulaire comporte un champ de numéro fiscal personnel, précisément ce que D&B demande de ne pas transmettre. L'Operating Agreement, les minutes et la checklist de conformité ne figurent pas non plus dans la liste des types acceptés : les joindre n'ajoute rien et expose des informations internes.",
       },
       {
         code: "document",
