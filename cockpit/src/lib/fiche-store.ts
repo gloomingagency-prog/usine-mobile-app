@@ -189,8 +189,9 @@ export const SECURITE_DONNEES: { question: string; reponse: string; pourquoi: st
     pourquoi: "Aucune publicité, aucun profilage, aucun outil de mesure tiers dans l'app.",
   },
   {
-    question: "Public cible",
-    reponse: "Enfants (6-12 ans) et adultes",
-    pourquoi: "Déclenche le programme Familles et ses contrôles supplémentaires. Le déclarer autrement pour éviter l'examen est le meilleur moyen de perdre le compte.",
+    question: "Public cible (Target age)",
+    reponse: "Cocher DEUX tranches : « Ages 6-8 » ET « Ages 9-12 »",
+    pourquoi:
+      "Google autorise le choix multiple — « You can make multiple selections if appropriate » (vérifié le 20/08/2026) — et 6-8 + 9-12 couvre exactement les 6-12 annoncés partout ailleurs. Leur réserve : ne cocher plusieurs tranches que si l'app est réellement conçue et appropriée pour chacune, ce qui est le cas. Ce choix déclenche le programme Familles et ses contrôles ; le déclarer autrement pour éviter l'examen est le meilleur moyen de perdre le compte. À NOTER : Apple, lui, n'accepte qu'UNE tranche (5 et moins / 6-8 / 9-11) — la question ne se posera qu'au moment d'Apple, qui est différé.",
   },
 ];

@@ -42,7 +42,7 @@ export function Support({ lang }: { lang: Lang }) {
       <ul className="doux">
         {APPS.map((app) => (
           <li key={app.slug}>
-            {app.nom} — <a href={app.confidentialite}>{T(lang).suppression.voirPolitique}</a>
+            {app.nom} — <Link href={lien(lang, app.confidentialite)}>{T(lang).suppression.voirPolitique}</Link>
           </li>
         ))}
       </ul>
@@ -92,7 +92,7 @@ export function Suppression({ lang }: { lang: Lang }) {
       <ul>
         {APPS.map((app) => (
           <li key={app.slug}>
-            {app.nom} — <a href={app.confidentialite}>{t.voirPolitique}</a>
+            {app.nom} — <Link href={lien(lang, app.confidentialite)}>{t.voirPolitique}</Link>
           </li>
         ))}
       </ul>
@@ -184,7 +184,7 @@ export function ConfidentialiteSite({ lang }: { lang: Lang }) {
       <ul>
         {APPS.map((app) => (
           <li key={app.slug}>
-            {app.nom} — <a href={app.confidentialite}>{T(lang).suppression.voirPolitique}</a>
+            {app.nom} — <Link href={lien(lang, app.confidentialite)}>{T(lang).suppression.voirPolitique}</Link>
           </li>
         ))}
       </ul>

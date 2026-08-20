@@ -130,7 +130,9 @@ export const APPS: App[] = [
     embleme: '✨',
     // #6366f1 — la primaire consignée dans meta.identite de l'app.
     lueur: '#6366f1',
-    confidentialite: 'https://promptlandia-bff.vercel.app/privacy',
+    // Servie par CE site, dans les deux langues, depuis le 20/08/2026.
+    // L'ancienne adresse sur le serveur de l'app redirige ici.
+    confidentialite: '/apps/promptlandia/privacy',
     store: null,
   },
 ];

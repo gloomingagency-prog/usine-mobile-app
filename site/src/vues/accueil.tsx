@@ -81,7 +81,7 @@ export function Accueil({ lang }: { lang: Lang }) {
                   )}
                 </p>
                 <p className="app-liens">
-                  <a href={app.confidentialite}>{t.lienConfidentialite}</a>
+                  <Link href={lien(lang, app.confidentialite)}>{t.lienConfidentialite}</Link>
                   <Link href={lien(lang, '/support')}>{t.lienSupport}</Link>
                 </p>
               </div>

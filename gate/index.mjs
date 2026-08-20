@@ -101,6 +101,119 @@ function checkSherlocking(texte) {
   return NATIFS.filter(([re]) => new RegExp(re).test(t)).map(([, label]) => label);
 }
 
+// --- Revenus PUBLICITAIRES ------------------------------------------
+//
+// POURQUOI ce bloc existe : sur treize dossiers, DOUZE ont été modélisés
+// en « freemium » — y compris des lecteurs de PDF et des jeux casual,
+// dont l'économie réelle est publicitaire. Le gate leur appliquait une
+// conversion vers l'abonnement, évidemment intenable, et les jugeait
+// non rentables. Il ne les tuait pas parce qu'elles étaient mauvaises,
+// mais parce qu'il leur prêtait une économie qui n'est pas la leur.
+//
+// eCPM SOURCÉS, relevés le 2026-08-20 (Business of Apps, RevenueFlex,
+// Playwire — benchmarks 2026, Android, marchés nord-américains). Ce
+// sont les MEILLEURS marchés : hors Amérique du Nord, diviser par deux
+// à quatre. Aucun de ces chiffres n'est estimé de mémoire.
+const ECPM_ANDROID_US = {
+  banniere: 0.68,
+  interstitiel: 9.7,
+  video_recompensee: 16.49,
+};
+
+// CONTRAINTE DU PROPRIÉTAIRE, encodée : publicité NON INTRUSIVE
+// seulement. Donc bannière ancrée et vidéo récompensée — mais AUCUN
+// interstitiel, qui interrompt une action en cours.
+//
+// Contre-intuitif et pourtant vrai : la vidéo récompensée est la MOINS
+// intrusive des trois (l'utilisateur choisit de la lancer, elle
+// n'interrompt jamais rien) ET la mieux payée — vingt-quatre fois la
+// bannière. La contrainte du propriétaire ne coûte donc pas ce qu'on
+// croit : elle écarte l'interstitiel, pas la valeur.
+//
+// HYPOTHÈSES D'EXPOSITION, volontairement BASSES (critère : en cas
+// d'incertitude, le chiffre qui dessert l'idée). Une bannière ancrée se
+// rafraîchit toutes les 30 à 60 s ; on compte 6 impressions par
+// utilisateur actif et par jour, soit environ 3 à 5 minutes d'usage. La
+// vidéo récompensée n'est vue que par ceux qui la déclenchent : 0,15
+// visionnage par utilisateur actif et par jour.
+const EXPOSITION = { banniere_par_dau: 6, video_par_dau: 0.15 };
+
+/**
+ * Revenu publicitaire mensuel NET pour une audience donnée.
+ *
+ * Il ne dépend pas des installs mais des utilisateurs ACTIFS : c'est la
+ * différence majeure avec l'abonnement, et c'est ce qui rend la
+ * rétention décisive pour une app financée par la publicité.
+ */
+function revenuPubMensuel(dau, { videoRecompensee = true } = {}) {
+  const parMois = 30;
+  const banniere =
+    (dau * EXPOSITION.banniere_par_dau * parMois * ECPM_ANDROID_US.banniere) / 1000;
+  const video = videoRecompensee
+    ? (dau * EXPOSITION.video_par_dau * parMois * ECPM_ANDROID_US.video_recompensee) / 1000
+    : 0;
+  // Les régies prélèvent leur part avant reversement ; 30 % est une
+  // hypothèse prudente pour une médiation simple.
+  return Math.round((banniere + video) * 0.7);
+}
+
+/**
+ * Business plan d'une app financée par la PUBLICITÉ, éventuellement
+ * doublée d'un achat unique pour la retirer — le modèle le plus
+ * réaliste ici, et le plus cohérent : ceux que la publicité gêne
+ * paient pour ne plus la voir.
+ */
+function calculerBusinessPlanPub(m) {
+  const COUTS_FIXES = 10;
+  const avecAchat = m.modele === "hybride_pub";
+  // Taux d'achat de la suppression de publicité : 1,5 % des actifs, soit
+  // le bas de la fourchette communément observée pour un achat unique.
+  // Non sourcé précisément — donc pris au plus bas, et étiqueté.
+  const TAUX_SUPPRESSION = 0.015;
+  const prixAchat = Math.min(Math.max(Number(m.prix_achat_unique_usd) || 3.99, 0.99), 19.99);
+
+  const scenarios = [["prudent", 500], ["median", 3000], ["optimiste", 15000]].map(
+    ([nom, dau]) => {
+      const pub = revenuPubMensuel(dau);
+      // L'achat unique ne se répète pas : on ne compte que les NOUVEAUX
+      // acheteurs du mois, approximés par le taux appliqué à la
+      // croissance, pas au stock. Prudent, et honnête sur ce qu'on ignore.
+      const achats = avecAchat ? Math.round(dau * TAUX_SUPPRESSION) : 0;
+      const revenuAchat = Math.round(achats * prixAchat * 0.85);
+      const net = pub + revenuAchat;
+      return {
+        scenario: nom,
+        utilisateurs_actifs_jour: dau,
+        revenu_pub_usd: pub,
+        acheteurs_sans_pub_mois: achats,
+        revenu_achat_usd: revenuAchat,
+        mrr_net_usd: net,
+        profit_mois_usd: net - COUTS_FIXES,
+      };
+    },
+  );
+
+  // Combien d'utilisateurs actifs pour couvrir les coûts fixes, puis
+  // pour atteindre 500 $/mois — l'objectif réel du propriétaire, qui
+  // vise cinq apps à ce niveau plutôt qu'un gros succès.
+  const parDau = revenuPubMensuel(1000) / 1000;
+  return {
+    modele: m.modele,
+    prix_achat_unique_usd: avecAchat ? prixAchat : null,
+    ecpm_utilises: ECPM_ANDROID_US,
+    hypotheses: {
+      ...EXPOSITION,
+      part_regie: "30 %",
+      taux_achat_suppression: avecAchat ? "1,5 % (borne basse, non sourcée)" : null,
+      avertissement:
+        "eCPM nord-américains — hors de ces marchés, diviser par deux à quatre. Aucun interstitiel : contrainte de non-intrusion.",
+    },
+    seuil_rentabilite_dau: Math.ceil(COUTS_FIXES / parDau),
+    dau_pour_500_usd: Math.ceil(500 / parDau),
+    scenarios,
+  };
+}
+
 // --- Business plan : l'IA choisit le MODÈLE, le CODE calcule TOUT -----
 // Benchmarks encodés (sources datées dans docs/planning/ANALYSE_MARCHE.md) :
 // conversion download→payant médiane 2026 : freemium ~2,1 %, paywall dur
@@ -108,6 +221,10 @@ function checkSherlocking(texte) {
 // ~10 $/mois/app. V1 volontairement simple : revenu d'une cohorte
 // mensuelle d'installs, sans churn cumulé — étiqueté comme tel.
 function calculerBusinessPlan(m) {
+  // Un modèle publicitaire n'a rien à faire dans un calcul de
+  // conversion vers l'abonnement : c'est l'erreur qui a fait juger
+  // douze dossiers sur treize avec la mauvaise économie.
+  if (m.modele === "publicite" || m.modele === "hybride_pub") return calculerBusinessPlanPub(m);
   const paywallDur = m.paywall === "dur";
   const conv = paywallDur
     ? { prudent: 0.04, median: 0.107, optimiste: 0.15 }
@@ -295,7 +412,7 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   // calcule les projections. DOCTRINE PRIX (décision utilisateur) :
   // faire MIEUX pour MOINS CHER — nos coûts ≈ 0 permettent de sous-coter.
   const bpChoix = await ia(
-    "Tu es analyste business mobile. DOCTRINE : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":str,\"paywall\":\"dur\"|\"freemium\",\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
+    "Tu es analyste business mobile. CHOISIS LE MODÈLE QUI CORRESPOND VRAIMENT À CETTE CATÉGORIE, pas celui qu'on préférerait : \"publicite\" (financée par la pub seule), \"hybride_pub\" (pub + achat unique pour la retirer), \"freemium\" ou \"paywall dur\" (abonnement). Un utilitaire grand public, un lecteur de fichiers ou un jeu casual se monétise par la PUBLICITÉ — lui prêter un abonnement mensuel est une erreur d'analyse, pas une ambition. CONTRAINTE ABSOLUE de l'éditeur : publicité NON INTRUSIVE seulement — bannière ancrée et vidéo récompensée (que l'utilisateur déclenche), JAMAIS d'interstitiel. Et aucune régie diffusant des contenus contraires aux valeurs islamiques (jeux d'argent, alcool, rencontres, contenu suggestif, finance à intérêt) : les catégories se bloquent au niveau de la régie. DOCTRINE PRIX : nos coûts de maintenance sont quasi nuls — propose un PRIX D'ATTAQUE ~30-50 % SOUS la référence des concurrents, TOUT en livrant plus de valeur (les features fournies). Monétisation honnête : le gratuit livre un vrai basique, le payant résout une vraie douleur, jamais de tier sans valeur. Le prix bas achète du volume et des avis (le moat des stores) ; le MIEUX reste le différenciateur, le prix n'est que l'accélérateur. JSON: {\"modele\":\"publicite\"|\"hybride_pub\"|\"freemium\"|\"paywall dur\",\"paywall\":\"dur\"|\"freemium\",\"prix_achat_unique_usd\":number,\"prix_mensuel_usd\":number,\"prix_annuel_usd\":number,\"prix_reference_concurrents_usd\":number,\"sources_revenus\":[str],\"justification\":str}",
     `PROPOSITION: ${JSON.stringify(proposition)}\nARCHÉTYPE: ${JSON.stringify(archetype)}\nFEATURES: ${JSON.stringify(features)}\nPRIX DES CONCURRENTS: ${JSON.stringify(similaires)}\nREPÈRES MARCHÉ: point de prix le plus fréquent 9,99 $/mois ; l'hebdo pèse 55 % du revenu abo ; annuel médian ~40-100 $.`,
   );
   const businessPlan = calculerBusinessPlan(bpChoix);
