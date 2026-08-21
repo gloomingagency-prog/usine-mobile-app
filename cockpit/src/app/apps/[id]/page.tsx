@@ -9,7 +9,7 @@ import { STATUS_LABEL, statusBadgeClass } from "@/lib/app-status";
 import { basculerMaillon } from "./actions";
 import { BlocBanniere } from "./banniere";
 import { promptBanniere, manquesIdentite, type IdentiteApp } from "@/lib/prompt-banniere";
-import { fichesStore, SECURITE_DONNEES } from "@/lib/fiche-store";
+import { fichesStore, SECURITE_DONNEES, NOTE_REVUE_APPLE } from "@/lib/fiche-store";
 import { BlocCopiable } from "@/components/copiable";
 
 type Maillon = { code: string; titre: string; fait: boolean };
@@ -235,6 +235,27 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
             />
           </details>
         ))}
+
+        {/* La note de revue Apple : dix lignes qui évitent un rejet en
+            catégorie Enfants. Repliée — elle ne sert qu'au moment de la
+            soumission iOS, différée. */}
+        <details style={{ marginTop: 12 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
+            🍎 Note de revue Apple (guideline 1.3)
+          </summary>
+          <BlocCopiable
+            titre=""
+            intro="À coller dans App Store Connect → App Review Information → Notes. En anglais : c'est la langue de l'examen."
+            valeurs={[
+              {
+                label: "App Review Notes",
+                valeur: NOTE_REVUE_APPLE,
+                aide:
+                  "Sentry envoie le modèle d'appareil — zone grise au regard de la guideline 1.3, arbitrée par l'examinateur. Ce qui fait basculer un examen, ce n'est pas d'avoir raison, c'est que l'examinateur n'ait pas à enquêter.",
+              },
+            ]}
+          />
+        </details>
 
         <details style={{ marginTop: 12 }}>
           <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>

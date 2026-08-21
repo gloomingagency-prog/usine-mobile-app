@@ -195,3 +195,53 @@ export const SECURITE_DONNEES: { question: string; reponse: string; pourquoi: st
       "Google autorise le choix multiple — « You can make multiple selections if appropriate » (vérifié le 20/08/2026) — et 6-8 + 9-12 couvre exactement les 6-12 annoncés partout ailleurs. Leur réserve : ne cocher plusieurs tranches que si l'app est réellement conçue et appropriée pour chacune, ce qui est le cas. Ce choix déclenche le programme Familles et ses contrôles ; le déclarer autrement pour éviter l'examen est le meilleur moyen de perdre le compte. À NOTER : Apple, lui, n'accepte qu'UNE tranche (5 et moins / 6-8 / 9-11) — la question ne se posera qu'au moment d'Apple, qui est différé.",
   },
 ];
+
+
+/**
+ * LA NOTE DE REVUE APPLE — à coller dans « App Review Information ».
+ *
+ * Pourquoi elle existe. La guideline 1.3 exige qu'une app de la Kids
+ * Category n'envoie à AUCUN tiers d'information identifiable ni
+ * d'information d'appareil. Or nous envoyons à Sentry le modèle
+ * d'appareil et la version de l'app. C'est une ZONE GRISE, arbitrée par
+ * l'examinateur — pas une conformité acquise.
+ *
+ * Ce qui fait basculer un examen dans ces cas-là, ce n'est pas d'avoir
+ * raison, c'est que l'examinateur n'ait pas à enquêter. Dix lignes qui
+ * citent le fichier et listent ce qui est bridé lui donnent de quoi
+ * décider en trente secondes. Sans elles, il applique la règle au pied
+ * de la lettre — et il a raison de le faire.
+ *
+ * Écrite en ANGLAIS : c'est la langue de l'examen.
+ */
+export const NOTE_REVUE_APPLE = `Kids Category — third-party SDK disclosure
+
+The only third-party SDK embedded in this app is Sentry, used solely for
+crash diagnostics. We are disclosing it proactively because guideline 1.3
+restricts sending device information to third parties.
+
+What we deliberately strip, in code (apps/expo/app/_layout.tsx):
+- the installation ID (sendDefaultPii disabled) — no identifier can follow
+  a device over time, so a crash report cannot be tied back to a child;
+- the detailed device fingerprint;
+- network request URLs;
+- breadcrumbs and technical logs;
+- session tracking (autoSessionTracking disabled) — the SDK would
+  otherwise phone home on every launch, even with no crash.
+
+What remains in a report: the error, its location in our code, the app
+version and the device model. Nothing is sent while the app runs normally.
+
+No advertising SDK, no analytics SDK, no attribution SDK is present.
+There is no in-app browser and no user-generated content shared between
+users. Children provide only a first name and an emoji avatar; the
+account belongs to the parent.
+
+Account deletion is available in the app (Profile > Account settings)
+and from a public web page that requires no sign-in:
+https://marnwellstudio.com/delete-account
+
+Privacy policy: https://marnwellstudio.com/apps/promptlandia/privacy
+
+If Sentry is not acceptable under 1.3 for this category, tell us and we
+will remove it from the iOS build rather than argue the point.`;
