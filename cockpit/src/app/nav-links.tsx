@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 // NAVIGATION — groupée par ce qu'on VIENT Y FAIRE.
 //
@@ -57,8 +58,53 @@ export function NavLinks({ badges = {} }: { badges?: Record<string, number> }) {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  // MENU BURGER SUR TÉLÉPHONE.
+  //
+  // Les neuf liens se repliaient en pastilles qui débordaient sur deux
+  // ou trois lignes, intitulés de groupes masqués faute de place : une
+  // navigation qu'on parcourt des yeux au lieu de la lire. Sur mobile
+  // elle est donc FERMÉE par défaut, et s'ouvre en pleine largeur avec
+  // ses groupes — c'est là qu'ils servent le plus.
+  //
+  // L'état vit ici et pas dans du CSS seul : il faut refermer le menu à
+  // la navigation, sinon on change de page et le menu reste ouvert
+  // par-dessus.
+  const [ouvert, setOuvert] = useState(false);
+  useEffect(() => setOuvert(false), [pathname]);
+
+  // La touche Échap ferme : c'est attendu de tout panneau qui recouvre.
+  useEffect(() => {
+    if (!ouvert) return;
+    const surTouche = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    window.addEventListener("keydown", surTouche);
+    return () => window.removeEventListener("keydown", surTouche);
+  }, [ouvert]);
+
+  const totalBadges = Object.values(badges).reduce((n, v) => n + (v ?? 0), 0);
+
   return (
-    <nav className="main" aria-label="Navigation principale">
+    <>
+      <button
+        type="button"
+        className="burger"
+        aria-expanded={ouvert}
+        aria-controls="nav-principale"
+        aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+        onClick={() => setOuvert((o) => !o)}
+      >
+        <span aria-hidden>{ouvert ? "✕" : "☰"}</span>
+        <span>Menu</span>
+        {/* Le total de ce qui attend une décision reste visible MENU
+            FERMÉ : sinon replier la navigation ferait disparaître la
+            seule alerte de l'interface. */}
+        {!ouvert && totalBadges > 0 && <span className="navbadge">{totalBadges}</span>}
+      </button>
+
+    <nav
+      id="nav-principale"
+      className={`main${ouvert ? " ouverte" : ""}`}
+      aria-label="Navigation principale"
+    >
       {GROUPES.map((g) => (
         <div key={g.titre} className="navgroupe">
           <div className="navtitre">{g.titre}</div>
@@ -79,5 +125,6 @@ export function NavLinks({ badges = {} }: { badges?: Record<string, number> }) {
         </div>
       ))}
     </nav>
+    </>
   );
 }

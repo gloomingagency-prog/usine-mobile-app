@@ -103,21 +103,60 @@ nav.main a[aria-current="page"] {
   font-style: italic;
 }
 .shell { flex: 1; min-width: 0; max-width: 64rem; margin: 0 auto; padding: 2.2rem 2.4rem 5rem; }
+/* Le bouton burger n'existe QUE sur téléphone : sur ordinateur la barre
+   latérale est toujours là et un bouton pour l'ouvrir n'aurait pas de
+   sens. */
+.burger { display: none; }
+
 @media (max-width: 760px) {
   .layout { flex-direction: column; }
   aside.side {
     width: auto; flex: none; height: auto; position: static;
-    flex-direction: row; align-items: center; gap: 0.9rem;
+    flex-direction: column; align-items: stretch; gap: 0;
     border-right: none; border-bottom: 1px solid var(--line);
-    padding: 0.6rem 0.9rem;
+    padding: 0.5rem 0.9rem;
   }
-  nav.main { flex-direction: row; flex-wrap: wrap; gap: 2px; }
-  .navgroupe { flex-direction: row; flex-wrap: wrap; gap: 2px; }
-  .navgroupe + .navgroupe { margin-top: 0; }
-  /* Sur téléphone la barre défile horizontalement : un intitulé de
-     groupe y mangerait la place des liens eux-mêmes. */
-  .navtitre { display: none; }
-  nav.main a { padding: 0.3rem 0.55rem; gap: 0.35rem; }
+
+  .burger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    /* 44 px : la cible tactile minimale, sous laquelle on rate le
+       bouton une fois sur trois. */
+    min-height: 44px;
+    padding: 0.5rem 0.2rem;
+    background: none;
+    border: none;
+    color: var(--fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .burger span:first-child { font-size: 1.15rem; line-height: 1; }
+
+  /* FERMÉE par défaut : les neuf liens se repliaient en pastilles
+     débordant sur trois lignes, intitulés de groupes masqués faute de
+     place. Une navigation qu'on parcourt des yeux au lieu de la lire. */
+  nav.main { display: none; }
+  nav.main.ouverte {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 0.5rem;
+  }
+  /* Ouverte, les groupes REVIENNENT : c'est en pleine largeur qu'ils
+     servent le plus, puisqu'on lit une liste au lieu de survoler une
+     rangée. */
+  .navgroupe { flex-direction: column; gap: 0; }
+  .navgroupe + .navgroupe { margin-top: 0.6rem; }
+  .navtitre { display: block; }
+  nav.main a {
+    padding: 0.65rem 0.55rem;
+    gap: 0.5rem;
+    min-height: 44px;
+    align-items: center;
+  }
   .side .foot { display: none; }
   .shell { padding: 1.2rem 1.1rem 4rem; }
 }
