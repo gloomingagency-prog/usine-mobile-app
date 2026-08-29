@@ -20,7 +20,17 @@ async function hmacHex(secret: string, payload: string): Promise<string> {
     .join("");
 }
 
-export async function createSessionToken(secret: string, ttlMs = 30 * 24 * 3600 * 1000) {
+/**
+ * Session d'UN AN.
+ *
+ * Elle durait trente jours. Sur un outil interne qu'on ouvre depuis son
+ * écran d'accueil, une expiration mensuelle se vit comme une panne : on
+ * arrive pour coller une valeur dans un formulaire de la Play Console et
+ * on doit d'abord aller chercher un e-mail. Le cookie est httpOnly,
+ * secure, et la liste d'adresses reste révocable — c'est là qu'on
+ * reprend la main, pas en raccourcissant la session.
+ */
+export async function createSessionToken(secret: string, ttlMs = 365 * 24 * 3600 * 1000) {
   const exp = Date.now() + ttlMs;
   const sig = await hmacHex(secret, `cockpit:${exp}`);
   return { token: `${exp}.${sig}`, exp };

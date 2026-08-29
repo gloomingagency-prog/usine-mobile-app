@@ -111,18 +111,30 @@ nav.main a[aria-current="page"] {
 
 @media (max-width: 760px) {
   .layout { flex-direction: column; }
+  /* L'ENCOCHE. `viewportFit: cover` étend la page sous la caméra ; sans
+     marge, le haut de la barre passait DERRIÈRE et se faisait rogner.
+     `env(safe-area-inset-top)` rend la hauteur réelle de l'obstacle —
+     zéro sur un écran sans encoche, donc rien de perdu ailleurs. */
   aside.side {
     width: auto; flex: none; height: auto; position: static;
-    flex-direction: column; align-items: stretch; gap: 0;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    gap: 0.75rem;
     border-right: none; border-bottom: 1px solid var(--line);
-    padding: 0.5rem 0.9rem;
+    padding: calc(env(safe-area-inset-top) + 0.35rem) 0.9rem 0.35rem;
   }
+
+  /* ÉPURÉ : une ligne, deux éléments. La marque à gauche, le menu à
+     droite — comme partout ailleurs sur un téléphone, donc sans rien à
+     apprendre. Tout le reste vit dans le tiroir. */
+  aside.side > .brand { font-size: 1rem; }
 
   .burger {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    width: 100%;
+    gap: 0.45rem;
+    /* Plus « pleine largeur » : la barre tient sur une ligne, marque à
+       gauche et bouton à droite. */
+    width: auto;
     /* 44 px : la cible tactile minimale, sous laquelle on rate le
        bouton une fois sur trois. */
     min-height: 44px;
@@ -146,12 +158,17 @@ nav.main a[aria-current="page"] {
     flex-direction: column;
     gap: 0;
     position: fixed;
+    /* Le tiroir descend AUSSI sous l'encoche : son premier lien serait
+       sinon coupé de la même façon que la barre. */
+    padding-top: calc(env(safe-area-inset-top) + 1rem);
     top: 0;
     left: 0;
     bottom: 0;
     z-index: 40;
     width: min(19rem, 82vw);
-    padding: 1rem 0.9rem calc(1rem + env(safe-area-inset-bottom));
+    padding-right: 0.9rem;
+    padding-left: 0.9rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     background: var(--bg);
     border-right: 1px solid var(--line);
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);

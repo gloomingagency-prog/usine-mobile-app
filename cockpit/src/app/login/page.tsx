@@ -1,4 +1,4 @@
-import { demanderLien } from "./actions";
+import { demanderLien, verifierLeCode } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +11,10 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; envoye?: string; connecte?: string }>;
+  searchParams: Promise<{ erreur?: string; envoye?: string; connecte?: string; email?: string }>;
 }) {
-  const { erreur, envoye, connecte } = await searchParams;
+  const { erreur, envoye, connecte, email } = await searchParams;
+  const attenteCode = envoye === "1" || erreur === "code";
   return (
     <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}>
       <div className="card" style={{ width: "min(24rem, 92vw)" }}>
@@ -51,9 +52,44 @@ export default async function LoginPage({
 
         {envoye === "1" && (
           <div className="toast" role="status">
-            Si cette adresse est autorisée, un lien de connexion vient d&apos;y être envoyé.
-            Il est valable dix minutes.
+            Si cette adresse est autorisée, un <b>code</b> et un lien viennent d&apos;y être
+            envoyés. Les deux valent dix minutes.
           </div>
+        )}
+        {erreur === "code" && (
+          <div className="toast err" role="alert">Code incorrect ou expiré.</div>
+        )}
+
+        {/* LA SAISIE DU CODE, offerte dès l'envoi.
+            C'est la voie qui règle le vrai problème : la session posée
+            dans le navigateur de la messagerie ne suivait pas jusqu'à
+            l'app installée. Ici elle naît là où l'on travaille. Le champ
+            est en `numeric` avec `one-time-code` : le téléphone propose
+            alors le code directement au-dessus du clavier, sans passer
+            par la boîte mail. */}
+        {attenteCode && (
+          <form
+            action={verifierLeCode}
+            className="costform"
+            style={{ flexDirection: "column", alignItems: "stretch", marginTop: "0.4rem" }}
+          >
+            <input type="hidden" name="email" value={email ?? ""} />
+            <label>
+              Code reçu par e-mail
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                required
+                autoFocus
+                placeholder="123456"
+                style={{ fontSize: "1.5rem", letterSpacing: "0.4rem", textAlign: "center" }}
+              />
+            </label>
+            <button className="primary" type="submit">Entrer</button>
+          </form>
         )}
         {erreur === "lien" && (
           <div className="toast err" role="alert">
@@ -66,6 +102,7 @@ export default async function LoginPage({
           </div>
         )}
 
+        {!attenteCode && (
         <form
           action={demanderLien}
           className="costform"
@@ -85,13 +122,14 @@ export default async function LoginPage({
             />
           </label>
           <button className="primary" type="submit">
-            Recevoir un lien de connexion
+            Recevoir un code
           </button>
         </form>
+        )}
 
         <p className="meta" style={{ marginBottom: 0 }}>
-          Aucun mot de passe : le lien arrive par e-mail et expire de lui-même.
-          Seules les adresses autorisées en reçoivent un.
+          Aucun mot de passe. Un code arrive par e-mail et expire de lui-même ;
+          seules les adresses autorisées en reçoivent un.
         </p>
       </div>
     </div>

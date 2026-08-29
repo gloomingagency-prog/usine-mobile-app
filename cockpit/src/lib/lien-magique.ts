@@ -99,7 +99,7 @@ export async function verifierJeton(
  * l'appelant ne doit PAS répercuter cette information à l'écran, sous
  * peine de rétablir l'oracle que tout ce fichier cherche à éviter.
  */
-export async function envoyerLien(email: string, url: string): Promise<boolean> {
+export async function envoyerLien(email: string, url: string, code: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM ?? "Usine Cockpit <onboarding@resend.dev>";
   if (!key) return false;
@@ -107,8 +107,11 @@ export async function envoyerLien(email: string, url: string): Promise<boolean> 
   <div style="font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1B2126">
     <div style="font-weight:700;font-size:18px;margin-bottom:4px">Usine<span style="color:#0E7A6E">·</span>Cockpit</div>
     <div style="border-top:3px solid #0E7A6E;padding-top:16px">
-      <p>Voici votre lien de connexion au cockpit. Il est valable <b>dix minutes</b>.</p>
-      <p style="margin:24px 0">
+      <p>Deux façons d'entrer, au choix. Les deux valent <b>dix minutes</b>.</p>
+      <p style="margin:20px 0 8px;font-weight:600">Depuis l'app installée — recopiez ce code :</p>
+      <p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:0 0 24px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${code}</p>
+      <p style="margin:0 0 8px;color:#59636C;font-size:13px">Ou ouvrez directement dans ce navigateur :</p>
+      <p style="margin:0 0 24px">
         <a href="${url}" style="background:#0E7A6E;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">
           Ouvrir le cockpit
         </a>
@@ -125,9 +128,68 @@ export async function envoyerLien(email: string, url: string): Promise<boolean> 
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Votre lien de connexion au cockpit",
+      subject: `Cockpit — votre code ${code}`,
       html,
     }),
   });
   return r.ok;
+}
+
+
+// ---------------------------------------------------------------- OTP
+//
+// POURQUOI un code EN PLUS du lien.
+//
+// Le lien s'ouvre dans le navigateur de la messagerie. Sur Android, la
+// session posée là ne suit pas toujours jusqu'à la PWA installée — le
+// propriétaire a dû se reconnecter puis réinstaller l'app. Un code à
+// six chiffres supprime le problème à la racine : on ouvre le cockpit
+// installé, on recopie le code, la session naît DANS l'app. Rien ne
+// transite d'une fenêtre à l'autre.
+//
+// Il est calculé, jamais stocké : HMAC de l'adresse et d'une fenêtre de
+// temps, comme un TOTP. Aucune table, et rien à nettoyer.
+//
+// LIMITE ASSUMÉE : six chiffres, c'est un million de possibilités, et
+// rien ici ne compte les tentatives — il n'y a pas de stockage pour le
+// faire. Deux choses le rendent proportionné : il faut d'abord CONNAÎTRE
+// une adresse autorisée, et la fenêtre ne dure que dix minutes. Le jour
+// où le cockpit s'ouvrira à plusieurs, il faudra un compteur d'essais :
+// c'est écrit pour que la décision soit reprise, pas redécouverte.
+
+const FENETRE_MS = 10 * 60 * 1000;
+
+async function codePourFenetre(secret: string, email: string, fenetre: number) {
+  const hex = await hmacHex(secret, `otp:${email}:${fenetre}`);
+  // Six chiffres tirés du condensat — pas de troncature naïve du texte,
+  // qui donnerait des codes non uniformes.
+  const n = parseInt(hex.slice(0, 8), 16) % 1_000_000;
+  return String(n).padStart(6, "0");
+}
+
+/** Le code courant pour cette adresse. */
+export async function creerCode(secret: string, email: string): Promise<string> {
+  const e = email.trim().toLowerCase();
+  return codePourFenetre(secret, e, Math.floor(Date.now() / FENETRE_MS));
+}
+
+/**
+ * Vérifie un code. La fenêtre PRÉCÉDENTE est acceptée aussi : sans
+ * cela, un code reçu à la 599e seconde serait refusé pendant qu'on le
+ * recopie, ce qui se vit comme une panne.
+ */
+export async function verifierCode(
+  secret: string,
+  email: string,
+  saisi: string,
+): Promise<boolean> {
+  const e = email.trim().toLowerCase();
+  if (!estAdmin(e)) return false;
+  const propre = saisi.replace(/\D/g, "");
+  if (propre.length !== 6) return false;
+  const maintenant = Math.floor(Date.now() / FENETRE_MS);
+  for (const f of [maintenant, maintenant - 1]) {
+    if (egal(await codePourFenetre(secret, e, f), propre)) return true;
+  }
+  return false;
 }
