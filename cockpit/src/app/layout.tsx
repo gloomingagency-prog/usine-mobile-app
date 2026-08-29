@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Sora, IBM_Plex_Sans } from "next/font/google";
 import { count, eq, and, isNull } from "drizzle-orm";
 import "./globals.css";
-import { NavLinks } from "./nav-links";
+import { Chassis } from "./chassis";
 import { getDb, schema } from "@/db";
 
 const display = Sora({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display" });
@@ -68,20 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body>
-        <div className="layout">
-          <aside className="side">
-            <div className="brand">
-              Usine<span>·</span>Cockpit
-            </div>
-            <NavLinks badges={badges} />
-            <div className="foot">
-              L&apos;IA argumente, le CODE tranche,
-              <br />
-              l&apos;HUMAIN valide l&apos;argent.
-            </div>
-          </aside>
-          <main className="shell">{children}</main>
-        </div>
+        <Chassis badges={badges}>{children}</Chassis>
       </body>
     </html>
   );

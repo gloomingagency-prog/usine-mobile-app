@@ -107,6 +107,7 @@ nav.main a[aria-current="page"] {
    latérale est toujours là et un bouton pour l'ouvrir n'aurait pas de
    sens. */
 .burger { display: none; }
+.voile { display: none; }
 
 @media (max-width: 760px) {
   .layout { flex-direction: column; }
@@ -135,22 +136,60 @@ nav.main a[aria-current="page"] {
   }
   .burger span:first-child { font-size: 1.15rem; line-height: 1; }
 
-  /* FERMÉE par défaut : les neuf liens se repliaient en pastilles
-     débordant sur trois lignes, intitulés de groupes masqués faute de
-     place. Une navigation qu'on parcourt des yeux au lieu de la lire. */
-  nav.main { display: none; }
-  nav.main.ouverte {
+  /* TIROIR LATÉRAL, fermé par défaut.
+     Il s'ouvrait auparavant en dépliant la page vers le bas, ce qui
+     poussait le contenu et faisait sauter la lecture. Un tiroir GLISSE
+     par-dessus : la page reste où elle est, et on la retrouve intacte
+     en refermant. */
+  nav.main {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding-bottom: 0.5rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: min(19rem, 82vw);
+    padding: 1rem 0.9rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    overflow-y: auto;
+    /* Hors champ, pas `display:none` : c'est ce qui permet de GLISSER
+       au lieu d'apparaître d'un coup. */
+    transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    visibility: hidden;
   }
+  nav.main.ouverte {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .voile {
+    /* Rétabli explicitement : la règle de base le masque pour
+       l'ordinateur, et sans cette ligne il resterait invisible ici
+       aussi — le voile n'apparaîtrait jamais. */
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .voile.visible { opacity: 1; pointer-events: auto; }
   /* Ouverte, les groupes REVIENNENT : c'est en pleine largeur qu'ils
      servent le plus, puisqu'on lit une liste au lieu de survoler une
      rangée. */
   .navgroupe { flex-direction: column; gap: 0; }
   .navgroupe + .navgroupe { margin-top: 0.6rem; }
   .navtitre { display: block; }
+  /* La devise du pied appartient à la barre latérale, pas à un en-tête
+     de téléphone réduit à une ligne. Elle revient dans le tiroir. */
+  aside.side > .foot { display: none; }
   nav.main a {
     padding: 0.65rem 0.55rem;
     gap: 0.5rem;
@@ -327,6 +366,7 @@ input:hover, select:hover { border-color: var(--accent); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
+  nav.main, .voile { transition: none; }
   button, nav.main a, tbody tr, .stage { transition: none; }
 }
 .meter { height: 0.45rem; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin: 0.4rem 0 0.2rem; }

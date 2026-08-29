@@ -100,10 +100,23 @@ export function NavLinks({ badges = {} }: { badges?: Record<string, number> }) {
         {!ouvert && totalBadges > 0 && <span className="navbadge">{totalBadges}</span>}
       </button>
 
+    {/* LE VOILE. Il assombrit la page derrière le tiroir et le ferme au
+        toucher — c'est le geste qu'on tente en premier pour sortir d'un
+        panneau, avant même de chercher une croix. Sans lui, on ne sait
+        pas si le menu recouvre la page ou l'a remplacée. */}
+    <div
+      className={`voile${ouvert ? " visible" : ""}`}
+      onClick={() => setOuvert(false)}
+      aria-hidden
+    />
+
     <nav
       id="nav-principale"
       className={`main${ouvert ? " ouverte" : ""}`}
       aria-label="Navigation principale"
+      // Fermé, le tiroir sort du champ : ni tabulation ni lecteur
+      // d'écran ne doivent atteindre des liens invisibles.
+      aria-hidden={ouvert ? undefined : true}
     >
       {GROUPES.map((g) => (
         <div key={g.titre} className="navgroupe">
