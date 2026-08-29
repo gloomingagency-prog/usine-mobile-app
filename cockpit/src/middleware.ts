@@ -50,6 +50,12 @@ export const config = {
   // (signature HMAC), login (le point d'entrée), assets Next.
   // /api/eas-webhook est protégé par signature HMAC-SHA1 (expo-signature).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|statut|login|api/veille|api/idee-action|api/eas-webhook).*)",
+    // AJOUTÉ le 21/08/2026 : manifest.webmanifest et les icônes PWA.
+    // Derrière l'authentification, le navigateur ne peut pas lire le
+    // manifeste au moment de proposer l'installation — et l'échec est
+    // SILENCIEUX, aucun message, le bouton « installer » n'apparaît
+    // simplement jamais. Ces trois fichiers ne contiennent qu'un nom,
+    // des couleurs et des URL d'icônes : aucune donnée à protéger.
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|pwa-192.png|pwa-512.png|statut|login|api/veille|api/idee-action|api/eas-webhook).*)",
   ],
 };

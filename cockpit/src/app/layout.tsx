@@ -11,6 +11,15 @@ const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], 
 export const metadata: Metadata = {
   title: "Usine à apps — Cockpit",
   description: "Pilotage du portfolio d'apps mobiles : pipeline, décisions, coûts, docs.",
+  // iOS ignore une partie du manifeste : sans ces deux méta, ajouter le
+  // cockpit à l'écran d'accueil ouvre un simple onglet Safari, barre
+  // d'adresse comprise — soit trois lignes de moins pour lire une
+  // valeur à coller.
+  appleWebApp: {
+    capable: true,
+    title: "Cockpit",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 // SANS ceci, un navigateur mobile rend la page en largeur BUREAU puis
@@ -21,6 +30,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Colore la barre système quand l'app est installée : sans elle, une
+  // bande blanche coiffe une interface sombre.
+  themeColor: "#0f1417",
 };
 
 // Ce qui ATTEND un humain, visible depuis toutes les pages.
