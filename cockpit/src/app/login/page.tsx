@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; envoye?: string }>;
+  searchParams: Promise<{ erreur?: string; envoye?: string; connecte?: string }>;
 }) {
-  const { erreur, envoye } = await searchParams;
+  const { erreur, envoye, connecte } = await searchParams;
   return (
     <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}>
       <div className="card" style={{ width: "min(24rem, 92vw)" }}>
@@ -23,6 +23,32 @@ export default async function LoginPage({
         {/* LE MÊME MESSAGE pour une adresse autorisée et pour une adresse
             inconnue. Sans cela, ce formulaire devient un oracle : on tape
             des adresses jusqu'à découvrir qui administre le cockpit. */}
+        {/* CONNEXION FAITE. Le lien s'ouvre depuis une messagerie, donc
+            très souvent dans un navigateur INTÉGRÉ à l'application de
+            mail — une fenêtre sans onglets, dont on ne peut pas
+            « revenir » vers le cockpit installé. Y afficher tout le
+            tableau de bord serait à la fois inutilisable et trompeur.
+            On confirme donc, et on donne le seul geste qui remet dans
+            la bonne fenêtre : rouvrir l'app depuis l'écran d'accueil.
+            La session est déjà posée — le cookie est partagé avec la
+            PWA, il n'y aura rien à refaire. */}
+        {connecte === "1" && (
+          <>
+            <div className="toast ok" role="status">
+              Connexion réussie. Vous pouvez fermer cet onglet.
+            </div>
+            <p className="meta">
+              Rouvrez <b>Cockpit</b> depuis votre écran d&apos;accueil : vous y serez déjà
+              identifié.
+            </p>
+            <p>
+              <a className="primary" href="/" style={{ display: "inline-block", textDecoration: "none" }}>
+                Ou continuer ici →
+              </a>
+            </p>
+          </>
+        )}
+
         {envoye === "1" && (
           <div className="toast" role="status">
             Si cette adresse est autorisée, un lien de connexion vient d&apos;y être envoyé.
