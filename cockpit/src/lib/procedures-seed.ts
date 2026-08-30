@@ -403,8 +403,19 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "visuels",
         titre: "Déposer les visuels",
         detail:
-          "Bannière 1024 × 500 (le prompt est sur la fiche de l'app), icône 512 × 512, et les captures d'écran régénérées automatiquement à chaque livraison.",
+          "Icône 512 × 512 et bannière 1024 × 500 (le prompt de la bannière est sur la fiche de l'app, avec un bouton copier). Les captures d'écran sont déjà faites : six par langue, dans le dépôt de l'app, sous docs/store/captures/fr/ et docs/store/captures/en/. Elles se téléversent DANS L'ORDRE DES NOMS DE FICHIER — la numérotation n'est pas décorative, elle porte l'argumentaire.",
         qui: "humain",
+        attention:
+          "L'ordre compte plus qu'on ne croit : sur la fiche, seules les deux ou trois premières captures se voient sans faire défiler. C'est pourquoi le rapport parent est en DEUXIÈME — celui qui installe et qui paie, c'est le parent, et c'est la seule image qui réponde à « est-ce que je garde le contrôle ? ». Ne pas la reléguer en fin de série.",
+      },
+      {
+        code: "visuels-refaire",
+        titre: "Refaire les captures après un changement d'écran",
+        detail:
+          "Rien à faire soi-même : c'est une commande, et elle est du ressort de l'agent. Pour mémoire, dans le dépôt de l'app : pnpm captures --locale fr puis pnpm captures --locale en. Le script bascule la langue, franchit la barrière parentale, remplit l'atelier, purge l'ancien dossier et refuse de produire une image dont il a constaté qu'elle serait mauvaise.",
+        qui: "attente",
+        attention:
+          "À refaire dès qu'un écran de la série change d'allure. Des captures périmées sur la fiche donnent à un parent une raison de plus de ne pas installer, et personne ne le signalera jamais.",
       },
       {
         code: "achats",
