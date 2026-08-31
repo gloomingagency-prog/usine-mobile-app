@@ -51,7 +51,7 @@ export function Etape({ procedureId, etape, numero, courante }: Props) {
     <li
       style={{
         listStyle: "none",
-        borderTop: "1px solid rgba(255,255,255,0.07)",
+        borderTop: "1px solid var(--line)",
         paddingTop: 12,
         opacity: etape.fait ? 0.45 : 1,
       }}
@@ -66,12 +66,19 @@ export function Etape({ procedureId, etape, numero, courante }: Props) {
             type="submit"
             aria-label={etape.fait ? `Rouvrir : ${etape.titre}` : `Marquer fait : ${etape.titre}`}
             style={{
-              width: 30,
-              height: 30,
+              // 44px : la recommandation d'Apple comme de Google. Mesuré
+              // à 30px de large le 31/08 — sur une case qui coche une
+              // étape administrative depuis un téléphone, rater la cible
+              // veut dire cocher la mauvaise ligne, ou pire, la décocher.
+              width: 44,
+              height: 44,
               borderRadius: 9,
-              border: `1px solid ${etape.fait ? "#22c55e" : "rgba(255,255,255,0.2)"}`,
+              border: `1px solid ${etape.fait ? "var(--go)" : "var(--line-strong)"}`,
               background: etape.fait ? "rgba(34,197,94,0.16)" : "transparent",
-              color: etape.fait ? "#22c55e" : "rgba(255,255,255,0.45)",
+              // Le gris clair d'une maquette sombre devenait illisible sur
+              // fond clair : la case à cocher se devinait plus qu'elle ne se
+              // voyait, sur le geste central de la page.
+              color: etape.fait ? "var(--go)" : "var(--muted)",
               cursor: "pointer",
               fontSize: 14,
               lineHeight: 1,

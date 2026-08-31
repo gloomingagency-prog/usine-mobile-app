@@ -1,0 +1,249 @@
+import { desc, eq, and, isNull, isNotNull, count } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { PROCEDURES, type EtapeProcedure } from "@/lib/procedures-seed";
+
+// CE QUE LE COCKPIT DOIT RÉPONDRE, ET DANS CET ORDRE :
+//
+//   1. Qu'est-ce qui m'attend ?
+//   2. Qu'est-ce qui est cassé ?
+//   3. Où en est-on ?
+//
+// L'accueil répondait à une quatrième question que personne ne pose en
+// ouvrant un cockpit : « quelle est la thèse stratégique du projet ? ».
+// Six écrans de cadrage daté du 10 août, sur un outil qui se consulte au
+// téléphone — et pas une seule donnée vivante, hormis un total de coûts
+// tout en bas. Le texte n'est pas perdu pour autant : les documents
+// complets vivent dans docs/planning/ et sont rendus par la rubrique
+// Docs, en plus détaillé. L'accueil en était un doublon figé.
+//
+// Ce module CALCULE les réponses ; il n'affiche rien. Séparation utile :
+// « ce qui attend un humain » est une règle métier, pas une question de
+// mise en page, et elle doit pouvoir servir ailleurs — un futur rappel
+// hebdomadaire, par exemple.
+
+export type Attente = {
+  /** Ce qu'il y a à faire, formulé comme un ordre à soi-même. */
+  quoi: string;
+  /** Le détail qui permet de décider s'il faut y aller maintenant. */
+  precision?: string;
+  combien: number;
+  lien: string;
+};
+
+export type Panne = {
+  quoi: string;
+  depuis: string;
+  gravite: "erreur" | "silence";
+};
+
+export type Reperes = {
+  appsEnCours: number;
+  ideesEnFile: number;
+  dossiersJuges: number;
+  coutTotalCents: number;
+  dernierRadar: Date | null;
+  dernierGate: Date | null;
+};
+
+function age(d: Date | null): string {
+  if (!d) return "jamais";
+  const min = Math.round((Date.now() - d.getTime()) / 60000);
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 48) return `il y a ${h} h`;
+  return `il y a ${Math.round(h / 24)} j`;
+}
+
+/**
+ * Ce qui attend une décision humaine, du plus engageant au moins engageant.
+ *
+ * L'ordre n'est pas cosmétique : trancher un dossier de viabilité engage
+ * des semaines de build, cocher une étape administrative engage dix
+ * minutes. Présenter les deux au même niveau, c'est laisser le hasard
+ * décider par quoi commencer.
+ */
+export async function ceQuiAttend(): Promise<Attente[]> {
+  const db = getDb();
+  if (!db) return [];
+  const attentes: Attente[] = [];
+
+  try {
+    // UN KILL N'ATTEND RIEN. Le compteur historique additionnait tous
+    // les dossiers jugés et annonçait « 13 à trancher » alors que DIX
+    // étaient des kills — c'est-à-dire des décisions déjà prises, et des
+    // semaines de build économisées. Un cockpit qui gonfle sa propre
+    // charge de travail pousse à ouvrir la page pour rien, puis à ne
+    // plus l'ouvrir du tout. Seuls un `go` (à valider) et un `pivot` (à
+    // reformuler ou à écarter) demandent un humain.
+    const juges = await db
+      .select({ verdict: schema.viabilityReports.verdict })
+      .from(schema.ideas)
+      .innerJoin(
+        schema.viabilityReports,
+        eq(schema.viabilityReports.ideaId, schema.ideas.id),
+      )
+      .where(eq(schema.ideas.status, "a_analyser"));
+    const gos = juges.filter((d) => d.verdict === "go").length;
+    const pivots = juges.filter((d) => d.verdict === "pivot").length;
+    if (gos) {
+      attentes.push({
+        quoi: gos === 1 ? "Un GO à valider" : `${gos} GO à valider`,
+        precision: "Le gate autorise le build — il manque ton accord sur l'argent.",
+        combien: gos,
+        lien: "/idees",
+      });
+    }
+    if (pivots) {
+      attentes.push({
+        quoi: "Pivots à reformuler ou à écarter",
+        precision: "Viables à condition de changer l'angle — sinon, écarter est une réponse.",
+        combien: pivots,
+        lien: "/idees",
+      });
+    }
+
+    const [aValider] = await db
+      .select({ n: count() })
+      .from(schema.decisions)
+      .where(eq(schema.decisions.statut, "a_valider"));
+    if (aValider?.n) {
+      attentes.push({
+        quoi: "Décisions à valider",
+        combien: aValider.n,
+        lien: "/decisions",
+      });
+    }
+
+    // Les démarches administratives : on ne remonte que la PROCHAINE
+    // étape de chaque procédure, jamais la liste entière. Une procédure
+    // se fait dans l'ordre ; afficher ses quinze étapes à venir ne dit
+    // pas quoi faire, ça dit qu'il y en a beaucoup.
+    const enBase = await db.select().from(schema.procedures);
+    const avancement = new Map(
+      enBase.map((p) => [p.id, (p.etapes ?? []) as EtapeProcedure[]]),
+    );
+    const prochaines: string[] = [];
+    for (const proc of PROCEDURES) {
+      const suivi = avancement.get(proc.id) ?? [];
+      const prochaine = proc.etapes.find(
+        (e) => e.qui === "humain" && !suivi.find((s) => s.code === e.code)?.fait,
+      );
+      if (prochaine) prochaines.push(`${proc.titre} — ${prochaine.titre}`);
+    }
+    if (prochaines.length) {
+      attentes.push({
+        quoi: "Démarches administratives",
+        precision: prochaines.slice(0, 2).join(" · "),
+        combien: prochaines.length,
+        lien: "/comptes",
+      });
+    }
+
+    // Les idées jamais regardées ferment la marche : elles n'attendent
+    // rien de personne tant que le gate ne les a pas jugées. Les compter
+    // ici entretenait l'illusion d'un arriéré à traiter à la main.
+    const [aTrier] = await db
+      .select({ n: count() })
+      .from(schema.ideas)
+      .leftJoin(
+        schema.viabilityReports,
+        eq(schema.viabilityReports.ideaId, schema.ideas.id),
+      )
+      .where(
+        and(eq(schema.ideas.status, "a_analyser"), isNull(schema.viabilityReports.id)),
+      );
+    if (aTrier?.n) {
+      attentes.push({
+        quoi: "Idées promues, en attente du gate",
+        precision: "Rien à faire : le gate tourne toutes les heures.",
+        combien: aTrier.n,
+        lien: "/idees",
+      });
+    }
+  } catch {
+    return attentes;
+  }
+  return attentes;
+}
+
+/**
+ * Ce qui est cassé — et rien d'autre.
+ *
+ * Un cron qui tourne bien n'a pas sa place sur un accueil : le silence
+ * doit valoir « tout va bien ». La page /statut reste là pour qui veut
+ * la vue complète.
+ */
+export async function ceQuiEstCasse(): Promise<Panne[]> {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const rows = await db
+      .select()
+      .from(schema.cronHeartbeats)
+      .orderBy(desc(schema.cronHeartbeats.startedAt))
+      .limit(500);
+
+    const dernier = new Map<string, (typeof rows)[number]>();
+    for (const r of rows) if (!dernier.has(r.job)) dernier.set(r.job, r);
+
+    const pannes: Panne[] = [];
+    for (const r of dernier.values()) {
+      const quand = r.finishedAt ?? r.startedAt;
+      if (r.status === "error") {
+        pannes.push({ quoi: r.job, depuis: age(quand), gravite: "erreur" });
+        continue;
+      }
+      // SILENCE = PANNE. Un cron qui ne s'est pas manifesté depuis plus
+      // de deux fois sa cadence n'est pas « en retard » : il est mort, et
+      // personne ne le saura tant qu'on n'ira pas voir. Le facteur deux
+      // absorbe un décalage d'ordonnanceur sans absorber une panne.
+      if (r.expectedEverySec) {
+        const limite = r.expectedEverySec * 2 * 1000;
+        if (Date.now() - quand.getTime() > limite) {
+          pannes.push({ quoi: r.job, depuis: age(quand), gravite: "silence" });
+        }
+      }
+    }
+    return pannes;
+  } catch {
+    return [];
+  }
+}
+
+/** Où en est le portefeuille — quatre chiffres, pas un de plus. */
+export async function reperes(): Promise<Reperes | null> {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const [apps] = await db.select({ n: count() }).from(schema.apps);
+    const [file] = await db
+      .select({ n: count() })
+      .from(schema.ideas)
+      .where(eq(schema.ideas.status, "nouvelle"));
+    const [juges] = await db
+      .select({ n: count() })
+      .from(schema.viabilityReports)
+      .where(isNotNull(schema.viabilityReports.verdict));
+    const couts = await db.select({ c: schema.costs.amountCents }).from(schema.costs);
+    const rows = await db
+      .select()
+      .from(schema.cronHeartbeats)
+      .orderBy(desc(schema.cronHeartbeats.startedAt))
+      .limit(300);
+    const dernierDe = (prefixe: string) =>
+      rows.find((r) => r.job.startsWith(prefixe))?.startedAt ?? null;
+
+    return {
+      appsEnCours: apps?.n ?? 0,
+      ideesEnFile: file?.n ?? 0,
+      dossiersJuges: juges?.n ?? 0,
+      coutTotalCents: couts.reduce((s, r) => s + r.c, 0),
+      dernierRadar: dernierDe("radar"),
+      dernierGate: dernierDe("gate"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export const ageLisible = age;

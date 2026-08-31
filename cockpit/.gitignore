@@ -3,3 +3,9 @@ node_modules/
 .env*
 !.env.example
 .vercel
+
+# Captures de mesure du cockpit : un INSTRUMENT, pas un livrable.
+# Contrairement aux captures du store (qui partent sur la fiche Play),
+# elles se régénèrent en une commande et ne prouvent rien une fois la
+# correction commitée. Les versionner ajouterait ~3 Mo à chaque passe.
+docs/captures/

@@ -279,6 +279,11 @@ export default async function ContenuPage({
       d.status === "qa_rejected" ? "rejete" : d.status === "published" ? "publie" : "attente";
   }
   const lignesParite = [...parite.values()].sort((a, b) => a.concept.localeCompare(b.concept));
+  // « En défaut » = une langue absente, ou publiée sans mini-jeu. C'est
+  // la seule chose sur laquelle un humain peut agir dans ce tableau.
+  const enDefaut = lignesParite.filter(
+    (l) => (l.langues.en ?? "absent") !== "publie" || (l.langues.fr ?? "absent") !== "publie",
+  );
   const completes = lignesParite.filter(
     (l) => l.langues.en === "publie" && l.langues.fr === "publie",
   ).length;
@@ -328,19 +333,48 @@ export default async function ContenuPage({
             Une leçon = un concept, deux langues. « à enrichir » = publiée mais
             sans mini-jeux. Corriger un concept, c&apos;est corriger la paire.
           </p>
-          <div className="table-parite">
-            {lignesParite.map((l) => (
-              <div className="ligne-parite" key={l.concept}>
-                <code className="id">{l.concept}</code>
-                <b>{l.titre}</b>
-                {(["en", "fr"] as const).map((lang) => (
-                  <span key={lang} className={`badge ${ETAT_CLASSE[l.langues[lang] ?? "absent"]}`}>
-                    {lang.toUpperCase()} · {ETAT_LABEL[l.langues[lang] ?? "absent"]}
-                  </span>
-                ))}
+          {/* SEULS LES CONCEPTS EN DÉFAUT S'AFFICHENT.
+              Les cinquante s'affichaient d'affilée, tous « jouable ·
+              jouable » : cinquante cartes qui répètent que tout va bien,
+              et dix écrans de téléphone à traverser pour s'en assurer.
+              Ici comme sur l'accueil, le silence vaut « rien à
+              signaler » — et le jour où une paire se casse, elle est
+              seule à l'écran au lieu d'être noyée dans les autres. */}
+          {enDefaut.length === 0 ? (
+            <p className="empty">
+              Les {lignesParite.length} concepts sont complets et jouables dans les deux
+              langues. Rien à corriger.
+            </p>
+          ) : (
+            <div className="table-parite">
+              {enDefaut.map((l) => (
+                <div className="ligne-parite" key={l.concept}>
+                  <code className="id">{l.concept}</code>
+                  <b>{l.titre}</b>
+                  {(["en", "fr"] as const).map((lang) => (
+                    <span key={lang} className={`badge ${ETAT_CLASSE[l.langues[lang] ?? "absent"]}`}>
+                      {lang.toUpperCase()} · {ETAT_LABEL[l.langues[lang] ?? "absent"]}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {enDefaut.length > 0 && (
+            <details className="folded">
+              <summary>Les {lignesParite.length - enDefaut.length} concepts complets</summary>
+              <div className="table-parite">
+                {lignesParite
+                  .filter((l) => !enDefaut.includes(l))
+                  .map((l) => (
+                    <div className="ligne-parite" key={l.concept}>
+                      <code className="id">{l.concept}</code>
+                      <b>{l.titre}</b>
+                    </div>
+                  ))}
               </div>
-            ))}
-          </div>
+            </details>
+          )}
         </>
       )}
 

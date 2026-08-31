@@ -504,3 +504,186 @@ details.folded summary:hover { color: var(--danger); }
   /* Un pavé de code ne doit jamais élargir la page. */
   pre, code { overflow-x: auto; max-width: 100%; }
 }
+
+/* ── ACCUEIL : ce qui attend ─────────────────────────────────────────
+   Trois blocs, dans l'ordre où les questions se posent : ce qui est
+   cassé, ce qui attend une décision, où on en est. Chacun disparaît
+   quand il n'a rien à dire — c'est ce qui rend l'accueil lisible d'un
+   regard au lieu de présenter toujours les mêmes huit sections. */
+
+.alerte {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin: 1rem 0 1.4rem;
+}
+.alerte b { color: var(--danger); display: block; margin-bottom: 0.4rem; }
+.alerte ul { margin: 0 0 0.6rem; padding-left: 1.1rem; }
+.alerte li { margin: 0.15rem 0; font-size: 0.92rem; }
+.alerte a { font-weight: 600; }
+
+.attentes { list-style: none; margin: 1.2rem 0 2rem; padding: 0; }
+.attentes li { margin-bottom: 0.6rem; }
+.attentes a {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  /* 56px de haut minimum : c'est une cible tactile, pas une ligne de
+     texte. En dessous de 44px on tape à côté, et sur un cockpit taper
+     à côté veut dire ouvrir la mauvaise décision. */
+  min-height: 56px;
+  padding: 0.7rem 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+}
+.attentes a:hover { border-color: var(--accent); }
+.attentes .nb {
+  flex: 0 0 auto;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.attentes .txt { flex: 1 1 auto; min-width: 0; }
+.attentes .txt b { display: block; font-size: 0.98rem; }
+.attentes .txt em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
+.attentes .fleche { flex: 0 0 auto; color: var(--muted); }
+
+.reperes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.7rem;
+  margin: 0.8rem 0 1rem;
+}
+.reperes div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: 0.75rem 0.85rem;
+}
+.reperes b {
+  display: block;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.reperes span { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 0.2rem; }
+
+/* ── File du radar en lignes ─────────────────────────────────────────
+   98 idées en cartes pleines faisaient 35 écrans de téléphone. Elles
+   n'attendent rien de personne — le gate les juge tout seul — et cette
+   surface volait la place du seul bloc qui demandait une décision. */
+.lignes-idees { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.ligne-idee {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 48px;
+}
+.ligne-idee:last-child { border-bottom: 0; }
+.ligne-idee .sc {
+  flex: 0 0 2.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent-ink);
+  font-size: 0.9rem;
+}
+.ligne-idee .ti { flex: 1 1 auto; min-width: 0; font-size: 0.93rem; }
+.ligne-idee .ti em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: lowercase;
+}
+.ligne-idee form { margin: 0; flex: 0 0 auto; }
+.ligne-idee button { padding: 0.45rem 0.7rem; font-size: 0.82rem; min-height: 40px; }
+
+/* ── Valeurs copiables ───────────────────────────────────────────────
+   Le bouton était en blancs semi-transparents, hérité d'une maquette
+   sombre : invisible sur le fond clair du cockpit. Or c'est LUI qui
+   évite de retaper à la main une dénomination légale dans le formulaire
+   d'un organisme de vérification. */
+.kv {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.kv:last-child { border-bottom: 0; }
+.kv-copier {
+  flex-shrink: 0;
+  /* 40px de haut : en dessous, on rate la cible avec un pouce, et la
+     valeur repart à la saisie manuelle. */
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.kv-copier:hover { border-color: var(--accent); background: var(--accent-soft); }
+.kv-copier.fait { color: var(--go); border-color: var(--go); background: var(--go-soft); }
+
+/* Le « pourquoi » d'une démarche : écrit une fois, relu jamais. */
+.pourquoi summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding: 0.4rem 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.pourquoi p { margin-top: 0.2rem; }
+
+/* Sommaire en pastilles : des liens de 18px de haut se ratent au pouce. */
+.sommaire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.9rem 0 1.4rem;
+}
+.sommaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sommaire a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Champs de saisie : 39px mesurés, soit un pixel sous la cible utile.
+   Sur un formulaire qu'on remplit au pouce, ce pixel se paie. */
+input, select, textarea { min-height: 44px; }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Sora, IBM_Plex_Sans } from "next/font/google";
-import { count, eq, and, isNull } from "drizzle-orm";
+import { count, eq, and, isNull, inArray } from "drizzle-orm";
 import "./globals.css";
 import { Chassis } from "./chassis";
 import { getDb, schema } from "@/db";
@@ -45,11 +45,21 @@ async function fetchBadges(): Promise<Record<string, number>> {
       .from(schema.ideas)
       .leftJoin(schema.viabilityReports, eq(schema.viabilityReports.ideaId, schema.ideas.id))
       .where(and(eq(schema.ideas.status, "a_analyser"), isNull(schema.viabilityReports.id)));
+    // MÊME RÈGLE QUE L'ACCUEIL : un kill n'attend personne. Le badge
+    // annonçait 13 alors que 10 de ces dossiers étaient des kills, donc
+    // des décisions déjà prises. Un badge qui ment sur ce qui reste à
+    // faire finit par être ignoré, et c'est alors le vrai travail qu'on
+    // rate.
     const [dossiers] = await db
       .select({ n: count() })
       .from(schema.ideas)
       .innerJoin(schema.viabilityReports, eq(schema.viabilityReports.ideaId, schema.ideas.id))
-      .where(eq(schema.ideas.status, "a_analyser"));
+      .where(
+        and(
+          eq(schema.ideas.status, "a_analyser"),
+          inArray(schema.viabilityReports.verdict, ["go", "pivot"]),
+        ),
+      );
     const [decisionsAValider] = await db
       .select({ n: count() })
       .from(schema.decisions)

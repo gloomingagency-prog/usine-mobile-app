@@ -55,19 +55,143 @@ export default async function ComptesPage() {
 
       {/* Sommaire : la page est longue, et l'identité de l'entité s'y
           perdait entre les listes d'étapes. */}
-      <p className="meta" style={{ marginTop: 12 }}>
-        Sur cette page : <a href="#entite">l&apos;entité</a>
+      {/* SOMMAIRE EN PASTILLES, pas en liens de texte. Mesurés à 18px de
+          haut, ces liens étaient sous la moitié de la cible tactile
+          recommandée : sur un téléphone on vise la ligne du dessous. */}
+      <nav className="sommaire" aria-label="Sections de la page">
         {PROCEDURES.map((p) => (
-          <span key={p.id}>
-            {" · "}
-            <a href={`#${p.id}`}>{p.titre.split(" — ")[0]}</a>
-          </span>
+          <a key={p.id} href={`#${p.id}`}>
+            {p.titre.split(" — ")[0]}
+          </a>
         ))}
-        {" · "}
-        <Link href="/apps/promptlandia">fiche de l&apos;app →</Link>
-      </p>
+        <a href="#entite-fold">Fiche de l&apos;entité</a>
+        <Link href="/apps/promptlandia">Fiche de l&apos;app →</Link>
+      </nav>
 
-      <section id="entite" className="carte" style={{ marginTop: 24, scrollMarginTop: 16 }}>
+      {procedures.map((p) => {
+        const faites = p.etapes.filter((e) => e.fait).length;
+        const total = p.etapes.length;
+        const prochaine = p.etapes.find((e) => !e.fait);
+        return (
+          <section key={p.id} id={p.id} className="carte" style={{ marginTop: 24, scrollMarginTop: 16 }}>
+            <h2>{p.titre}</h2>
+            {/* LE « POURQUOI » SE REPLIE. Sept lignes de justification
+                avant la première chose à faire : on les lit une fois, et
+                on les traverse ensuite à chaque visite. La raison d'être
+                d'une démarche mérite d'être écrite ; elle ne mérite pas
+                de repousser l'action hors de l'écran. */}
+            {p.pourquoi && (
+              <details className="pourquoi">
+                <summary>Pourquoi cette démarche</summary>
+                <p className="meta">{p.pourquoi}</p>
+              </details>
+            )}
+
+            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "16px 0" }}>
+              <div
+                style={{
+                  flex: 1,
+                  height: 8,
+                  borderRadius: 99,
+                  background: "var(--line)",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    width: `${total > 0 ? (faites / total) * 100 : 0}%`,
+                    height: "100%",
+                    background: faites === total ? "var(--go)" : "var(--accent)",
+                  }}
+                />
+              </div>
+              <span className="id">
+                {faites}/{total}
+              </span>
+            </div>
+
+            {/* Dire CE QU'IL FAUT FAIRE MAINTENANT, une seule chose. Une
+                liste de dix étapes sans point d'entrée se lit comme un
+                mur et ne se commence jamais. */}
+            {prochaine && (
+              <p className={prochaine.qui === "attente" ? "meta" : "danger"} style={{ marginBottom: 16 }}>
+                {prochaine.qui === "attente"
+                  ? `⏳ En attente : ${prochaine.titre.toLowerCase()}. Rien à faire de votre côté.`
+                  : `→ Prochaine action : ${prochaine.titre}`}
+              </p>
+            )}
+            {!prochaine && <p style={{ color: "var(--go)", marginBottom: 16 }}>✓ Démarche terminée.</p>}
+
+            {/* Les valeurs AVANT les étapes : on ouvre cette page le
+                formulaire déjà à l'écran, pour coller — pas pour lire. */}
+            {/* Les valeurs se REPLIENT : dix-sept lignes copiables
+                dépliées repoussaient les étapes hors de l'écran, alors
+                qu'on ne les ouvre que le formulaire déjà affiché à
+                côté. Ouvertes en un tap, jamais imposées. */}
+            {p.valeurs && p.valeurs.length > 0 && (
+              <details style={{ marginBottom: 18 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
+                  📋 Valeurs à coller ({p.valeurs.length})
+                </summary>
+                <BlocCopiable
+                  titre=""
+                  intro="Chaque valeur telle qu'elle doit être saisie, vérifiée sur les documents officiels."
+                  valeurs={p.valeurs}
+                />
+              </details>
+            )}
+
+            {/* SEUL CE QUI RESTE À FAIRE S'AFFICHE.
+                Vingt et une étapes déroulées d'un bloc, faites comprises
+                et barrées : la page mesurait presque huit écrans de
+                téléphone pour une seule action en cours. Une étape faite
+                est une trace, pas une tâche — elle reste consultable
+                d'un tap, et le compteur au-dessus dit déjà combien. */}
+            {faites > 0 && (
+              <details className="folded" style={{ marginBottom: 12 }}>
+                <summary>
+                  {faites} étape{faites > 1 ? "s" : ""} déjà faite{faites > 1 ? "s" : ""}
+                </summary>
+                <ol style={{ padding: 0, margin: "0.6rem 0 0", display: "grid", gap: 12 }}>
+                  {p.etapes.map((e, i) =>
+                    e.fait ? (
+                      <Etape key={e.code} procedureId={p.id} etape={e} numero={i + 1} courante={false} />
+                    ) : null,
+                  )}
+                </ol>
+              </details>
+            )}
+            <ol style={{ padding: 0, margin: 0, display: "grid", gap: 12 }}>
+              {p.etapes.map((e, i) =>
+                e.fait ? null : (
+                  <Etape
+                    key={e.code}
+                    procedureId={p.id}
+                    etape={e}
+                    numero={i + 1}
+                    courante={e.code === prochaine?.code}
+                  />
+                ),
+              )}
+            </ol>
+          </section>
+        );
+      })}
+
+      <p className="meta" style={{ marginTop: 24 }}>
+        Les règles des boutiques changent sans préavis. Ces étapes disent l&apos;ordre et
+        les pièges ; l&apos;écran réel de la console prime toujours sur ce texte.
+      </p>
+      {/* LA FICHE D'ENTITÉ PASSE À LA FIN, ET REPLIÉE.
+          Elle ouvrait la page : dix-sept valeurs de référence avant la
+          première chose à faire. Or on ne vient pas ici pour lire une
+          identité, on vient pour savoir quelle démarche est en cours —
+          la fiche, on l'ouvre quand un formulaire réclame un champ
+          précis. La reléguer ne la cache pas : le sommaire en haut y
+          mène toujours d'un tap. */}
+      <details className="folded" id="entite-fold" style={{ marginTop: 28 }}>
+        <summary>Fiche de l&apos;entité — les valeurs à recopier ({ENTITE.nom})</summary>
+        <section id="entite" style={{ scrollMarginTop: 16 }}>
         <BlocCopiable
           titre={`Entité qui encaisse · ${ENTITE.nom}`}
           intro="À recopier au caractère près dans chaque formulaire. Une variation, même minuscule, fait échouer une vérification et coûte des jours."
@@ -113,88 +237,8 @@ export default async function ComptesPage() {
         />
       </section>
 
-      {procedures.map((p) => {
-        const faites = p.etapes.filter((e) => e.fait).length;
-        const total = p.etapes.length;
-        const prochaine = p.etapes.find((e) => !e.fait);
-        return (
-          <section key={p.id} id={p.id} className="carte" style={{ marginTop: 24, scrollMarginTop: 16 }}>
-            <h2>{p.titre}</h2>
-            <p className="meta">{p.pourquoi}</p>
+      </details>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "16px 0" }}>
-              <div
-                style={{
-                  flex: 1,
-                  height: 8,
-                  borderRadius: 99,
-                  background: "rgba(255,255,255,0.08)",
-                  overflow: "hidden",
-                }}
-              >
-                <div
-                  style={{
-                    width: `${total > 0 ? (faites / total) * 100 : 0}%`,
-                    height: "100%",
-                    background: faites === total ? "#22c55e" : "#6366f1",
-                  }}
-                />
-              </div>
-              <span className="id">
-                {faites}/{total}
-              </span>
-            </div>
-
-            {/* Dire CE QU'IL FAUT FAIRE MAINTENANT, une seule chose. Une
-                liste de dix étapes sans point d'entrée se lit comme un
-                mur et ne se commence jamais. */}
-            {prochaine && (
-              <p className={prochaine.qui === "attente" ? "meta" : "danger"} style={{ marginBottom: 16 }}>
-                {prochaine.qui === "attente"
-                  ? `⏳ En attente : ${prochaine.titre.toLowerCase()}. Rien à faire de votre côté.`
-                  : `→ Prochaine action : ${prochaine.titre}`}
-              </p>
-            )}
-            {!prochaine && <p style={{ color: "#22c55e", marginBottom: 16 }}>✓ Démarche terminée.</p>}
-
-            {/* Les valeurs AVANT les étapes : on ouvre cette page le
-                formulaire déjà à l'écran, pour coller — pas pour lire. */}
-            {/* Les valeurs se REPLIENT : dix-sept lignes copiables
-                dépliées repoussaient les étapes hors de l'écran, alors
-                qu'on ne les ouvre que le formulaire déjà affiché à
-                côté. Ouvertes en un tap, jamais imposées. */}
-            {p.valeurs && p.valeurs.length > 0 && (
-              <details style={{ marginBottom: 18 }}>
-                <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>
-                  📋 Valeurs à coller ({p.valeurs.length})
-                </summary>
-                <BlocCopiable
-                  titre=""
-                  intro="Chaque valeur telle qu'elle doit être saisie, vérifiée sur les documents officiels."
-                  valeurs={p.valeurs}
-                />
-              </details>
-            )}
-
-            <ol style={{ padding: 0, margin: 0, display: "grid", gap: 12 }}>
-              {p.etapes.map((e, i) => (
-                <Etape
-                  key={e.code}
-                  procedureId={p.id}
-                  etape={e}
-                  numero={i + 1}
-                  courante={e.code === prochaine?.code}
-                />
-              ))}
-            </ol>
-          </section>
-        );
-      })}
-
-      <p className="meta" style={{ marginTop: 24 }}>
-        Les règles des boutiques changent sans préavis. Ces étapes disent l&apos;ordre et
-        les pièges ; l&apos;écran réel de la console prime toujours sur ce texte.
-      </p>
     </>
   );
 }

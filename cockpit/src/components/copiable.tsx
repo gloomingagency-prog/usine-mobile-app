@@ -39,17 +39,20 @@ export function Copiable({
     }
   };
 
+  // COULEURS DU THÈME, PAS DES BLANCS EN DUR. Ce composant était écrit
+  // pour un fond sombre : bouton en rgba(255,255,255,0.65) sur bordure
+  // rgba(255,255,255,0.16). Le cockpit s'affiche en clair — le bouton
+  // « copier » était donc littéralement INVISIBLE, blanc sur blanc.
+  //
+  // Ce n'est pas un défaut d'apparence. Ce bouton EST la raison d'être
+  // de la page : les valeurs sont là pour être collées dans les
+  // formulaires de Dun & Bradstreet, Google et Apple. Un bouton qu'on ne
+  // voit pas, c'est une valeur qu'on retape à la main — et c'est très
+  // exactement ce qui a produit « Marwell Studio » saisi de travers dans
+  // le moteur de D&B le 19 août, sur le formulaire qui commande toute la
+  // chaîne du store.
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 12,
-        alignItems: "flex-start",
-        justifyContent: "space-between",
-        paddingBottom: 10,
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}
-    >
+    <div className="kv">
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="id" style={{ marginBottom: 2 }}>
           {label}
@@ -57,7 +60,7 @@ export function Copiable({
         <div
           style={{
             wordBreak: "break-word",
-            color: alerte ? "#f59e0b" : undefined,
+            color: alerte ? "var(--warn)" : undefined,
             fontWeight: alerte ? 600 : undefined,
           }}
         >
@@ -74,16 +77,7 @@ export function Copiable({
           type="button"
           onClick={copier}
           aria-label={`Copier ${label}`}
-          style={{
-            flexShrink: 0,
-            padding: "6px 10px",
-            borderRadius: 8,
-            border: "1px solid rgba(255,255,255,0.16)",
-            background: "transparent",
-            color: copie ? "#22c55e" : "rgba(255,255,255,0.65)",
-            cursor: "pointer",
-            fontSize: 12,
-          }}
+          className={`kv-copier${copie ? " fait" : ""}`}
         >
           {copie ? "copié ✓" : "copier"}
         </button>

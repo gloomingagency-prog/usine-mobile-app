@@ -52,8 +52,13 @@ export default async function DecisionsPage({
         </div>
       )}
 
-      <h2>À traiter ({aValider.length})</h2>
-      {aValider.length === 0 && <p className="empty">Rien à traiter — tout est tranché.</p>}
+      {/* Pas de grand cadre vide pour annoncer qu'il n'y a rien : une
+          ligne suffit, et l'espace revient à ce qui compte. */}
+      {aValider.length === 0 ? (
+        <p className="meta">Rien à trancher — toutes les décisions sont prises.</p>
+      ) : (
+        <h2>À traiter ({aValider.length})</h2>
+      )}
       {aValider.map((d) => (
         <div className="card decision" key={d.id}>
           <div className="head">
@@ -85,7 +90,14 @@ export default async function DecisionsPage({
         </div>
       ))}
 
-      <h2>Tranchées ({tranchees.length})</h2>
+      {/* LES DÉCISIONS TRANCHÉES SONT DES ARCHIVES, PAS DES TÂCHES.
+          Treize d'entre elles se déroulaient en cartes pleines sous un
+          bloc « À traiter (0) » : la page faisait sept écrans et demi de
+          téléphone pour dire qu'il n'y avait RIEN à faire. Une décision
+          prise se consulte — quand on cherche pourquoi on a tranché
+          ainsi — elle ne se relit pas à chaque passage. */}
+      <details className="folded">
+        <summary>Décisions déjà tranchées ({tranchees.length})</summary>
       {tranchees.map((d) => (
         <div className="card decision" key={d.id}>
           <div className="head">
@@ -106,6 +118,7 @@ export default async function DecisionsPage({
           )}
         </div>
       ))}
+      </details>
     </>
   );
 }

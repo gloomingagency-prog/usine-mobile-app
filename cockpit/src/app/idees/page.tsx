@@ -113,6 +113,48 @@ function IdeaCard({ idea, report }: Row) {
   );
 }
 
+/**
+ * LA FILE DU RADAR SE LIT EN LIGNES, PAS EN CARTES.
+ *
+ * Mesuré le 31/08 : la page faisait 35 ÉCRANS de haut sur un téléphone,
+ * parce que 98 idées jamais triées s'y affichaient en cartes pleines —
+ * badges, résumé, plaintes dépliables, trois boutons chacune. Or ces
+ * idées n'attendent RIEN de personne : le gate les juge tout seul,
+ * toutes les heures. Leur donner la même surface qu'un dossier prêt à
+ * trancher, c'est noyer la seule chose qui demandait une décision.
+ *
+ * Une ligne suffit à ce qu'on en fait vraiment : reconnaître un titre,
+ * lire un score, et parfois pousser une idée devant le gate.
+ */
+function LigneIdee({ idea }: { idea: Idea }) {
+  const m = idea.metrics as Metrics;
+  return (
+    <li className="ligne-idee">
+      <span className="sc">{m.manuelle ? "·" : idea.score}</span>
+      <span className="ti">
+        {m.manuelle ? (
+          idea.titre
+        ) : (
+          <a
+            href={`https://play.google.com/store/apps/details?id=${idea.appRef}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {idea.titre}
+          </a>
+        )}
+        <em>{idea.categorie}</em>
+      </span>
+      <form action={trierIdee}>
+        <input type="hidden" name="id" value={idea.id} />
+        <button className="primary" name="statut" value="a_analyser" type="submit" title="Envoyer au gate de viabilité">
+          → Gate
+        </button>
+      </form>
+    </li>
+  );
+}
+
 export default async function IdeesPage({
   searchParams,
 }: {
@@ -210,13 +252,24 @@ export default async function IdeesPage({
         </>
       )}
 
-      <h2 className="group-title">
-        File du radar <span className="count">({nouvelles.length})</span>
-      </h2>
-      {raw !== null && nouvelles.length === 0 && (
-        <p className="empty">File vide — le radar réapprovisionne chaque matin (05:30 UTC).</p>
+      {/* REPLIÉE PAR DÉFAUT. Ce n'est pas de la coquetterie : rien
+          là-dedans n'attend un humain, et c'est ce qui rendait la page
+          illisible. Le compte reste visible sans l'ouvrir. */}
+      {raw !== null && nouvelles.length === 0 ? (
+        <>
+          <h2 className="group-title">File du radar <span className="count">(0)</span></h2>
+          <p className="empty">File vide — le radar réapprovisionne chaque matin (05:30 UTC).</p>
+        </>
+      ) : (
+        <details className="folded">
+          <summary>
+            File du radar ({nouvelles.length}) — le gate en juge une par heure, rien à faire
+          </summary>
+          <ul className="lignes-idees">
+            {nouvelles.map((r) => <LigneIdee key={r.idea.id} idea={r.idea} />)}
+          </ul>
+        </details>
       )}
-      {nouvelles.map((r) => <IdeaCard key={r.idea.id} {...r} />)}
 
       {kills.length > 0 && (
         <details className="folded">
@@ -227,7 +280,9 @@ export default async function IdeesPage({
       {ecartees.length > 0 && (
         <details className="folded">
           <summary>Écartées à la main ({ecartees.length})</summary>
-          {ecartees.map((r) => <IdeaCard key={r.idea.id} {...r} />)}
+          <ul className="lignes-idees">
+            {ecartees.map((r) => <LigneIdee key={r.idea.id} idea={r.idea} />)}
+          </ul>
         </details>
       )}
     </>
