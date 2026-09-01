@@ -1,0 +1,69 @@
+# Registre des leçons — usine à apps mobiles
+
+> Les pièges de CODE et d'OUTILLAGE propres à ce dépôt : le piège, la cause,
+> le correctif, la règle. Les leçons génériques (méthode, notation IA,
+> chaînes, cockpits) vivent dans la trame — `TRAME/0-socle/lecons/` — et
+> profitent à tous les projets.
+>
+> À relire avant de toucher au gate, aux scripts de capture, ou au cockpit.
+
+## Gate de viabilité
+
+| Piège | Cause | Correctif | Règle |
+|---|---|---|---|
+| **Zéro `go` en 14 dossiers**, pris pour de la rigueur (01/09/2026) | Prompt « sois pessimiste » SANS barème : 56 notes, aucune > 42, seuil de `go` à 55 → verdict décidé d'avance | `GRILLE_NOTATION` : cinq paliers avec leur signification et ce qui les mérite | Une échelle sans barème s'écrase dans la moyenne basse |
+| Après correction : **5 `go`, 0 `kill`** (01/09) | Échelle réancrée SANS toucher aux seuils — ils avaient été fixés pour l'ancienne | Seuils lus sur le barème : `go` si p ≥ 60 et min ≥ 55 ; `kill` si meilleure note < 50 ou p < 45 | Recalibrer les seuils fait partie du réancrage, ce n'est pas une étape optionnelle |
+| Dossiers du 11/08 comparés à ceux du 01/09 | `on conflict do nothing` + requête ignorant les idées déjà jugées → réanalyse impossible | `CALIBRATION` versionnée dans chaque dossier ; `--reanalyser` reprend ce qui a un autre barème | Un verdict sans sa calibration est une note sans son barème |
+| Refaire 14 analyses pour un simple changement de seuil | Les notes ne changent pas quand la RÈGLE change | `--recalculer` rejoue `calculerVerdict` sur les notes stockées | Rappeler l'IA ajouterait un bruit qui masquerait l'effet du seuil |
+| La réanalyse suspendait la passe horaire 20 min | Elle prenait le verrou `gate-viabilite` | Verrou `gate-reanalyse` distinct, `expected_every_sec` NUL | Une maintenance ne prend pas le verrou de la production |
+| **99 idées bloquées, 0 devant le gate** (01/09) | Rien ne promouvait `nouvelle` → `a_analyser` : il fallait un clic humain par idée | Le gate promeut lui-même quand sa file est vide (seuil 40 ; 17 idées sur 99) | Promouvoir n'engage ni build ni argent — c'est une décision de code |
+
+Garde-fou permanent : `pnpm calibration` (dans `gate/`) sort en **erreur** si
+le gate cesse de discriminer. Il a lui-même dû être corrigé le jour de sa
+création — il alertait sur l'amplitude brute alors que la répartition des
+verdicts (1 `go` / 9 `pivot` / 4 `kill`) prouvait le contraire.
+
+## Captures de fiche store (`captures-store.mjs`)
+
+| Piège | Cause | Correctif |
+|---|---|---|
+| Captures FR à **12 jours de retard** | Le script disait « changer la langue à la main » | `basculerLangueParEcran` touche l'onglet Profil ; les libellés `English`/`Français` ne sont pas traduits, donc reconnaissables dans les deux langues |
+| Barrière parentale jamais détectée en FR | Motif écrit en dur AVEC accents, comparé à du texte désaccentué par `normaliserTexte` | Titre et bouton tirés du dictionnaire i18n (`gate.title`, `gate.confirm`) |
+| L'arbre rendait « Languages / QWERTY » | `uiautomator dump` restitue la fenêtre au premier plan — le clavier | Bascule sur l'IME **vocal** : il accepte `input text` sans dessiner. Tout désactiver casse la saisie (plus de destination) |
+| « barrière franchie » écrit 4× sur un écran immobile | Le script annonçait l'action, pas l'effet | Constat de la disparition ; validation par `keyevent 66` (`onSubmitEditing`) car les dumps parallèles consommaient le tap |
+| Capture de l'atelier au **champ vide**, livrée quand même | Tap à « 42 % de la hauteur » alors que la mission est tirée parmi 24 libellés de longueurs variables | Champ visé dans l'arbre ; **exception levée** si la saisie n'aboutit pas |
+| Prompt FR affiché « bleu a trois yeux… drole » | `adb input text` ne transmet que de l'ASCII | Phrase choisie sans accent (« qui a », « rigolo ») |
+| 12 images dans un dossier qui en attend 6 | Réordonner les écrans change leur numérotation ; l'ancienne survivait | Purge du dossier avant écriture |
+| Barre de statut : icônes parasites, heure variable | Réglages chassés un par un (`autofill_service` à « null » stocke la chaîne) | **Mode démo** de SystemUI : heure figée, wifi plein, mobile masqué. Rétabli en sortie |
+| Trace des captures écrite dans la mauvaise base | Chaque app a la sienne (D4) ; `cron_heartbeats` vit dans celle du cockpit | Lecture de `cockpit/.env` (surchargeable par `COCKPIT_ENV`) |
+
+## Livraison OTA
+
+| Piège | Correctif |
+|---|---|
+| OTA publié, **jamais reçu** ; `livrer` annonçait le succès | Les APK Gradle locaux n'embarquent pas de canal → `app.config.js` pose `expo-channel-name` HORS EAS. `verifier-ota.mjs` interroge le serveur avec les en-têtes d'un vrai appareil et refuse un manifeste absent ou périmé |
+
+## Cockpit
+
+| Piège | Cause | Correctif |
+|---|---|---|
+| Bouton « copier » **invisible** | `rgba(255,255,255,0.65)` hérité d'une maquette sombre, sur fond clair | Jetons du thème. Chercher `rgba(255,255,255` après tout changement de thème |
+| « 13 dossiers à trancher » dont **10 kills** | Le compteur additionnait tous les dossiers jugés | Seuls `go` et `pivot` attendent un humain — un kill est une décision prise |
+| `/idees` à **35 écrans** de téléphone | 98 idées non triées en cartes pleines | Repliées, en lignes. Idem 50 concepts « conformes », 13 décisions tranchées, 21 étapes de procédure |
+| Contrôles « prêt à publier » toujours « inconnu » | Ils lisaient `~/code/usine-apps/` — absent sur Vercel | La preuve remonte en base au moment où l'artefact est produit ; les URL sont testées (timeout 5 s → « non testée », jamais « en panne ») |
+| Le banc criait « 114 cibles trop petites » | Il comptait les liens en texte courant | Filtre sur `display !== 'inline'` — un banc qui crie au loup n'est plus écouté |
+
+## Faux positifs — ce qui n'était PAS un défaut
+
+Deux fois le même jour (30/08), l'audit de contenu a signalé des écarts qui
+n'en étaient pas : d'abord le nombre total d'étapes entre jumeaux FR/EN,
+puis l'égalité stricte du nombre d'exercices. **Aucune leçon n'a été
+modifiée** — le contrôle était faux, pas le contenu. Le français est écrit
+NATIVEMENT (règle 10 du dépôt : « généré par langue, jamais traduit ») :
+sur « les boucles », dix étapes contre quatorze mais **six exercices dans
+les deux cas**, soit 60 % d'interaction contre 43 %. L'invariant n'est pas
+« identique », c'est « équivalent à la latitude éditoriale près ».
+
+> **Règle qui en découle** : avant de corriger des données signalées par un
+> contrôle, vérifier que le CONTRÔLE dit vrai. J'ai présumé deux fois une
+> symétrie que la doctrine du projet rejette explicitement.

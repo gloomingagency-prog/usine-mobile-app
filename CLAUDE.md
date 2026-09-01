@@ -111,6 +111,23 @@ l'argent.**
     devra relire ce message pour agir ? » Si oui, ça va au cockpit
     D'ABORD, et la réponse ne fait qu'y renvoyer.
 
+## Apprendre — non négociable aussi
+
+Chaque incident corrigé se grave DANS LA MÊME SESSION, au bon réceptacle :
+
+- **Piège de code ou d'outillage de ce dépôt** → `docs/planning/LECONS.md`
+  (le piège, la cause, le correctif, la règle).
+- **Leçon générique** (méthode, notation par IA, chaînes, cockpits) → le
+  repo central `~/code/trames` puis `./publier.sh` — tous les projets la
+  récupèrent. C'est le but même de l'usine : ne repayer aucun
+  apprentissage.
+- **Geste humain sur une plateforme tierce** → `procedures-seed.ts`
+  (règle 13).
+
+Un garde-fou CODÉ vaut mieux qu'une ligne de documentation : le gate a
+`gate/calibration.mjs`, les captures refusent de produire une image
+mauvaise, le cockpit teste les URL au lieu de conseiller de les tester.
+
 ## Décisions actées (détail : cockpit /decisions et docs/planning/)
 
 Portfolio propre (D1) · Google d'abord, compte organisation D-U-N-S,
