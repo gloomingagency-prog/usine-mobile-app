@@ -53,6 +53,20 @@ verdicts (1 `go` / 9 `pivot` / 4 `kill`) prouvait le contraire.
 | Contrôles « prêt à publier » toujours « inconnu » | Ils lisaient `~/code/usine-apps/` — absent sur Vercel | La preuve remonte en base au moment où l'artefact est produit ; les URL sont testées (timeout 5 s → « non testée », jamais « en panne ») |
 | Le banc criait « 114 cibles trop petites » | Il comptait les liens en texte courant | Filtre sur `display !== 'inline'` — un banc qui crie au loup n'est plus écouté |
 
+## QA de contenu (02/09/2026)
+
+| Piège | Cause | Correctif |
+|---|---|---|
+| Sept dimensions notées, **cinq n'avaient jamais rejeté** | « Note de 0 à 100 » sans barème — les notes se calent en haut (`adapte_6_12` : 85 à 95, écart-type 1,7) | `contenu/calibration.mjs` mesure le juge et déclare la NATURE de chaque dimension |
+| Barème ancré ajouté par analogie avec le gate | Le remède ne se transpose pas : les leçons jugées ont déjà passé une boucle de réécriture exigeant 90, donc elles se ressemblent | **Retiré après mesure** (`contenu/tester-bareme.mjs` : mêmes notes, écart-type en baisse) |
+| Tentation de remonter le seuil de `narration`/`interessant` à 78 | Elles séparent de +5 points, mais le seuil ne l'exploite pas | **Écartée sur calcul** : 21 rejetées attrapées pour 19 publiées perdues — rapport 1,1 |
+| L'outil criait sur `jeux`, qui rejette 12 fois sur 218 | Seuil d'écart-type fixé au jugé | Un contrôle n'alerte que sur ce dont la conséquence est prouvée : « ne rejette jamais », rien d'autre |
+
+Diagnostic final : **une dimension trie** (`jeux`), **six sont des garde-fous**
+dont un actif (`factuel`, 44/222 — il attrape les inventions). Les trois
+notes « métier » ont déjà fait leur tri en amont, dans la boucle de
+réécriture. Leur silence au QA final est le résultat attendu.
+
 ## Faux positifs — ce qui n'était PAS un défaut
 
 Deux fois le même jour (30/08), l'audit de contenu a signalé des écarts qui
@@ -67,3 +81,22 @@ les deux cas**, soit 60 % d'interaction contre 43 %. L'invariant n'est pas
 > **Règle qui en découle** : avant de corriger des données signalées par un
 > contrôle, vérifier que le CONTRÔLE dit vrai. J'ai présumé deux fois une
 > symétrie que la doctrine du projet rejette explicitement.
+
+## Le piège qui revient — un instrument qui crie sur du sain
+
+Quatre fois en trois jours, un contrôle que je venais d'écrire a signalé
+un composant en bon état :
+
+| Instrument | Ce qu'il criait | La réalité |
+|---|---|---|
+| Calibration du gate | « amplitude 30 < 40 » | 1 go / 9 pivot / 4 kill — il triait |
+| Banc d'interface | « 114 cibles trop petites » | 3 réelles ; il comptait les liens de texte |
+| Calibration du QA | « écart-type 6,6 < 8 » sur `jeux` | Elle rejetait 12 fois sur 218 |
+| Audit de charte | « 112 couleurs en dur » | 5 réelles ; le reste définit les jetons |
+
+> **Règle** : un contrôle n'alerte que sur ce dont la CONSÉQUENCE est
+> prouvée — « cette dimension n'a jamais pu changer un verdict », « ce
+> bouton est invisible ». Les indicateurs de forme (écart-type, amplitude,
+> comptage brut) s'affichent comme information et laissent juger. Un
+> instrument qui crie sur du sain se fait désactiver, et ne protège alors
+> plus rien.
