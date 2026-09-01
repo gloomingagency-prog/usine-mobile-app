@@ -10,6 +10,7 @@ import { basculerMaillon } from "./actions";
 import { BlocBanniere } from "./banniere";
 import { promptBanniere, manquesIdentite, type IdentiteApp } from "@/lib/prompt-banniere";
 import { fichesStore, SECURITE_DONNEES, NOTE_REVUE_APPLE } from "@/lib/fiche-store";
+import { verifierPublication, bloquants, urlsAVerifier, testerUrls } from "@/lib/pret-a-publier";
 import { BlocCopiable } from "@/components/copiable";
 
 type Maillon = { code: string; titre: string; fait: boolean };
@@ -57,6 +58,24 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
   // fausse dès la deuxième.
   const fiches = fichesStore(app.name, meta.identite);
   const manques = manquesIdentite(meta.identite);
+
+  // PRÊT À SOUMETTRE ? La question se vérifie sur des preuves. Ce qui
+  // manque avant une soumission est toujours petit — une capture périmée,
+  // un texte trop long de trois caractères — donc assez petit pour qu'on
+  // croie l'avoir fait. Chaque aller-retour avec Google coûte deux jours.
+  const traces = (
+    await db
+      .select()
+      .from(schema.cronHeartbeats)
+      .orderBy(desc(schema.cronHeartbeats.startedAt))
+      .limit(200)
+  )
+    .filter((h) => h.job.startsWith("captures-"))
+    .map((h) => ({ job: h.job, quand: h.finishedAt ?? h.startedAt, note: h.note }));
+  const urls = urlsAVerifier(id);
+  const etatsUrl = await testerUrls(urls);
+  const controles = verifierPublication(app.name, meta.identite, traces, urls, etatsUrl);
+  const bloqueurs = bloquants(controles);
 
   return (
     <>
@@ -211,6 +230,43 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
 
       {/* LA FICHE STORE, prête à coller. Repliée : on l'ouvre le
           formulaire de la console déjà à l'écran, pas pour la lire. */}
+      <section className="carte" style={{ marginTop: 24 }}>
+        <h2>Prêt à soumettre ?</h2>
+        <p className="meta">
+          Vérifié sur des preuves, pas de mémoire. Ce qui n&apos;est pas vérifiable
+          d&apos;ici est marqué comme tel plutôt que supposé bon.
+        </p>
+        {bloqueurs.length > 0 && (
+          <div className="alerte" role="alert">
+            <b>
+              {bloqueurs.length === 1
+                ? "Un point bloque la soumission"
+                : `${bloqueurs.length} points bloquent la soumission`}
+            </b>
+            <ul>
+              {bloqueurs.map((c) => (
+                <li key={c.quoi}>
+                  {c.quoi} — bloque : {c.bloque}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <ul className="controles">
+          {controles.map((c) => (
+            <li key={c.quoi} className={c.etat}>
+              <span className="marque" aria-hidden>
+                {c.etat === "ok" ? "✓" : c.etat === "manque" ? "✗" : "?"}
+              </span>
+              <span>
+                <b>{c.quoi}</b>
+                <em>{c.detail}</em>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="carte" style={{ marginTop: 24 }}>
         <h2>Fiche Google Play</h2>
         <p className="meta">

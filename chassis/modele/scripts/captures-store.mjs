@@ -4,16 +4,16 @@
 // Sa MÉCANIQUE est générique et durement acquise : pilotage par liens
 // profonds, attente d'un marqueur au lieu d'un délai deviné, clavier
 // neutralisé pour que l'arbre d'accessibilité reste lisible, barre de
-// statut mise en mode démo, refus de produire une capture dont il a
-// constaté qu'elle serait mauvaise, purge du dossier avant écriture.
-// Tout cela se réutilise tel quel, et chaque ligne vient d'un incident.
+// statut en mode démo, refus de produire une capture dont il a constaté
+// qu'elle serait mauvaise, purge du dossier avant écriture, trace en base
+// pour que le cockpit sache si les captures sont fraîches. Tout cela se
+// réutilise tel quel, et chaque ligne vient d'un incident.
 //
 // Ce qui NE se réutilise PAS : la liste des écrans et leurs marqueurs.
-// Ils nomment des routes et des clés i18n propres à l'app d'origine
-// (parcours, atelier, rapport parent). À adapter avant le premier
-// lancement — le script échouera bruyamment sinon, ce qui est le
-// comportement voulu : mieux vaut une erreur qu'une série de captures
-// muettes dans la mauvaise langue.
+// Ils nomment des routes et des clés i18n propres à l'app d'origine. À
+// adapter avant le premier lancement — le script échouera bruyamment
+// sinon, ce qui est le comportement voulu : mieux vaut une erreur qu'une
+// série de captures muettes dans la mauvaise langue.
 // CAPTURES D'ÉCRAN DE LA FICHE PLAY — entièrement automatiques.
 //
 // Règle du dépôt : tout processus répétable s'automatise. Prendre des
@@ -39,7 +39,7 @@
 //   node scripts/captures-store.mjs --locale en     (anglais)
 //   node scripts/captures-store.mjs --garder        (ne pas restaurer)
 import { execFileSync, execSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
@@ -285,6 +285,25 @@ function urlBase() {
       'ou vérifier le .env du cockpit de l’usine.',
   );
 }
+/**
+ * Lit une variable dans le `.env` du COCKPIT, sur cette machine.
+ *
+ * Le chemin est configurable par `COCKPIT_ENV` : le dépôt de l'usine
+ * n'est pas forcément voisin de celui de l'app, et deviner un chemin
+ * relatif casserait au premier déplacement. La DERNIÈRE occurrence fait
+ * foi — ce fichier s'édite en append-only.
+ */
+function lireVariableCockpit(nom) {
+  const chemin =
+    process.env.COCKPIT_ENV ??
+    join(process.env.HOME ?? '', 'code', 'usine-mobile-app', 'cockpit', '.env');
+  if (!existsSync(chemin)) return null;
+  const lignes = readFileSync(chemin, 'utf8')
+    .split('\n')
+    .filter((l) => l.startsWith(`${nom}=`));
+  return lignes.length ? lignes[lignes.length - 1].slice(nom.length + 1).trim() : null;
+}
+
 const sql = postgres(urlBase(), { max: 1 });
 
 /** État complet du profil, pour pouvoir le remettre à l'identique. */
@@ -1059,6 +1078,44 @@ async function main() {
   }
 
   if (echec) throw echec;
+  // ON LAISSE UNE TRACE DANS LA BASE DU COCKPIT — pas dans celle de l'app.
+  //
+  // Le cockpit tourne sur Vercel : le dossier `docs/store/captures/` de
+  // cette machine n'y existe pas. Sans trace, la question « les captures
+  // sont-elles à jour ? » restait sans réponse depuis le téléphone, là
+  // précisément où on la pose avant de soumettre.
+  //
+  // PREMIÈRE TENTATIVE ÉCRITE DANS LA MAUVAISE BASE : chaque app du
+  // portefeuille a la sienne (décision D4), et `cron_heartbeats` vit dans
+  // celle du cockpit. Le script écrivait donc dans la base de l'app, qui
+  // ne connaît pas cette table. Le repli a tenu — la série n'a pas échoué
+  // pour autant — et le message d'erreur a dit exactement ce qui n'allait
+  // pas. C'est le seul intérêt d'un repli : rester debout ET parler.
+  //
+  // On réutilise `cron_heartbeats` plutôt que d'inventer une table : c'est
+  // déjà le registre de « quoi a tourné, quand, avec quel résultat ».
+  // `expected_every_sec` reste NUL — une capture n'est pas périodique, et
+  // lui donner une cadence ferait dire au surveillant qu'elle est muette
+  // dès le lendemain.
+  const urlCockpit = lireVariableCockpit('DATABASE_URL');
+  if (!urlCockpit) {
+    console.log('  (pas de trace : COCKPIT_ENV introuvable — le cockpit ne saura pas)');
+  } else {
+    try {
+      const nb = readdirSync(SORTIE).filter((f) => f.endsWith('.png')).length;
+      const cockpit = postgres(urlCockpit, { max: 1 });
+      await cockpit`
+        insert into cron_heartbeats (id, job, status, note, started_at, finished_at)
+        values (gen_random_uuid()::text, ${`captures-${LOCALE}`}, 'ok',
+                ${`${nb} captures`}, now(), now())`;
+      await cockpit.end();
+      console.log(`  trace enregistrée pour le cockpit (${nb} captures)`);
+    } catch (e) {
+      // Une trace manquante ne doit jamais faire échouer une série réussie.
+      console.log(`  (trace impossible : ${String(e).slice(0, 90)})`);
+    }
+  }
+
   console.log(`\n✔ Captures dans docs/store/captures/${LOCALE}/`);
   console.log('  Format Play : 1080×1920, ratio 9:16 — conforme.\n');
 }

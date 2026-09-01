@@ -58,6 +58,7 @@ const PAGES = [
   { nom: 'idees', url: '/idees' },
   { nom: 'decisions', url: '/decisions' },
   { nom: 'apps', url: '/apps' },
+  { nom: 'fiche-app', url: '/apps/promptlandia' },
   { nom: 'comptes', url: '/comptes' },
   { nom: 'contenu', url: '/contenu' },
   { nom: 'couts', url: '/couts' },

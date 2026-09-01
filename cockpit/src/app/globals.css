@@ -708,3 +708,34 @@ input, select, textarea { min-height: 44px; }
   color: var(--muted);
   margin-top: 0.3rem;
 }
+
+/* ── Contrôles avant soumission ──────────────────────────────────────
+   Trois états et pas deux : « inconnu » existe parce qu'un tableau vert
+   obtenu par optimisme est pire qu'aucun tableau — c'est celui qu'on
+   croit. */
+.controles { list-style: none; margin: 0.9rem 0 0; padding: 0; }
+.controles li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.controles li:last-child { border-bottom: 0; }
+.controles .marque {
+  flex: 0 0 1.5rem;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.controles li.ok .marque { color: var(--go); }
+.controles li.manque .marque { color: var(--danger); }
+.controles li.inconnu .marque { color: var(--warn); }
+.controles b { display: block; font-size: 0.95rem; }
+.controles em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
