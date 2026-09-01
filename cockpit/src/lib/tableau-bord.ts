@@ -269,4 +269,61 @@ export async function reperes(): Promise<Reperes | null> {
   }
 }
 
+/**
+ * SANTÉ DU GATE — est-ce qu'il sépare encore ?
+ *
+ * Ce n'est pas un indicateur de confort. Pendant quatorze dossiers, le
+ * gate a rendu zéro « go », et personne ne l'a vu : on regardait les
+ * verdicts, jamais la façon dont ils étaient produits. Or aucune note
+ * n'y dépassait 42 pour un seuil fixé à 55 — le résultat était acquis
+ * d'avance, et les notes tassées dans dix points ne classaient plus rien.
+ *
+ * Trois chiffres suffisent à le voir : l'amplitude des notes, la note la
+ * plus haute jamais atteinte, et la part des dossiers qui passent. Un
+ * gate qui ne laisse jamais passer et un gate qui laisse tout passer sont
+ * malades de la même façon — ils ne discriminent pas.
+ */
+export type SanteGate = {
+  amplitude: number;
+  noteMax: number;
+  partGo: number;
+  dossiers: number;
+  discrimine: boolean;
+};
+
+export async function santeDuGate(): Promise<SanteGate | null> {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const rows = await db
+      .select({
+        verdict: schema.viabilityReports.verdict,
+        dossier: schema.viabilityReports.dossier,
+      })
+      .from(schema.viabilityReports);
+    if (rows.length < 4) return null;
+    const notes: number[] = [];
+    for (const r of rows) {
+      const cs = (r.dossier as { critiques?: { score?: number }[] } | null)?.critiques ?? [];
+      for (const c of cs) if (typeof c.score === "number") notes.push(c.score);
+    }
+    if (!notes.length) return null;
+    const max = Math.max(...notes);
+    const amplitude = max - Math.min(...notes);
+    const gos = rows.filter((r) => r.verdict === "go").length;
+    const partGo = gos / rows.length;
+    return {
+      amplitude,
+      noteMax: max,
+      partGo,
+      dossiers: rows.length,
+      // Les mêmes bornes que gate/calibration.mjs — un « go » doit rester
+      // atteignable (note haute >= 55) sans devenir la réponse par défaut.
+      discrimine: amplitude >= 40 && max >= 55 && partGo > 0 && partGo < 0.6,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const ageLisible = age;

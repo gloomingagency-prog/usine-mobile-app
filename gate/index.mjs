@@ -15,7 +15,22 @@ if (!process.env.DATABASE_URL || !DEEPSEEK_KEY) {
   process.exit(1);
 }
 
-const JOB = "gate-viabilite";
+// LA RÉANALYSE A SON PROPRE VERROU.
+//
+// Elle partageait celui du gate de production. Une reprise de treize
+// dossiers dure une vingtaine de minutes : pendant tout ce temps, la
+// passe horaire s'abstenait — proprement, mais elle s'abstenait. Une
+// opération de maintenance ne doit pas suspendre la chaîne qu'elle sert.
+//
+// Les deux ne peuvent pas se marcher dessus : le gate normal ne prend
+// que les idées SANS dossier, la réanalyse que celles qui en ont un.
+//
+// `expected_every_sec` reste NUL pour la réanalyse : elle n'est pas
+// périodique, et lui donner une cadence ferait dire au surveillant
+// qu'elle est « muette » dès le lendemain — une fausse alerte de plus,
+// sur un tableau de bord qui vient d'en perdre une.
+const MODE_REANALYSE = process.argv.includes("--reanalyser");
+const JOB = MODE_REANALYSE ? "gate-reanalyse" : "gate-viabilite";
 const CADENCE_SEC = 3600;
 const MODELE = "deepseek-chat";
 const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,7 +43,7 @@ async function poserVerrou() {
       and started_at < now() - make_interval(secs => ${2 * CADENCE_SEC})`;
   const rows = await sql`
     insert into cron_heartbeats (id, job, status, expected_every_sec)
-    select gen_random_uuid()::text, ${JOB}, 'running', ${CADENCE_SEC}
+    select gen_random_uuid()::text, ${JOB}, 'running', ${MODE_REANALYSE ? null : CADENCE_SEC}
     where not exists (select 1 from cron_heartbeats where job = ${JOB} and status = 'running')
     returning id`;
   return rows[0]?.id ?? null;
@@ -613,7 +628,7 @@ if (!verrou) {
 // `--reanalyser` reprend les dossiers dont la calibration n'est plus la
 // courante. Rien n'est écrasé au hasard : on ne rejuge que ce qui a été
 // jugé autrement.
-const REANALYSER = process.argv.includes("--reanalyser");
+const REANALYSER = MODE_REANALYSE;
 const LIMITE = Number(process.argv[process.argv.indexOf("--limite") + 1]) || 1;
 
 try {

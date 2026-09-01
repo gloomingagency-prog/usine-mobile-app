@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "run": "node index.mjs"
+    "run": "node index.mjs",
+    "reanalyser": "node index.mjs --reanalyser",
+    "calibration": "node calibration.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",

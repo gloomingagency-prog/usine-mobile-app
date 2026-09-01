@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { queFaire, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
@@ -85,6 +86,11 @@ export default async function ViabilitePage({ params }: { params: Promise<{ id: 
   const d = report.dossier as Dossier;
   const v = VERDICT_STYLE[report.verdict];
   const prop = d.proposition_finale ?? {};
+  const consigne = queFaire(
+    report.verdict as Verdict,
+    d as unknown as DossierGate,
+    CALIBRATION_COURANTE,
+  );
 
   return (
     <>
@@ -93,6 +99,20 @@ export default async function ViabilitePage({ params }: { params: Promise<{ id: 
       </p>
       <p className="eyebrow">Dossier de viabilité · {report.model}</p>
       <h1>{idea.titre}</h1>
+
+      {/* LA CONSIGNE AVANT LE DÉTAIL. Cette page contient tout — quatre
+          critiques, un business plan, trois tours adversariaux — et
+          c'est précisément le problème : on en ressort informé sans
+          savoir quoi faire. Le geste qui suit vient donc en premier. */}
+      <div className="consigne">
+        <b>{consigne.action}</b>
+        <span>{consigne.parceQue}</span>
+        {consigne.atout && !consigne.calibrationPerimee && (
+          <em>
+            Point fort : {consigne.atout.dimension} à {consigne.atout.score}/100
+          </em>
+        )}
+      </div>
 
       <div className={`card verdict`}>
         <span className={`v ${v.cls}`}>{v.label}</span>

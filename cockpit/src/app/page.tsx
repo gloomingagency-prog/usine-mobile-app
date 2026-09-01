@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ceQuiAttend, ceQuiEstCasse, reperes, ageLisible } from "@/lib/tableau-bord";
+import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ageLisible } from "@/lib/tableau-bord";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +24,11 @@ function euros(cents: number) {
 }
 
 export default async function AccueilPage() {
-  const [attentes, pannes, r] = await Promise.all([
+  const [attentes, pannes, r, gate] = await Promise.all([
     ceQuiAttend(),
     ceQuiEstCasse(),
     reperes(),
+    santeDuGate(),
   ]);
 
   return (
@@ -104,6 +105,24 @@ export default async function AccueilPage() {
               <span>dépensé depuis le début</span>
             </div>
           </div>
+          {/* LA SANTÉ DU GATE, et pas seulement ses verdicts. Il a rendu
+              zéro « go » sur quatorze dossiers sans que rien ne le
+              signale, parce qu'on ne regardait que les résultats. Un gate
+              qui ne laisse jamais passer et un gate qui laisse tout
+              passer sont malades pareil : ils ne séparent rien. */}
+          {gate && !gate.discrimine && (
+            <div className="alerte" role="alert">
+              <b>Le gate ne discrimine plus</b>
+              <ul>
+                <li>
+                  {gate.dossiers} dossiers · note la plus haute {gate.noteMax}/100 ·
+                  amplitude {gate.amplitude} · {Math.round(gate.partGo * 100)} % de go
+                </li>
+              </ul>
+              Réancrer l&apos;échelle dans <code>gate/index.mjs</code>, pas déplacer le
+              seuil : baisser la barre fait dire oui au hasard.
+            </div>
+          )}
           <p className="meta">
             Radar {ageLisible(r.dernierRadar)} · gate {ageLisible(r.dernierGate)} ·{" "}
             <Link href="/docs">le cadrage, l&apos;analyse de marché et l&apos;architecture</Link>{" "}
