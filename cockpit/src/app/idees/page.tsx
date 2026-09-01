@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { ajouterIdee, trierIdee } from "./actions";
+import { queFaire, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,15 @@ const BADGE_CLASS: Record<string, string> = {
 
 function IdeaCard({ idea, report }: Row) {
   const m = idea.metrics as Metrics;
-  const dossier = report?.dossier as { archetype?: { archetype?: string; potentiel_percee_0_100?: number } } | undefined;
+  const dossier = report?.dossier as
+    | (DossierGate & { archetype?: { archetype?: string; potentiel_percee_0_100?: number } })
+    | undefined;
   const archetype = dossier?.archetype;
+  // LA CONSIGNE, PAS SEULEMENT LE VERDICT. « PIVOT 33% » est un jugement
+  // sans suite : il dit où en est le dossier, jamais ce qu'on en fait.
+  const consigne = report
+    ? queFaire(report.verdict as Verdict, dossier, CALIBRATION_COURANTE)
+    : null;
   return (
     <div className="card decision">
       <div className="head">
@@ -71,10 +79,24 @@ function IdeaCard({ idea, report }: Row) {
             {archetype.archetype} · percée {archetype.potentiel_percee_0_100 ?? "?"}/100
           </span>
         )}
+        {report && consigne?.calibrationPerimee && (
+          <span className="badge a_valider">calibration périmée</span>
+        )}
         {!report && idea.status === "a_analyser" && (
           <span className="id">analyse en attente (cron horaire)</span>
         )}
       </div>
+      {consigne && (
+        <div className="consigne">
+          <b>{consigne.action}</b>
+          <span>{consigne.parceQue}</span>
+          {consigne.atout && !consigne.calibrationPerimee && (
+            <em>
+              Point fort : {consigne.atout.dimension} à {consigne.atout.score}/100
+            </em>
+          )}
+        </div>
+      )}
       <p className="detail">
         {idea.resume} {m.genre ? `· ${m.genre}` : ""}
         {m.manuelle ? "" : ` · marché ${m.pays ?? "?"}`}

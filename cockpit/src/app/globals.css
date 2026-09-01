@@ -687,3 +687,24 @@ details.folded summary:hover { color: var(--danger); }
 /* Champs de saisie : 39px mesurés, soit un pixel sous la cible utile.
    Sur un formulaire qu'on remplit au pouce, ce pixel se paie. */
 input, select, textarea { min-height: 44px; }
+
+/* ── La consigne d'un dossier ────────────────────────────────────────
+   Le verdict disait où en était l'idée ; il ne disait pas quoi en
+   faire. Cette bande porte le geste qui suit, et la raison qui le
+   commande — jamais « le score est bas », toujours ce qui bloque. */
+.consigne {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-s);
+  padding: 0.7rem 0.85rem;
+  margin: 0.7rem 0;
+}
+.consigne b { display: block; font-size: 0.97rem; color: var(--accent-ink); }
+.consigne span { display: block; font-size: 0.88rem; margin-top: 0.25rem; }
+.consigne em {
+  display: block;
+  font-style: normal;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}

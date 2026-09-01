@@ -1,6 +1,7 @@
 import { desc, eq, and, isNull, isNotNull, count } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { PROCEDURES, type EtapeProcedure } from "@/lib/procedures-seed";
+import { CALIBRATION_COURANTE } from "@/lib/que-faire";
 
 // CE QUE LE COCKPIT DOIT RÉPONDRE, ET DANS CET ORDRE :
 //
@@ -98,6 +99,28 @@ export async function ceQuiAttend(): Promise<Attente[]> {
         quoi: "Pivots à reformuler ou à écarter",
         precision: "Viables à condition de changer l'angle — sinon, écarter est une réponse.",
         combien: pivots,
+        lien: "/idees",
+      });
+    }
+
+    // UN DOSSIER JUGÉ PAR UN ANCIEN GATE N'EST PAS COMPARABLE AUX AUTRES.
+    // Le gate a changé de calibration le 01/09 — l'ancienne ne pouvait
+    // arithmétiquement pas produire un « go ». Laisser ces dossiers dans
+    // la liste sans le dire, c'est inviter à comparer des notes rendues
+    // avec deux barèmes différents.
+    const tousJuges = await db
+      .select({ dossier: schema.viabilityReports.dossier })
+      .from(schema.viabilityReports);
+    const perimes = tousJuges.filter(
+      (d) =>
+        ((d.dossier as { calibration?: string } | null)?.calibration ?? "v0") !==
+        CALIBRATION_COURANTE,
+    ).length;
+    if (perimes) {
+      attentes.push({
+        quoi: "Dossiers à faire rejuger",
+        precision: "Jugés par une version antérieure du gate — verdicts non comparables.",
+        combien: perimes,
         lien: "/idees",
       });
     }

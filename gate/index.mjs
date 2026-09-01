@@ -332,6 +332,54 @@ function calculerBusinessPlan(m) {
   };
 }
 
+// --- ÉCHELLE DE NOTATION ANCRÉE ------------------------------------
+//
+// CE QUI A ÉTÉ MESURÉ le 01/09/2026, sur les 56 notes des 14 premiers
+// dossiers : aucune ne dépassait 42. Le modèle n'utilisait que dix
+// valeurs — 12, 15, 18, 22, 25, 28, 32, 35, 38, 42 — et 66 % d'entre
+// elles tombaient dans la seule tranche 30-39.
+//
+// DEUX CONSÉQUENCES, et la seconde est la pire :
+//
+// 1. Le `go` demande p >= 55. Avec un plafond empirique à 42, la
+//    moyenne pondérée de quatre notes ne peut PAS atteindre 55. Le gate
+//    était arithmétiquement incapable de dire oui. Zéro go en quatorze
+//    dossiers n'était pas de la prudence : c'était une impossibilité.
+//
+// 2. Tassées dans dix points, les notes ne CLASSENT plus rien.
+//    PromptLandia — une app réellement construite, au contenu écrit et
+//    qui tourne — obtenait 37 ; Hole.io, piochée au radar, 33. Quatre
+//    points d'écart. Un gate qui ne sépare pas ces deux-là ne sert à
+//    rien, quel que soit son seuil.
+//
+// LA CAUSE n'est pas la sévérité, c'est l'ABSENCE D'ANCRAGE. On disait
+// au modèle « sois pessimiste, en cas de doute note bas » sans jamais
+// lui dire ce que valait un point. Un correcteur sans barème se réfugie
+// dans la moyenne basse — c'est vrai des humains aussi.
+//
+// BAISSER LE SEUIL AURAIT ÉTÉ LA MAUVAISE RÉPONSE : le gate aurait dit
+// oui à tout ce qui traîne à 38-42, c'est-à-dire au hasard. On répare
+// l'instrument de mesure, pas la graduation qu'on lit dessus.
+// La CALIBRATION est versionnée et écrite dans chaque dossier. Sans
+// elle, on compare des verdicts rendus par des gates différents : ceux
+// du 11 août ignoraient le modèle publicitaire, la détection de
+// sherlocking et l'échelle ancrée. Un verdict sans sa calibration est
+// une note sans son barème.
+const CALIBRATION = "v3-echelle-ancree-2026-09-01";
+
+const GRILLE_NOTATION = `BARÈME — utilise TOUTE l'échelle de 0 à 100. Une note haute doit rester rare, mais elle doit rester POSSIBLE : si rien ne peut jamais dépasser 45, tu ne classes plus rien.
+
+  0-19  Rédhibitoire. Un fait connu condamne cette dimension.
+ 20-39  Faible. Problème sérieux, sans solution crédible proposée.
+ 40-59  Moyen. Ça peut marcher, mais rien ne le prouve encore.
+ 60-79  Solide. Un mécanisme précis et vérifiable est décrit, avec un
+        précédent comparable qui a fonctionné.
+ 80-100 Exceptionnel. Avantage structurel difficile à copier.
+
+Ancre-toi sur des faits du dossier, pas sur une impression. Note 65 si
+le mécanisme est réellement décrit et plausible ; ne descends à 35 que
+si tu peux nommer ce qui manque. Un dossier moyen mérite 50, pas 35.`;
+
 // --- Verdict PAR CODE (seuils explicites, décote données maigres) -----
 // Calibration v2 (2026-08-11, après 12/12 kills) : le kill mono-critique
 // déclenché sur du doute ne discrimine plus rien. Désormais : il faut
@@ -513,7 +561,11 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   const critiques = [];
   for (const [dim, question] of dims) {
     const c = await ia(
-      `Tu es un critique indépendant et PESSIMISTE, dimension « ${dim} ». En cas de doute, note BAS — mais le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cites (règle de store violée, marché structurellement mort, canal matériellement impossible). Un doute, un risque gérable ou une exécution difficile = score bas SANS kill (leçon terrain : seuls des FAITS bloquent). JSON: {"score":int_0_100,"kill":bool,"fait_fatal":str|null,"raison":str,"risques":[str]}`,
+      `Tu es un critique indépendant et EXIGEANT, dimension « ${dim} ».
+
+${GRILLE_NOTATION}
+
+Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cites (règle de store violée, marché structurellement mort, canal matériellement impossible). Un doute, un risque gérable ou une exécution difficile = score bas SANS kill (leçon terrain : seuls des FAITS bloquent). JSON: {"score":int_0_100,"kill":bool,"fait_fatal":str|null,"raison":str,"risques":[str]}`,
       `${question}\nSHERLOCKING DÉTECTÉ PAR CODE: ${JSON.stringify(sherlocking)}\nPROPOSITION FINALE: ${JSON.stringify(proposition)}\nFEATURES DIFFÉRENCIANTES PROPOSÉES: ${JSON.stringify(features)}\nBUSINESS PLAN (projections calculées par code): ${JSON.stringify({ modele: businessPlan.modele, prix: businessPlan.prix_mensuel_usd, seuil_rentabilite: businessPlan.seuil_rentabilite_installs_mois, scenarios: businessPlan.scenarios })}\nCONTEXTE: ${contexte.slice(0, 2000)}`,
     );
     critiques.push({ dimension: dim, ...c });
@@ -537,7 +589,8 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
       sherlocking,
       critiques,
       kills,
-      methode: "product-wedge-analysis v1 — verdict calculé par code (distribution ×1,5 ; kill si critique kill ou p<35 ; go si p≥55 et min≥40 ; décote -10 si <30 avis)",
+      calibration: CALIBRATION,
+      methode: `product-wedge-analysis ${CALIBRATION} — verdict calculé par code (distribution ×1,5 ; kill si 2 kills ou p<30 ; go si p≥55, aucun kill et min≥40 ; décote -10 si <30 avis)`,
     },
   };
 }
@@ -548,26 +601,58 @@ if (!verrou) {
   console.log("run déjà en cours — abandon");
   process.exit(0);
 }
+// RÉANALYSE — parce qu'un gate qui s'améliore doit pouvoir revenir sur
+// ce qu'il a jugé avec ses anciens yeux.
+//
+// `on conflict do nothing` protégeait les dossiers existants, et la
+// requête ignorait les idées déjà jugées : ensemble, les deux rendaient
+// toute réévaluation IMPOSSIBLE. Le portefeuille accumulait donc des
+// verdicts rendus par des versions différentes du gate, présentés côte
+// à côte comme s'ils étaient comparables.
+//
+// `--reanalyser` reprend les dossiers dont la calibration n'est plus la
+// courante. Rien n'est écrasé au hasard : on ne rejuge que ce qui a été
+// jugé autrement.
+const REANALYSER = process.argv.includes("--reanalyser");
+const LIMITE = Number(process.argv[process.argv.indexOf("--limite") + 1]) || 1;
+
 try {
-  const idees = await sql`
-    select i.* from ideas i
-    left join viability_reports v on v.idea_id = i.id
-    where i.status = 'a_analyser' and v.id is null
-    order by i.score desc limit 1`;
+  const idees = REANALYSER
+    ? await sql`
+        select i.* from ideas i
+        join viability_reports v on v.idea_id = i.id
+        where coalesce(v.dossier->>'calibration', 'v0') <> ${CALIBRATION}
+        order by v.probability desc limit ${LIMITE}`
+    : await sql`
+        select i.* from ideas i
+        left join viability_reports v on v.idea_id = i.id
+        where i.status = 'a_analyser' and v.id is null
+        order by i.score desc limit 1`;
   if (idees.length === 0) {
-    await fermerVerrou(verrou, "ok", "aucune idée en attente");
-    console.log("OK — rien à analyser");
+    await fermerVerrou(verrou, "ok", REANALYSER ? "toutes les calibrations sont à jour" : "aucune idée en attente");
+    console.log(REANALYSER ? "OK — toutes les calibrations sont à jour" : "OK — rien à analyser");
     process.exit(0);
   }
-  const idee = idees[0];
-  console.log("analyse:", idee.id);
-  const { verdict, probabilite, dossier } = await analyser(idee);
-  await sql`
-    insert into viability_reports (id, idea_id, verdict, probability, dossier, model)
-    values (${`vr:${idee.id}`}, ${idee.id}, ${verdict}, ${probabilite}, ${JSON.stringify(dossier)}, ${MODELE})
-    on conflict (idea_id) do nothing`;
-  await fermerVerrou(verrou, "ok", `dossier ${verdict} (p=${probabilite}) pour ${idee.id}`);
-  console.log(`OK — ${idee.id}: ${verdict} (p=${probabilite})`);
+  const resume = [];
+  for (const idee of idees) {
+    console.log("analyse:", idee.id, REANALYSER ? "(réanalyse)" : "");
+    const { verdict, probabilite, dossier } = await analyser(idee);
+    if (REANALYSER) {
+      await sql`
+        update viability_reports
+        set verdict = ${verdict}, probability = ${probabilite},
+            dossier = ${JSON.stringify(dossier)}, model = ${MODELE}, created_at = now()
+        where idea_id = ${idee.id}`;
+    } else {
+      await sql`
+        insert into viability_reports (id, idea_id, verdict, probability, dossier, model)
+        values (${`vr:${idee.id}`}, ${idee.id}, ${verdict}, ${probabilite}, ${JSON.stringify(dossier)}, ${MODELE})
+        on conflict (idea_id) do nothing`;
+    }
+    resume.push(`${idee.id}: ${verdict} (p=${probabilite})`);
+    console.log(`OK — ${idee.id}: ${verdict} (p=${probabilite})`);
+  }
+  await fermerVerrou(verrou, "ok", resume.join(" · ").slice(0, 500));
 } catch (e) {
   await fermerVerrou(verrou, "error", String(e).slice(0, 500));
   console.error("ÉCHEC:", e);
