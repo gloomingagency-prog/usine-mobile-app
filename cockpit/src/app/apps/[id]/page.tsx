@@ -327,7 +327,7 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
               <li key={q.question} style={{ marginBottom: 10 }}>
                 <strong>{q.question}</strong>
                 <br />
-                <span style={{ color: "#22c55e" }}>{q.reponse}</span>
+                <span style={{ color: "var(--go)" }}>{q.reponse}</span>
                 <p className="meta" style={{ margin: "2px 0 0" }}>{q.pourquoi}</p>
               </li>
             ))}

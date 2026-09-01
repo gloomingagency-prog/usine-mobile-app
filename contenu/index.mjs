@@ -328,6 +328,30 @@ const CONTRAT = `CONTRAT NON NÉGOCIABLE (vérifié par un PROGRAMME — toute v
 - "fill_blank" : une seule réponse doit être défendable. Si un adulte hésite, l'enfant est perdu.
 CHECKLIST AVANT DE RÉPONDRE (fais-la vraiment) : 1) compte tes étapes → entre 9 et 11 ; 2) compte les phrases de CHAQUE "text" → max 3 ; 3) un seul jeu fill_blank OU sort_order ; 4) le "___" apparaît une seule fois dans la phrase du fill_blank ; 5) aucun "your name", aucune donnée personnelle.`;
 
+// PAS DE BARÈME ICI — et c'est une DÉCISION MESURÉE, pas un oubli.
+//
+// Le gate de viabilité avait été guéri par un barème ancré (01/09 : ses
+// notes plafonnaient à 42 pour un seuil à 55). La tentation était de
+// transposer le même remède au QA de contenu, qui souffre en apparence du
+// défaut symétrique — six dimensions sur sept notant entre 85 et 100.
+//
+// Testé pour de vrai (`contenu/tester-bareme.mjs`, 02/09) : même prompt,
+// avec et sans barème, sur les mêmes leçons, à température 0,1. Résultat
+// — les notes restent dans la même bande, et l'écart-type DIMINUE sur
+// plusieurs dimensions. Le barème n'apporte rien ici.
+//
+// La raison tient à ce qui est jugé. Le gate compare des idées de
+// qualités très inégales, donc il a besoin d'une graduation. Le QA relit
+// des leçons qui ont déjà passé une boucle de réécriture exigeant 90 :
+// elles se ressemblent par construction, et un correcteur qui leur donne
+// à toutes 85 a raison.
+//
+// On ne garde donc pas le barème : ajouter des consignes qui ne changent
+// rien coûte des jetons à chaque appel et donne l'illusion d'avoir traité
+// le sujet. Ce qui a VRAIMENT réglé le problème est ailleurs — déclarer
+// la NATURE de chaque dimension (voir `contenu/calibration.mjs`) : six
+// sur sept sont des garde-fous, dont on n'attend pas qu'ils trient.
+
 const systemeRedaction = `Tu es un auteur JEUNESSE talentueux qui écrit des leçons-jeux ${LANGUES[LOCALE].directive} pour PromptLandia (app 6-12 ans : apprendre à parler aux IA, coding/STEM ludique). Ta leçon doit être un PETIT JEU D'AVENTURE captivant, pas un cours.
 ${FORMAT_STEPS}
 ${STRUCTURE}

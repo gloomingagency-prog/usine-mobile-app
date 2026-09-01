@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { ajouterIdee, trierIdee } from "./actions";
 import { queFaire, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
+import { Terme } from "@/components/terme";
 
 export const dynamic = "force-dynamic";
 
@@ -87,7 +88,9 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
           </span>
         )}
         {report && consigne?.calibrationPerimee && (
-          <span className="badge a_valider">calibration périmée</span>
+          <span className="badge a_valider">
+            <Terme mot="calibration">calibration</Terme> périmée
+          </span>
         )}
         {!report && idea.status === "a_analyser" && (
           <span className="id">analyse en attente (cron horaire)</span>
@@ -222,7 +225,9 @@ export default async function IdeesPage({
       <h1>Idées</h1>
       <p className="meta">
         Détections du radar (scoring par code) et intuitions manuelles — même file, même
-        gate. Aucune app ne se construit sans verdict <code>go</code> retenu par un humain.
+        gate. Aucune app ne se construit sans verdict <Terme mot="go"><code>go</code></Terme>{" "}
+        retenu par un humain. Un <Terme mot="pivot">pivot</Terme> dit ce qui manque ; un{" "}
+        <Terme mot="kill">kill</Terme> est un succès.
       </p>
 
       {fait === "ajout" && <div className="toast ok" role="status">Idée ajoutée à la file.</div>}
@@ -259,7 +264,8 @@ export default async function IdeesPage({
       {gos.length > 0 && (
         <>
           <h2 className="group-title">
-            🟢 GO — prêts pour ta décision <span className="count">({gos.length})</span>
+            🟢 <Terme mot="go">GO</Terme> — prêts pour ta décision{" "}
+            <span className="count">({gos.length})</span>
           </h2>
           {gos.map((r) => <IdeaCard key={r.idea.id} {...r} />)}
         </>
@@ -268,9 +274,27 @@ export default async function IdeesPage({
       {pivots.length > 0 && (
         <>
           <h2 className="group-title">
-            À pivoter <span className="count">({pivots.length})</span>
+            À <Terme mot="pivot">pivoter</Terme> <span className="count">({pivots.length})</span>
           </h2>
-          {pivots.map((r) => <IdeaCard key={r.idea.id} {...r} compact />)}
+          {/* LES CINQ MEILLEURS EN CARTES, le reste replié.
+              Mesuré le 02/09 : le gate a produit 19 pivots en une nuit et
+              la page est repassée à douze écrans de téléphone. Plus le
+              gate travaillait, moins on pouvait le lire — un comble.
+              Dix-neuf pivots ne se traitent pas dans la journée : c'est un
+              stock, pas une file. On montre ceux qui ont le plus de
+              chances d'aboutir (tri par potentiel de percée), et le reste
+              reste à un tap. */}
+          {pivots.slice(0, 5).map((r) => <IdeaCard key={r.idea.id} {...r} compact />)}
+          {pivots.length > 5 && (
+            <details className="folded">
+              <summary>
+                Les {pivots.length - 5} autres pivots — moins de potentiel de percée
+              </summary>
+              <ul className="lignes-idees">
+                {pivots.slice(5).map((r) => <LigneIdee key={r.idea.id} idea={r.idea} />)}
+              </ul>
+            </details>
+          )}
         </>
       )}
 

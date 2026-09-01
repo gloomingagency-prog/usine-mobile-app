@@ -19,6 +19,14 @@
   --danger-soft: #f9e5e2;
   --shadow: 0 1px 2px rgba(23, 30, 35, 0.05), 0 4px 12px rgba(23, 30, 35, 0.04);
   --radius: 10px;
+  --build: #5b7fbf;
+  /* Ombre et voile : une valeur noire convient au thème clair, pas au
+     sombre où elle disparaît dans le fond. */
+  --ombre-tiroir: 0 0 40px rgba(0, 0, 0, 0.35);
+  --voile: rgba(0, 0, 0, 0.45);
+  /* Texte posé SUR la couleur d'accent — elle reste foncée dans les deux
+     thèmes, mais le nommer évite de le redécouvrir à chaque bouton. */
+  --sur-accent: #ffffff;
   --radius-s: 7px;
 }
 @media (prefers-color-scheme: dark) {
@@ -30,6 +38,9 @@
     --muted: #97a3aa;
     --line: #262f36;
     --line-strong: #35414a;
+    --build: #7fa0d9;
+    --ombre-tiroir: 0 0 40px rgba(0, 0, 0, 0.6);
+    --voile: rgba(0, 0, 0, 0.65);
     --accent: #3fb9a4;
     --accent-ink: #74d2c1;
     --accent-soft: #17332e;
@@ -171,7 +182,7 @@ nav.main a[aria-current="page"] {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     background: var(--bg);
     border-right: 1px solid var(--line);
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--ombre-tiroir);
     overflow-y: auto;
     /* Hors champ, pas `display:none` : c'est ce qui permet de GLISSER
        au lieu d'apparaître d'un coup. */
@@ -192,7 +203,7 @@ nav.main a[aria-current="page"] {
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--voile);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.24s ease;
@@ -314,7 +325,9 @@ a:has(.badge) { text-decoration: none; }
 
 .dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 99px; margin-right: 0.45rem; vertical-align: middle; }
 .dot-ia { background: var(--accent); }
-.dot-build { background: #5b7fbf; }
+/* Une couleur de catégorie est un JETON, pas une valeur : sans cela elle
+   ne suit ni le thème sombre ni un changement de charte. */
+.dot-build { background: var(--build); }
 .dot-store { background: var(--warn); }
 .dot-infra { background: var(--muted); }
 .dot-ads { background: var(--danger); }
@@ -346,8 +359,8 @@ button {
 }
 button:hover { border-color: var(--accent); color: var(--accent-ink); }
 button:active { transform: scale(0.98); }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--sur-accent); }
 button.subtle:hover { border-color: var(--danger); color: var(--danger); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
@@ -441,7 +454,9 @@ details.folded summary:hover { color: var(--danger); }
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--border, #23232b);
+  /* `--border` n'existe pas : le repli était une couleur SOMBRE, donc un
+     trait noir sur fond clair. Un repli inventé est pire qu'aucun repli. */
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 .ligne-parite b { font-weight: 600; }
@@ -738,4 +753,21 @@ input, select, textarea { min-height: 44px; }
   color: var(--muted);
   font-size: 0.85rem;
   margin-top: 0.15rem;
+  /* Les URL testées s'affichent en entier et ne contiennent aucune espace :
+     sans coupure explicite, elles poussent la page hors de l'écran (41 px
+     de débordement mesurés le 02/09, juste après leur ajout). */
+  overflow-wrap: anywhere;
+}
+.controles li { min-width: 0; }
+.controles li > span:last-child { min-width: 0; }
+
+/* ── Vocabulaire de l'usine ──────────────────────────────────────────
+   Le cockpit dit quoi faire, mais dans une langue qu'il faut connaître.
+   Un trait pointillé signale qu'il y a quelque chose à savoir — au
+   survol sur ordinateur, à l'appui long sur téléphone. Un badge « ? »
+   à côté de chaque terme transformerait la page en champ de mines. */
+.terme {
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: help;
 }

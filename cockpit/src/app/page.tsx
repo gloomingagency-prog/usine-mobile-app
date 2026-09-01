@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ageLisible } from "@/lib/tableau-bord";
+import { termeDe } from "@/lib/lexique";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,10 @@ export default async function AccueilPage() {
               <Link href={a.lien}>
                 <span className="nb">{a.combien}</span>
                 <span className="txt">
-                  <b>{a.quoi}</b>
+                  {/* Le libellé porte souvent un mot de métier — « pivot »,
+                      « go », « calibration ». La définition arrive au
+                      survol, sans transformer la ligne en leçon. */}
+                  <b title={termeDe(a.quoi)?.definition}>{a.quoi}</b>
                   {a.precision && <em>{a.precision}</em>}
                 </span>
                 <span className="fleche" aria-hidden>

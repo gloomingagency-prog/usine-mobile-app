@@ -1,0 +1,33 @@
+# GARDE-FOU DE CHARTE — pour que le bouton invisible ne revienne pas.
+#
+# Un bouton « copier » écrit en blancs semi-transparents, hérité d'une
+# maquette sombre, est devenu invisible sur le fond clair du cockpit
+# (19/08/2026). Ce bouton existe pour éviter de retaper à la main une
+# dénomination légale dans le formulaire d'un organisme de vérification —
+# et c'est exactement ce qui s'est produit à sa place.
+#
+# Le contrôle TRIE : il ignore les définitions de jetons, les e-mails
+# HTML et les icônes générées, où une couleur littérale est légitime. Un
+# contrôle qui crie sur du sain finit désactivé.
+name: vérifier
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  charte-et-types:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cockpit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Couleurs d'interface via les jetons du thème
+        run: node scripts/verifier-charte.mjs
+      - name: Types
+        run: npx tsc --noEmit

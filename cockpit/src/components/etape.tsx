@@ -74,7 +74,7 @@ export function Etape({ procedureId, etape, numero, courante }: Props) {
               height: 44,
               borderRadius: 9,
               border: `1px solid ${etape.fait ? "var(--go)" : "var(--line-strong)"}`,
-              background: etape.fait ? "rgba(34,197,94,0.16)" : "transparent",
+              background: etape.fait ? "var(--go-soft)" : "transparent",
               // Le gris clair d'une maquette sombre devenait illisible sur
               // fond clair : la case à cocher se devinait plus qu'elle ne se
               // voyait, sur le geste central de la page.
