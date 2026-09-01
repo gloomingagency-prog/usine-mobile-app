@@ -148,3 +148,8 @@ appareils de test disponibles (D8).
 - Étages 2+ : cadrage généré, châssis Expo + create-app, build
   agentique, release, run (taxonomie d'actions, mesures J+7).
 - Purge périodique des heartbeats anciens (garder les erreurs).
+
+## Trame (repo central ~/code/trames) — projet EXISTANT mis à niveau progressivement
+- Plateforme(s) : mobile web · Domaine(s) : aucun · `.trame.json`.
+- **Prochaine action de toute session : lire `docs/planning/AUDIT_TRAME.md` et livrer le maillon 1 du plan** (skill `audit-trame`) — mise à niveau maillon par maillon, jamais de refonte ; cocher le maillon livré ; leçon → `trames.sh lecon`.
+- Règles permanentes (si absentes ci-dessus) : 3 propositions Feature/Design/UX par réponse ; design premium ; doctrine commerce (`TRAME/0-socle/regles/DOCTRINE_COMMERCE.md`) ; amélioration continue (skill global).

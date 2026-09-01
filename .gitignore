@@ -16,3 +16,6 @@ gate/node_modules/
 
 # Dépendances du châssis (outil local, réinstallable)
 chassis/node_modules/
+
+# Prompt d'adoption généré par la trame — éphémère
+PROMPT_A_COLLER.md
