@@ -140,4 +140,4 @@ export function queFaire(
  * dossiers périmés. Il criera donc trop, jamais trop peu — c'est le sens
  * d'erreur le moins dangereux des deux.
  */
-export const CALIBRATION_COURANTE = "v3-echelle-ancree-2026-09-01";
+export const CALIBRATION_COURANTE = "v4-seuils-alignes-2026-09-01";

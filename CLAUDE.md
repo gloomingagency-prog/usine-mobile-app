@@ -58,6 +58,17 @@ l'argent.**
    → JSON invalide (gate, 2026-08-11). Vérifier `finish_reason`.
 8. **Les scores/verdicts sont calculés PAR CODE** (seuils explicites,
    décote données maigres) — jamais laissés à l'appréciation du modèle.
+   **Et l'ÉCHELLE de notation se vérifie** (`gate/calibration.mjs`) :
+   un correcteur sans barème se réfugie dans la moyenne basse. Incident
+   2026-09-01 : sur 56 notes, aucune ne dépassait 42 pour un seuil de
+   go fixé à 55 — le gate était arithmétiquement incapable de dire oui,
+   et 66 % des notes tassées dans dix points ne classaient plus rien.
+   Un gate qui ne SÉPARE pas est décoratif, qu'il refuse tout ou
+   accepte tout. Corriger l'échelle, jamais le seuil : baisser la barre
+   fait dire oui au hasard. Toute évolution du gate change
+   `CALIBRATION`, et les anciens dossiers se refont juger
+   (`--reanalyser`) — sans quoi on compare des verdicts rendus avec
+   deux barèmes différents.
 9. **Un push n'est jamais une mise en ligne** : vérifier l'état READY du
    déploiement, puis tester les routes en prod (401 sans auth, 200 avec).
 10. **Banc d'auto-test AVANT toute remise à l'utilisateur** (incident

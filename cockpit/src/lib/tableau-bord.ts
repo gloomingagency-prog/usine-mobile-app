@@ -312,14 +312,18 @@ export async function santeDuGate(): Promise<SanteGate | null> {
     const amplitude = max - Math.min(...notes);
     const gos = rows.filter((r) => r.verdict === "go").length;
     const partGo = gos / rows.length;
+    const categories = new Set(rows.map((r) => r.verdict)).size;
     return {
       amplitude,
       noteMax: max,
       partGo,
       dossiers: rows.length,
-      // Les mêmes bornes que gate/calibration.mjs — un « go » doit rester
-      // atteignable (note haute >= 55) sans devenir la réponse par défaut.
-      discrimine: amplitude >= 40 && max >= 55 && partGo > 0 && partGo < 0.6,
+      // LES MÊMES CRITÈRES QUE gate/calibration.mjs, et pas un de plus.
+      // L'amplitude figurait ici comme condition : elle a été retirée des
+      // deux côtés le 01/09, parce qu'elle criait sur un gate qui rendait
+      // pourtant 1 go, 9 pivots et 4 kills. Ce qui compte est qu'un « go »
+      // reste atteignable, et que plusieurs verdicts coexistent.
+      discrimine: max >= 55 && categories >= 2 && partGo <= 0.5,
     };
   } catch {
     return null;

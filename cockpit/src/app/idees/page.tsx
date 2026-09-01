@@ -33,7 +33,14 @@ const BADGE_CLASS: Record<string, string> = {
   retenue: "validee",
 };
 
-function IdeaCard({ idea, report }: Row) {
+/**
+ * @param compact Retire le résumé long et les plaintes dépliables.
+ *   Réservé aux PIVOTS : ils demandent bien une décision — donc ils
+ *   gardent leur consigne et leurs boutons — mais ils sont neuf, et neuf
+ *   cartes pleines rendaient de nouveau la page longue de huit écrans.
+ *   Le détail complet est à un tap, dans le dossier.
+ */
+function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
   const m = idea.metrics as Metrics;
   const dossier = report?.dossier as
     | (DossierGate & { archetype?: { archetype?: string; potentiel_percee_0_100?: number } })
@@ -97,11 +104,13 @@ function IdeaCard({ idea, report }: Row) {
           )}
         </div>
       )}
+      {!compact && (
       <p className="detail">
         {idea.resume} {m.genre ? `· ${m.genre}` : ""}
         {m.manuelle ? "" : ` · marché ${m.pays ?? "?"}`}
       </p>
-      {(m.plaintes ?? []).length > 0 && (
+      )}
+      {!compact && (m.plaintes ?? []).length > 0 && (
         <details>
           <summary>Plaintes récentes (avis 1-3★, extraits)</summary>
           <ul>
@@ -261,7 +270,7 @@ export default async function IdeesPage({
           <h2 className="group-title">
             À pivoter <span className="count">({pivots.length})</span>
           </h2>
-          {pivots.map((r) => <IdeaCard key={r.idea.id} {...r} />)}
+          {pivots.map((r) => <IdeaCard key={r.idea.id} {...r} compact />)}
         </>
       )}
 

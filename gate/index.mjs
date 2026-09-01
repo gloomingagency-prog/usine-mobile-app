@@ -380,7 +380,7 @@ function calculerBusinessPlan(m) {
 // du 11 août ignoraient le modèle publicitaire, la détection de
 // sherlocking et l'échelle ancrée. Un verdict sans sa calibration est
 // une note sans son barème.
-const CALIBRATION = "v3-echelle-ancree-2026-09-01";
+const CALIBRATION = "v4-seuils-alignes-2026-09-01";
 
 const GRILLE_NOTATION = `BARÈME — utilise TOUTE l'échelle de 0 à 100. Une note haute doit rester rare, mais elle doit rester POSSIBLE : si rien ne peut jamais dépasser 45, tu ne classes plus rien.
 
@@ -409,9 +409,32 @@ function calculerVerdict(critiques, nbAvis) {
   if (nbAvis < 30) probabilite -= 10; // décote : données maigres
   if (kills.length === 1) probabilite -= 5; // un kill isolé pèse, sans tuer
   probabilite = Math.max(0, Math.min(100, probabilite));
+  // SEUILS ALIGNÉS SUR LA GRILLE, et non sur l'ancienne échelle écrasée.
+  //
+  // Réancrer la notation sans toucher aux seuils aurait déplacé le défaut
+  // au lieu de le corriger. Mesuré sur les 14 dossiers rejugés le
+  // 01/09 : avec p>=55 et min>=40, le gate rendait 5 go, 9 pivots et
+  // ZÉRO kill. Il laissait passer « Brainrot Playground » — économie
+  // notée 42 — et ne tuait plus rien, pas même un dossier à 45/42/42/45.
+  // Il était passé de « refuse tout » à « n'élimine rien » : deux façons
+  // de ne pas discriminer.
+  //
+  // Les seuils se lisent maintenant sur GRILLE_NOTATION :
+  //
+  //   go   : « solide » en moyenne (>= 60) et AUCUNE dimension sous 55.
+  //          Un go engage des semaines de build et de l'argent ; le
+  //          tolérer avec une dimension à 42 contredirait la première
+  //          condition du cadrage — jamais d'app sans wedge PROUVÉ.
+  //   kill : rien de solide NULLE PART (meilleure note < 50), ou une
+  //          moyenne qui reste dans le « faible » (< 45).
+  //
+  // Effet mesuré sur les mêmes 14 dossiers : 1 go, 9 pivots, 4 kills.
+  // Un go sur quatorze, dans un marché où 81 % des apps à abonnement ne
+  // dépassent jamais 1 000 $/mois, n'est pas de la timidité.
+  const meilleure = Math.max(...scores);
   let verdict;
-  if (kills.length >= 2 || probabilite < 30) verdict = "kill";
-  else if (probabilite >= 55 && kills.length === 0 && Math.min(...scores) >= 40) verdict = "go";
+  if (kills.length >= 2 || meilleure < 50 || probabilite < 45) verdict = "kill";
+  else if (probabilite >= 60 && kills.length === 0 && Math.min(...scores) >= 55) verdict = "go";
   else verdict = "pivot";
   return {
     probabilite,
@@ -605,7 +628,7 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
       critiques,
       kills,
       calibration: CALIBRATION,
-      methode: `product-wedge-analysis ${CALIBRATION} — verdict calculé par code (distribution ×1,5 ; kill si 2 kills ou p<30 ; go si p≥55, aucun kill et min≥40 ; décote -10 si <30 avis)`,
+      methode: `product-wedge-analysis ${CALIBRATION} — verdict calculé par code (distribution ×1,5 ; kill si 2 kills, meilleure note<50 ou p<45 ; go si p≥60, aucun kill et min≥55 ; décote -10 si <30 avis)`,
     },
   };
 }
@@ -629,6 +652,41 @@ if (!verrou) {
 // courante. Rien n'est écrasé au hasard : on ne rejuge que ce qui a été
 // jugé autrement.
 const REANALYSER = MODE_REANALYSE;
+
+// RECALCULER ≠ RÉANALYSER.
+//
+// Changer un SEUIL ne change pas ce que les critiques ont observé : les
+// quatre notes restent les mêmes, seule la règle qui les lit change.
+// Rappeler le modèle pour rejouer une comparaison arithmétique coûterait
+// une demi-heure et quatorze analyses — et introduirait du bruit, puisque
+// deux passages du même modèle ne rendent pas exactement les mêmes notes.
+// On ne pourrait alors plus dire si un verdict a bougé à cause du seuil
+// ou à cause du hasard.
+//
+// `--recalculer` rejoue donc UNIQUEMENT `calculerVerdict` sur les notes
+// déjà stockées. C'est fidèle au principe : l'IA a argumenté une fois, le
+// code tranche autant de fois qu'il le faut.
+if (process.argv.includes("--recalculer")) {
+  const rows = await sql`select idea_id, verdict::text v, dossier from viability_reports`;
+  let bouges = 0;
+  for (const r of rows) {
+    const critiques = r.dossier?.critiques ?? [];
+    if (critiques.length !== 4) continue;
+    const avis = r.dossier?.donnees?.nb_plaintes_analysees ?? 0;
+    const { verdict, probabilite } = calculerVerdict(critiques, avis);
+    const dossier = { ...r.dossier, calibration: CALIBRATION };
+    await sql`
+      update viability_reports
+      set verdict = ${verdict}, probability = ${probabilite}, dossier = ${JSON.stringify(dossier)}
+      where idea_id = ${r.idea_id}`;
+    if (verdict !== r.v) {
+      bouges++;
+      console.log(`  ${r.idea_id}: ${r.v} → ${verdict} (p=${probabilite})`);
+    }
+  }
+  console.log(`OK — ${rows.length} dossiers recalculés, ${bouges} verdicts changés`);
+  process.exit(0);
+}
 const LIMITE = Number(process.argv[process.argv.indexOf("--limite") + 1]) || 1;
 
 try {
