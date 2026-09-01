@@ -690,7 +690,7 @@ if (process.argv.includes("--recalculer")) {
 const LIMITE = Number(process.argv[process.argv.indexOf("--limite") + 1]) || 1;
 
 try {
-  const idees = REANALYSER
+  let idees = REANALYSER
     ? await sql`
         select i.* from ideas i
         join viability_reports v on v.idea_id = i.id
@@ -701,6 +701,48 @@ try {
         left join viability_reports v on v.idea_id = i.id
         where i.status = 'a_analyser' and v.id is null
         order by i.score desc limit 1`;
+
+  // LE MAILLON QUI MANQUAIT — mesuré le 01/09/2026.
+  //
+  // 99 idées attendaient dans la file du radar, et ZÉRO devant le gate.
+  // Celui-ci tournait toutes les heures depuis des jours pour écrire
+  // « aucune idée en attente ». L'usine avait un tapis roulant à
+  // l'étage 0, un juge à l'étage 1, et RIEN entre les deux : il fallait
+  // qu'un humain ouvre le cockpit et clique « → Gate » sur chaque idée.
+  // Personne ne l'a fait — c'est le genre de geste qu'on ne fait jamais
+  // quatre-vingt-dix-neuf fois.
+  //
+  // Une chaîne qui exige un clic humain à chaque maillon n'est pas une
+  // usine, c'est une liste de tâches. Le gate se sert donc lui-même
+  // quand sa file est vide.
+  //
+  // POURQUOI C'EST LÉGITIME, et pourquoi ça ne contredit pas la règle 5 :
+  // celle-ci interdit de CONSTRUIRE une app sans « go » et sans accord
+  // humain. Promouvoir une idée vers l'analyse n'engage ni build ni
+  // argent — environ un centime d'appels au modèle. C'est très
+  // exactement le genre de décision que le code doit prendre, avec un
+  // seuil explicite, pour que l'humain garde les siennes : les « go ».
+  //
+  // Le seuil vaut 40 sur les scores du radar. Mesure du jour : 17 idées
+  // le franchissent sur 99, et la médiane est à 33. On analyse donc le
+  // sixième supérieur de la file, pas la file entière — analyser du
+  // bruit coûterait de l'argent pour produire des kills prévisibles.
+  const SEUIL_PROMOTION = 40;
+  if (!REANALYSER && idees.length === 0) {
+    const [candidate] = await sql`
+      select * from ideas
+      where status = 'nouvelle' and score >= ${SEUIL_PROMOTION}
+      order by score desc limit 1`;
+    if (candidate) {
+      await sql`
+        update ideas
+        set status = 'a_analyser',
+            metrics = coalesce(metrics, '{}'::jsonb) || '{"promue_auto":true}'::jsonb
+        where id = ${candidate.id}`;
+      console.log(`promotion auto: ${candidate.id} (score ${candidate.score})`);
+      idees.push(candidate);
+    }
+  }
   if (idees.length === 0) {
     await fermerVerrou(verrou, "ok", REANALYSER ? "toutes les calibrations sont à jour" : "aucune idée en attente");
     console.log(REANALYSER ? "OK — toutes les calibrations sont à jour" : "OK — rien à analyser");

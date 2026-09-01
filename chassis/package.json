@@ -1,0 +1,14 @@
+{
+  "name": "usine-chassis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Socle réutilisable des apps du portefeuille — outillage de livraison et de capture.",
+  "scripts": {
+    "creer": "node create-app.mjs",
+    "go": "node create-app.mjs --lister-go"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "neomind",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter db db:generate",
+    "db:check": "pnpm --filter db db:check",
+    "db:up": "pnpm --filter db db:up",
+    "db:studio": "pnpm --filter db db:studio",
+    "db:seed": "pnpm --filter db db:seed",
+    "captures": "pnpm --filter db exec node scripts/captures-store.mjs",
+    "build:store": "pnpm --filter db exec node scripts/build-store.mjs",
+    "livrer": "pnpm --filter db exec node scripts/livrer.mjs",
+    "verifier:ota": "pnpm --filter db exec node scripts/verifier-ota.mjs",
+    "verifier:contenu": "pnpm --filter db exec node scripts/verifier-contenu.mjs"
+  },
+  "devDependencies": {
+    "turbo": "latest",
+    "prettier": "latest",
+    "typescript": "latest"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@opentelemetry/api": "1.9.1",
+      "@types/react": "19.2.18"
+    }
+  },
+  "packageManager": "pnpm@10.18.2"
+}

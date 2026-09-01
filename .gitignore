@@ -13,3 +13,6 @@ site/.next/
 
 # Dépendances du gate (installées sur le VPS)
 gate/node_modules/
+
+# Dépendances du châssis (outil local, réinstallable)
+chassis/node_modules/
