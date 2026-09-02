@@ -111,6 +111,17 @@ l'argent.**
     devra relire ce message pour agir ? » Si oui, ça va au cockpit
     D'ABORD, et la réponse ne fait qu'y renvoyer.
 
+## Avant toute remise : `./verifier.sh`
+
+Cinq garde-fous en une commande (types, charte, calibration du gate,
+calibration du QA, doublons de contenu). `--tout` inclut ceux qui
+interrogent un service ; `--liste` dit ce que chacun protège sans rien
+lancer. Aucun n'est cosmétique : chacun vient d'un incident payé.
+
+Un contrôle qui échoue pour une raison SANS RAPPORT avec ce qu'il
+surveille (variable manquante, réseau) est pire qu'un contrôle absent :
+on apprend à ignorer ses croix. Le corriger, jamais le contourner.
+
 ## Apprendre — non négociable aussi
 
 Chaque incident corrigé se grave DANS LA MÊME SESSION, au bon réceptacle :
