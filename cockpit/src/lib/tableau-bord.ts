@@ -1,4 +1,4 @@
-import { desc, eq, and, isNull, isNotNull, count } from "drizzle-orm";
+import { desc, eq, and, isNull, isNotNull, count, gte } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { PROCEDURES, type EtapeProcedure } from "@/lib/procedures-seed";
 import { CALIBRATION_COURANTE } from "@/lib/que-faire";
@@ -327,6 +327,78 @@ export async function santeDuGate(): Promise<SanteGate | null> {
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * CE QUI AVANCE TOUT SEUL — l'écran du jour où rien n'attend.
+ *
+ * L'état vide affichait un paragraphe gris : « rien n'attend de décision
+ * humaine, revenez quand le gate aura rendu un verdict ». C'est le moment
+ * où le cockpit devrait être le PLUS utile — il sait exactement ce qui
+ * tourne, à quelle cadence, et ce qui va tomber. Un outil qui se contente
+ * de dire « vide » quand tout va bien enseigne qu'il n'y a rien à y
+ * chercher, et on cesse de l'ouvrir.
+ *
+ * On répond donc à deux questions : qu'est-ce qui travaille pendant que
+ * je ne fais rien, et quand vaut-il la peine de revenir.
+ */
+export type Automatisme = {
+  quoi: string;
+  quand: string;
+  reste?: string;
+};
+
+export async function ceQuiAvanceSeul(): Promise<Automatisme[]> {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const rows = await db
+      .select()
+      .from(schema.cronHeartbeats)
+      .orderBy(desc(schema.cronHeartbeats.startedAt))
+      .limit(300);
+    const dernier = new Map<string, (typeof rows)[number]>();
+    for (const r of rows) if (!dernier.has(r.job)) dernier.set(r.job, r);
+
+    const auto: Automatisme[] = [];
+
+    // Ce qui reste à juger dit combien de temps la file tiendra : c'est
+    // la seule projection honnête qu'on puisse afficher, puisque le gate
+    // avance d'un dossier par heure.
+    const [enFile] = await db
+      .select({ n: count() })
+      .from(schema.ideas)
+      .where(and(eq(schema.ideas.status, "nouvelle"), gte(schema.ideas.score, 40)));
+    const gate = dernier.get("gate-viabilite");
+    if (gate) {
+      auto.push({
+        quoi: "Le gate juge un dossier par heure",
+        quand: `dernier passage ${age(gate.finishedAt ?? gate.startedAt)}`,
+        reste: enFile?.n
+          ? `${enFile.n} idée${enFile.n > 1 ? "s" : ""} au-dessus du seuil — environ ${enFile.n} h de file`
+          : "plus rien au-dessus du seuil : il attend le radar",
+      });
+    }
+
+    const radar = dernier.get("radar");
+    if (radar) {
+      auto.push({
+        quoi: "Le radar ramène de nouvelles idées",
+        quand: `chaque matin · dernier passage ${age(radar.finishedAt ?? radar.startedAt)}`,
+      });
+    }
+
+    const veille = dernier.get("veille");
+    if (veille) {
+      auto.push({
+        quoi: "La veille surveille les règles des stores",
+        quand: `dernier passage ${age(veille.finishedAt ?? veille.startedAt)}`,
+      });
+    }
+    return auto;
+  } catch {
+    return [];
   }
 }
 

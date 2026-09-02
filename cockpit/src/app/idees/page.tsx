@@ -105,6 +105,25 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
               Point fort : {consigne.atout.dimension} à {consigne.atout.score}/100
             </em>
           )}
+          {/* LE GESTE QUE LA CONSIGNE NOMME, à portée de pouce.
+              « Reprendre la distribution, ou écarter » nommait l'action
+              mais obligeait à ouvrir le dossier pour l'exécuter : la
+              boucle restait ouverte là où la décision se prend.
+              PAS pour un « go » : retenir une idée engage des semaines et
+              de l'argent, et cela mérite d'ouvrir le dossier — la règle
+              du dépôt veut que l'humain valide l'argent, pas qu'il tape
+              dessus au passage. */}
+          {report?.verdict === "pivot" && !consigne.calibrationPerimee && (
+            <form action={trierIdee} className="geste">
+              <input type="hidden" name="id" value={idea.id} />
+              <button className="subtle" name="statut" value="ecartee" type="submit">
+                Écarter — l&apos;angle ne vaut pas le détour
+              </button>
+              <Link href={`/viabilite/${encodeURIComponent(idea.id)}`}>
+                Lire ce qui bloque →
+              </Link>
+            </form>
+          )}
         </div>
       )}
       {!compact && (

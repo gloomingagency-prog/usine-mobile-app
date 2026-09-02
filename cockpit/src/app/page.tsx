@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ageLisible } from "@/lib/tableau-bord";
+import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ceQuiAvanceSeul, ageLisible } from "@/lib/tableau-bord";
 import { termeDe } from "@/lib/lexique";
+import { Terme } from "@/components/terme";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +26,12 @@ function euros(cents: number) {
 }
 
 export default async function AccueilPage() {
-  const [attentes, pannes, r, gate] = await Promise.all([
+  const [attentes, pannes, r, gate, automatismes] = await Promise.all([
     ceQuiAttend(),
     ceQuiEstCasse(),
     reperes(),
     santeDuGate(),
+    ceQuiAvanceSeul(),
   ]);
 
   return (
@@ -58,11 +60,34 @@ export default async function AccueilPage() {
         </div>
       )}
 
+      {/* RIEN À FAIRE N'EST PAS RIEN À DIRE.
+          L'état vide affichait un paragraphe gris. C'est pourtant le
+          moment où le cockpit en sait le plus : ce qui tourne, à quelle
+          cadence, combien de temps la file tiendra. Un outil qui répond
+          « vide » quand tout va bien apprend qu'il n'y a rien à y
+          chercher — et on cesse de l'ouvrir. */}
       {attentes.length === 0 ? (
-        <p className="empty">
-          Rien n&apos;attend de décision humaine. Les automatisations tournent ;
-          revenez quand le gate aura rendu un verdict.
-        </p>
+        <div className="au-repos">
+          <p className="titre">Rien n&apos;attend de décision.</p>
+          <p className="meta">
+            Ce n&apos;est pas un creux : c&apos;est l&apos;usine qui travaille sans vous.
+          </p>
+          {automatismes.length > 0 && (
+            <ul>
+              {automatismes.map((a) => (
+                <li key={a.quoi}>
+                  <b>{a.quoi}</b>
+                  <span>{a.quand}</span>
+                  {a.reste && <em>{a.reste}</em>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="meta">
+            Revenez quand le gate aura rendu un <Terme mot="go">go</Terme> — ou plus tôt
+            si une <Link href="/statut">automatisation</Link> se tait.
+          </p>
+        </div>
       ) : (
         <ul className="attentes">
           {attentes.map((a) => (
