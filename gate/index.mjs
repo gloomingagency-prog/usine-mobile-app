@@ -432,13 +432,47 @@ function calculerVerdict(critiques, nbAvis) {
   // Un go sur quatorze, dans un marché où 81 % des apps à abonnement ne
   // dépassent jamais 1 000 $/mois, n'est pas de la timidité.
   const meilleure = Math.max(...scores);
+
+  // UNE INCERTITUDE N'EST PAS UN REFUS — corrigé le 03/09/2026.
+  //
+  // Le gate contredisait sa propre doctrine. Il dit aux critiques que le
+  // drapeau kill est « RÉSERVÉ à un risque FATAL prouvé par un FAIT »,
+  // puis tuait lui-même sur un seuil arithmétique — y compris quand
+  // AUCUN critique n'avait trouvé le moindre fait fatal.
+  //
+  // Cas vécu : une idée manuelle notée 42/72/45/38, aucun kill levé,
+  // moyenne pondérée 48 — donc un pivot. La décote de données maigres
+  // (-10, faute d'avis à miner) la faisait tomber à 38, sous le seuil de
+  // kill. Le verdict rendu n'était pas « cette idée ne tient pas », mais
+  // « je n'ai pas assez regardé » — et il fermait le dossier.
+  //
+  // C'est particulièrement injuste pour les idées MANUELLES : elles sont
+  // minées sur une app VOISINE choisie à la main, et le nombre d'avis
+  // récupérés dépend du scraper, pas de la valeur de l'intuition.
+  //
+  // Règle : la décote pèse sur la probabilité — elle doit — mais elle ne
+  // suffit jamais à TUER. Sans elle, un dossier qui reste au-dessus du
+  // seuil part en pivot, avec la mention « à revoir sur plus de données ».
+  const probabiliteSansDecote = Math.max(
+    0,
+    Math.min(100, Math.round((scores[0] * 1.5 + scores[1] + scores[2] + scores[3]) / 4.5) - (kills.length === 1 ? 5 : 0)),
+  );
+  const tueParLaSeuleDecote =
+    probabilite < 45 && probabiliteSansDecote >= 45 && kills.length === 0 && meilleure >= 50;
+
   let verdict;
-  if (kills.length >= 2 || meilleure < 50 || probabilite < 45) verdict = "kill";
+  if (tueParLaSeuleDecote) verdict = "pivot";
+  else if (kills.length >= 2 || meilleure < 50 || probabilite < 45) verdict = "kill";
   else if (probabilite >= 60 && kills.length === 0 && Math.min(...scores) >= 55) verdict = "go";
   else verdict = "pivot";
   return {
     probabilite,
     verdict,
+    // On DIT quand le verdict tient au manque de données : sinon
+    // l'opérateur lit « pivot » sans savoir que le dossier mérite d'être
+    // rejugé sur une meilleure référence.
+    donneesInsuffisantes: nbAvis < 30,
+    tueParLaSeuleDecote,
     kills: kills.map((k) => (k.fait_fatal ? `${k.raison} [fait : ${k.fait_fatal}]` : k.raison)),
   };
 }
@@ -611,7 +645,8 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
   }
 
   // 5 · Verdict PAR CODE
-  const { probabilite, verdict, kills } = calculerVerdict(critiques, nbAvis);
+  const { probabilite, verdict, kills, donneesInsuffisantes, tueParLaSeuleDecote } =
+    calculerVerdict(critiques, nbAvis);
 
   return {
     verdict,
@@ -628,6 +663,8 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
       critiques,
       kills,
       calibration: CALIBRATION,
+      donnees_insuffisantes: donneesInsuffisantes,
+      sauve_de_la_decote: tueParLaSeuleDecote,
       methode: `product-wedge-analysis ${CALIBRATION} — verdict calculé par code (distribution ×1,5 ; kill si 2 kills, meilleure note<50 ou p<45 ; go si p≥60, aucun kill et min≥55 ; décote -10 si <30 avis)`,
     },
   };

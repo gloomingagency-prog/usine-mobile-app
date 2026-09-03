@@ -167,10 +167,18 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
       {
         code: "ein-attente",
-        titre: "Attendre l'attribution de l'EIN",
+        titre: "Attendre l'EIN — MAIS il ne bloque pas la création du compte",
         detail:
-          "En cours. L'IRS renvoie le numéro au prestataire désigné (formulaire 8821), qui le transmet. Le conserver dans un gestionnaire de mots de passe — il ne sera jamais stocké dans le cockpit. Pendant cette attente, RIEN n'empêche d'avancer le D-U-N-S : les deux sont indépendants jusqu'au profil de paiement.",
+          "L'IRS renvoie le numéro au prestataire désigné (formulaire 8821), qui le transmet. Trois à cinq semaines.\n\n" +
+          "CE QU'IL BLOQUE, ET CE QU'IL NE BLOQUE PAS — c'est la confusion qui coûte le plus de temps ici :\n" +
+          "· Il NE bloque PAS la création du compte développeur (25 $) : celle-ci demande le D-U-N-S, obtenu.\n" +
+          "· Il NE bloque PAS la publication d'une app GRATUITE.\n" +
+          "· Il bloque le PROFIL DE PAIEMENT — c'est-à-dire vendre : abonnements, achats intégrés, publicité. Google demande alors les informations fiscales de l'entité américaine.\n\n" +
+          "Autrement dit : on peut créer le compte, le faire vérifier et publier PromptLandia en gratuit pendant que l'EIN arrive. La monétisation vient après, sans rien recommencer.\n\n" +
+          "RESTE UNE INCERTITUDE HONNÊTE : je n'ai pas vérifié sur pièce si le formulaire d'inscription réclame un identifiant fiscal DÈS l'inscription pour une entité américaine. La démarche elle-même tranche en dix minutes — commencer l'inscription, et regarder. Si l'EIN est demandé, on le saura tout de suite ; s'il ne l'est pas, on aura gagné plusieurs semaines.",
         qui: "attente",
+        attention:
+          "Le conserver dans un gestionnaire de mots de passe — il ne sera jamais stocké dans le cockpit.",
       },
       {
         code: "duns-demande",
