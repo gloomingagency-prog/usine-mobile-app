@@ -816,4 +816,56 @@ input, select, textarea { min-height: 44px; }
   margin: 0.7rem 0 0;
 }
 .consigne .geste button { min-height: 44px; }
-.consigne .geste a { font-size: 0.86rem; }
+/* Le lien de lecture est une CIBLE, pas une phrase : il vit sur la même
+   ligne qu'un bouton, donc on le vise au pouce. Mesuré à 23 px de haut
+   après son ajout — sous la moitié de ce qu'il faut. */
+.consigne .geste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.2rem;
+  font-size: 0.86rem;
+}
+
+/* ── Santé de l'usine ────────────────────────────────────────────────
+   Trois états, jamais deux : « inconnu » existe parce que certaines
+   mesures vivent hors du cockpit, et les inventer serait pire que de
+   les avouer. */
+.sante { list-style: none; margin: 0.8rem 0 1.8rem; padding: 0; }
+.sante li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.sante li:last-child { border-bottom: 0; }
+.sante b { display: block; font-size: 0.96rem; }
+.sante em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.pastille {
+  flex: 0 0 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.pastille.ok { background: var(--go-soft); color: var(--go); }
+.pastille.alerte { background: var(--danger-soft); color: var(--danger); }
+.pastille.inconnu { background: var(--warn-soft); color: var(--warn); }
+
+/* Le champ de motif partage la ligne du geste : sur téléphone il passe
+   à la ligne plutôt que de rétrécir jusqu'à l'illisible. */
+.consigne .geste input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.88rem;
+}

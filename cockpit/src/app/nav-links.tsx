@@ -22,6 +22,7 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
     titre: "Piloter",
     liens: [
       { href: "/", label: "Synthèse", quoi: "Ce qui attend une décision, tout de suite" },
+      { href: "/sante", label: "Santé", quoi: "Les juges trient-ils encore ? calibrations et instruments" },
       { href: "/statut", label: "Statut", quoi: "Santé des automatismes et des crons" },
     ],
   },

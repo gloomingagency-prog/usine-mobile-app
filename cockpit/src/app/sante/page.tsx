@@ -1,0 +1,159 @@
+import Link from "next/link";
+import { desc } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { santeDuGate, ceQuiEstCasse, ageLisible } from "@/lib/tableau-bord";
+import { Terme } from "@/components/terme";
+
+export const dynamic = "force-dynamic";
+
+// SANTÉ DE L'USINE — les instruments au même endroit.
+//
+// Ils existaient tous, éparpillés : la calibration du gate dans un
+// terminal, celle du QA dans un autre, la fraîcheur des captures sur la
+// fiche d'une app, les automatisations sur /statut. Personne ne les
+// consulte tous, donc personne ne sait si l'usine mesure encore juste.
+//
+// La question à laquelle cette page répond tient en une phrase : EST-CE
+// QUE LES JUGES TRIENT ENCORE ? C'est la seule panne qui ne se voit pas
+// toute seule — un gate cassé rend des verdicts d'apparence normale, et
+// il a fallu quatorze dossiers pour s'en apercevoir.
+//
+// Ce qui NE peut pas être calculé ici est dit comme tel plutôt que
+// deviné : la calibration du QA vit dans une autre base et se lance en
+// ligne de commande. Un tableau qui invente ce qu'il ne sait pas est
+// pire qu'un tableau incomplet.
+
+type Etat = "ok" | "alerte" | "inconnu";
+
+function Pastille({ etat }: { etat: Etat }) {
+  const signe = etat === "ok" ? "✓" : etat === "alerte" ? "✗" : "?";
+  return (
+    <span className={`pastille ${etat}`} aria-hidden>
+      {signe}
+    </span>
+  );
+}
+
+export default async function SantePage() {
+  const db = getDb();
+  const [gate, pannes] = await Promise.all([santeDuGate(), ceQuiEstCasse()]);
+
+  const traces = db
+    ? (
+        await db
+          .select()
+          .from(schema.cronHeartbeats)
+          .orderBy(desc(schema.cronHeartbeats.startedAt))
+          .limit(300)
+      ).filter((h) => h.job.startsWith("captures-"))
+    : [];
+
+  return (
+    <>
+      <p className="eyebrow">Santé de l&apos;usine · les instruments</p>
+      <h1>Est-ce que ça mesure encore juste ?</h1>
+      <p className="meta">
+        Une panne d&apos;automatisation se voit : le travail s&apos;arrête. Une panne de
+        JUGEMENT ne se voit pas — un juge déréglé rend des verdicts d&apos;apparence
+        normale. Il a fallu quatorze dossiers pour s&apos;en apercevoir une fois.
+      </p>
+
+      <h2>Les juges</h2>
+      <ul className="sante">
+        <li>
+          <Pastille etat={!gate ? "inconnu" : gate.discrimine ? "ok" : "alerte"} />
+          <span>
+            <b>
+              Gate de viabilité — <Terme mot="calibration">calibration</Terme>
+            </b>
+            {gate ? (
+              <em>
+                {gate.dossiers} dossiers · note la plus haute {gate.noteMax}/100 ·
+                amplitude {gate.amplitude} · {Math.round(gate.partGo * 100)} % de{" "}
+                <Terme mot="go">go</Terme>
+                {gate.discrimine
+                  ? " — il sépare."
+                  : " — il ne sépare plus : réancrer l’échelle, pas déplacer le seuil."}
+              </em>
+            ) : (
+              <em>Pas assez de dossiers pour juger la calibration.</em>
+            )}
+          </span>
+        </li>
+        <li>
+          {/* PAS DE FAUSSE CERTITUDE : le QA note dans la base de l'app,
+              pas dans celle du cockpit, et son verdict dépend de natures
+              déclarées en code. Le calculer ici demanderait de dupliquer
+              cette déclaration — donc de la faire diverger. */}
+          <Pastille etat="inconnu" />
+          <span>
+            <b>QA de contenu — calibration</b>
+            <em>
+              Mesuré hors du cockpit : <code>node contenu/calibration.mjs</code>. Au
+              02/09 : une dimension trie (<code>jeux</code>), six sont des{" "}
+              <Terme mot="garde-fou">garde-fous</Terme> dont un actif.
+            </em>
+          </span>
+        </li>
+      </ul>
+
+      <h2>Les automatisations</h2>
+      <ul className="sante">
+        {pannes.length === 0 ? (
+          <li>
+            <Pastille etat="ok" />
+            <span>
+              <b>Aucune automatisation muette</b>
+              <em>
+                Le détail par tâche est sur <Link href="/statut">la page de statut</Link>.
+              </em>
+            </span>
+          </li>
+        ) : (
+          pannes.map((p) => (
+            <li key={p.quoi}>
+              <Pastille etat="alerte" />
+              <span>
+                <b>{p.quoi}</b>
+                <em>
+                  {p.gravite === "erreur" ? "en erreur" : "aucun signe de vie"}, {p.depuis}
+                </em>
+              </span>
+            </li>
+          ))
+        )}
+      </ul>
+
+      <h2>Les artefacts</h2>
+      <ul className="sante">
+        {traces.length === 0 ? (
+          <li>
+            <Pastille etat="inconnu" />
+            <span>
+              <b>Captures de fiche</b>
+              <em>Jamais tracées — elles s’enregistrent à chaque série réussie.</em>
+            </span>
+          </li>
+        ) : (
+          traces.map((t) => (
+            <li key={t.id}>
+              <Pastille etat="ok" />
+              <span>
+                <b>Captures {t.job.replace("captures-", "").toUpperCase()}</b>
+                <em>
+                  {t.note} · {ageLisible(t.finishedAt ?? t.startedAt)}
+                </em>
+              </span>
+            </li>
+          ))
+        )}
+      </ul>
+
+      <p className="meta">
+        Les garde-fous du dépôt se lancent en une commande :{" "}
+        <code>./verifier.sh --tout</code>. Ils tournent aussi à chaque{" "}
+        <code>git push</code>, pour la partie qui n&apos;interroge aucun service.
+      </p>
+    </>
+  );
+}

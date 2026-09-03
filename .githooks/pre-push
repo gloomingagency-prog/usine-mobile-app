@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Les garde-fous locaux, avant chaque push.
+#
+# `verifier.sh` existait mais rien ne le déclenchait : il reposait sur la
+# discipline de celui qui pousse — c'est-à-dire sur exactement ce qu'il
+# est censé remplacer. Un contrôle qu'on doit penser à lancer est un
+# contrôle qu'on oublie le jour où l'on est pressé.
+#
+# SEULE LA PARTIE LOCALE tourne ici (types + charte, ~2 s). Les contrôles
+# qui interrogent un service restent hors du hook : un push ne doit pas
+# échouer parce qu'un réseau est lent — ce serait un échec sans rapport
+# avec ce qui est surveillé, et on prendrait l'habitude de le contourner.
+# Ceux-là se lancent avec `./verifier.sh --tout`.
+#
+# Contournable en cas d'urgence réelle : git push --no-verify
+racine="$(git rev-parse --show-toplevel)"
+[ -x "$racine/verifier.sh" ] || exit 0
+"$racine/verifier.sh" || {
+  echo
+  echo "Push interrompu par les garde-fous locaux."
+  echo "Corriger, ou --no-verify si l'urgence le justifie (et le dire)."
+  exit 1
+}

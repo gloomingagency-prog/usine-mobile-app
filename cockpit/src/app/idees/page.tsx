@@ -14,6 +14,7 @@ type Metrics = {
   genre?: string;
   pays?: string;
   manuelle?: boolean;
+  ecartee?: { motif: string; le: string };
   plaintes?: { note: number; extrait: string }[];
 };
 
@@ -116,8 +117,24 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
           {report?.verdict === "pivot" && !consigne.calibrationPerimee && (
             <form action={trierIdee} className="geste">
               <input type="hidden" name="id" value={idea.id} />
+              {/* LE MOTIF EST PRÉ-REMPLI par ce que le dossier a déjà
+                  trouvé : le maillon le plus faible. Un champ vide serait
+                  laissé vide neuf fois sur dix — et c'est justement dans
+                  trois mois, quand une idée voisine remontera au radar,
+                  qu'on voudra savoir pourquoi celle-ci a été écartée. */}
+              <input
+                name="motif"
+                maxLength={300}
+                defaultValue={
+                  consigne.maillonFaible
+                    ? `${consigne.maillonFaible.dimension} à ${consigne.maillonFaible.score}/100`
+                    : ""
+                }
+                aria-label="Pourquoi on écarte"
+                placeholder="Pourquoi on écarte"
+              />
               <button className="subtle" name="statut" value="ecartee" type="submit">
-                Écarter — l&apos;angle ne vaut pas le détour
+                Écarter
               </button>
               <Link href={`/viabilite/${encodeURIComponent(idea.id)}`}>
                 Lire ce qui bloque →
@@ -181,6 +198,7 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
  */
 function LigneIdee({ idea }: { idea: Idea }) {
   const m = idea.metrics as Metrics;
+  const ecartee = m.ecartee;
   return (
     <li className="ligne-idee">
       <span className="sc">{m.manuelle ? "·" : idea.score}</span>
@@ -196,7 +214,12 @@ function LigneIdee({ idea }: { idea: Idea }) {
             {idea.titre}
           </a>
         )}
-        <em>{idea.categorie}</em>
+        <em>
+          {idea.categorie}
+          {/* Le motif là où la question se pose : en relisant la liste
+              des écartées, six mois plus tard. */}
+          {ecartee?.motif && ` · écartée le ${ecartee.le} — ${ecartee.motif}`}
+        </em>
       </span>
       <form action={trierIdee}>
         <input type="hidden" name="id" value={idea.id} />

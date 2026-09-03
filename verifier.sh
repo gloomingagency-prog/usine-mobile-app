@@ -17,6 +17,13 @@
 #   ./verifier.sh            tout ce qui ne coûte rien
 #   ./verifier.sh --tout     y compris ce qui interroge des services
 #   ./verifier.sh --liste    dire ce qui serait lancé, sans rien lancer
+#
+# La partie locale tourne AUSSI à chaque `git push`, par le hook
+# `.githooks/pre-push`. Ce dossier est VERSIONNÉ et déclaré via
+# `core.hooksPath` : un hook rangé dans `.git/hooks/` ne suit pas le
+# dépôt et disparaît au prochain clone — il protégerait une seule machine
+# en laissant croire qu'il protège le projet.
+# Après un clone : git config core.hooksPath .githooks
 set -uo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 cd "$ICI"

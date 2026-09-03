@@ -152,8 +152,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "À saisir exactement comme sur l'Operating Agreement et la pièce d'identité — même orthographe, même ordre. C'est ce champ que Google recoupera avec le représentant habilité du compte. Il alimente le dossier d'entreprise D&B, PAS une page web : rien à voir avec le site, d'où aucun nom de personne n'apparaît." },
       { label: "Téléphone public de l'entreprise", valeur: "+1 (818) 721-0412",
         aide: "Numéro HUSHED obtenu le 20/08/2026, indicatif 818 — la zone de Sherman Oaks, cohérent avec l'adresse. RESTE À VÉRIFIER qu'il reçoit les SMS (s'envoyer un message, puis Monitor → Logs → Messaging) : c'est ce qui conditionne la vérification du compte Play. Configurer aussi le renvoi d'appel vers le numéro personnel — D&B comme Google peuvent appeler, et un appel de vérification qui sonne dans le vide bloque le dossier." },
-      { label: "D-U-N-S Number", valeur: "à reporter dès attribution", alerte: true,
-        aide: "À coller ici dès réception : le MÊME numéro servira ensuite pour Apple, rien à redemander." },
+      { label: "D-U-N-S Number", valeur: "14-992-1364",
+        aide: "ATTRIBUÉ le 02/09/2026. Le MÊME numéro sert pour Google ET pour Apple — ne jamais en redemander un second : deux D-U-N-S pour une même entité créent un doublon que Dun & Bradstreet met des semaines à fusionner, et les deux plateformes recoupent le numéro avec la dénomination légale. Certains formulaires le veulent SANS tirets (149921364) : les deux écritures désignent le même identifiant." },
     ],
     etapes: [
       {
@@ -227,6 +227,25 @@ export const PROCEDURES: ProcedureSeed[] = [
         detail:
           "Compter plusieurs jours ouvrés, parfois davantage. C'est du temps d'attente pur : rien à faire côté D-U-N-S, mais la phase 1 de la décision D10 tourne en parallèle — c'est tout l'objet du découpage.",
         qui: "attente",
+      },
+      {
+        code: "compte-creation",
+        titre: "Créer le compte développeur ORGANISATION",
+        detail:
+          "Le D-U-N-S est attribué (14-992-1364) : c'est la démarche qui débloque tout le portefeuille. Frais uniques de 25 $. Choisir le type ORGANISATION — jamais « personnel » : un compte personnel neuf impose un test fermé de 12 testeurs pendant 14 jours continus avant toute publication, dont l'organisation est exemptée. Toutes les valeurs à coller sont dans la fiche de l'entité ci-dessus.",
+        qui: "humain",
+        lien: "https://play.google.com/console/signup",
+        attention:
+          "Le type de compte ne se change pas après coup : il faudrait en recréer un, donc racheter les 25 $ et refaire toute la vérification. Vérifier deux fois avant de valider cet écran.",
+      },
+      {
+        code: "compte-verification",
+        titre: "Passer la vérification d'identité et d'entreprise",
+        detail:
+          "Google recoupe la dénomination légale, l'adresse et le D-U-N-S auprès de Dun & Bradstreet, puis vérifie le représentant habilité. Le téléphone public doit RÉPONDRE : un appel de vérification qui sonne dans le vide bloque le dossier, et c'est le motif de rejet le plus fréquent.",
+        qui: "humain",
+        attention:
+          "Toute variation d'orthographe entre le dossier D&B et le formulaire Google fait échouer le recoupement. Coller depuis la fiche, ne jamais retaper.",
       },
       {
         code: "profil-public",

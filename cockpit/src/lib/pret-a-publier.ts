@@ -169,10 +169,20 @@ export function verifierPublication(
   }
 
   // 5 · LE COMPTE. Il conditionne tout et ne dépend pas de l'app.
+  //
+  // ÉTAT FIGÉ DANS LE CODE, et c'est une limite assumée : le cockpit ne
+  // peut pas interroger la Play Console. Il faut donc penser à corriger
+  // cette ligne le jour où le compte existe — une case qui ment dans
+  // l'autre sens (« prêt » alors qu'il manque le compte) coûterait un
+  // aller-retour de soumission.
+  //
+  // Le D-U-N-S a été attribué le 02/09/2026 (14-992-1364) : le blocage
+  // n'est plus une ATTENTE, c'est une démarche à faire.
   v.push({
     quoi: "Compte Google Play (organisation)",
     etat: "manque",
-    detail: "En attente du D-U-N-S. Rien ne se publie tant qu’il n’existe pas.",
+    detail:
+      "D-U-N-S obtenu (14-992-1364) — il reste à créer le compte et à le faire vérifier. Rien ne se publie tant qu’il n’existe pas.",
     bloque: "TOUTE publication, quelle que soit l’app",
   });
 

@@ -50,6 +50,35 @@ export async function trierIdee(formData: FormData) {
   if (!id || !(STATUTS as readonly string[]).includes(statut)) return;
   const db = getDb();
   if (!db) return;
+
+  // POURQUOI ON A ÉCARTÉ, et pas seulement qu'on a écarté.
+  //
+  // Le radar ramène des apps voisines mois après mois. Sans motif, une
+  // idée proche remonte et rien ne dit qu'on l'a déjà jugée : on refait
+  // le même détour, ou pire, on la promeut une seconde fois au gate.
+  //
+  // Le motif est stocké dans `metrics` plutôt que dans une colonne : il
+  // est rare, facultatif, et une migration pour un champ de texte libre
+  // ne se justifie pas. La date l'accompagne — « distribution
+  // insuffisante » ne vaut pas la même chose il y a trois jours ou il y
+  // a huit mois, les marchés bougent.
+  const motif = String(formData.get("motif") ?? "").trim().slice(0, 300);
+  if (statut === "ecartee" && motif) {
+    const [avant] = await db
+      .select({ metrics: schema.ideas.metrics })
+      .from(schema.ideas)
+      .where(eq(schema.ideas.id, id));
+    const metrics = {
+      ...((avant?.metrics ?? {}) as Record<string, unknown>),
+      ecartee: { motif, le: new Date().toISOString().slice(0, 10) },
+    };
+    await db
+      .update(schema.ideas)
+      .set({ status: statut as (typeof STATUTS)[number], metrics })
+      .where(eq(schema.ideas.id, id));
+    redirect(`/idees?fait=${encodeURIComponent(id)}`);
+  }
+
   await db
     .update(schema.ideas)
     .set({ status: statut as (typeof STATUTS)[number] })
