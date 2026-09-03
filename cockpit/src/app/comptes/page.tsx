@@ -71,7 +71,22 @@ export default async function ComptesPage() {
       {procedures.map((p) => {
         const faites = p.etapes.filter((e) => e.fait).length;
         const total = p.etapes.length;
-        const prochaine = p.etapes.find((e) => !e.fait);
+        // LA PROCHAINE ACTION EST CE QU'ON PEUT FAIRE, pas ce qui vient
+    // ensuite dans la liste.
+    //
+    // Défaut mesuré le 03/09/2026 : le D-U-N-S venait d'être attribué et
+    // la page annonçait « En attente de l'EIN — rien à faire de votre
+    // côté », parce que cette étape d'attente précède dans l'ordre. Or
+    // l'EIN ne conditionne QUE le profil de paiement : rien n'empêchait
+    // de créer le compte développeur. Le cockpit disait « patientez »
+    // devant une action disponible — c'est le genre de silence qui coûte
+    // des semaines, et c'est précisément ce que cette page existe pour
+    // éviter.
+    //
+    // On montre donc la première étape ACTIONNABLE, et l'attente à côté :
+    // les deux informations sont utiles, mais elles ne se remplacent pas.
+    const prochaine = p.etapes.find((e) => !e.fait && e.qui === "humain");
+    const enAttente = p.etapes.find((e) => !e.fait && e.qui === "attente");
         return (
           <section key={p.id} id={p.id} className="carte" style={{ marginTop: 24, scrollMarginTop: 16 }}>
             <h2>{p.titre}</h2>
@@ -114,13 +129,24 @@ export default async function ComptesPage() {
                 liste de dix étapes sans point d'entrée se lit comme un
                 mur et ne se commence jamais. */}
             {prochaine && (
-              <p className={prochaine.qui === "attente" ? "meta" : "danger"} style={{ marginBottom: 16 }}>
-                {prochaine.qui === "attente"
-                  ? `⏳ En attente : ${prochaine.titre.toLowerCase()}. Rien à faire de votre côté.`
-                  : `→ Prochaine action : ${prochaine.titre}`}
+              <p className="danger" style={{ marginBottom: 4 }}>
+                → Prochaine action : {prochaine.titre}
               </p>
             )}
-            {!prochaine && <p style={{ color: "var(--go)", marginBottom: 16 }}>✓ Démarche terminée.</p>}
+            {enAttente && (
+              <p className="meta" style={{ marginBottom: 16 }}>
+                ⏳ En parallèle, on attend : {enAttente.titre.toLowerCase()} — rien à faire
+                de votre côté, et cela ne bloque pas ce qui précède.
+              </p>
+            )}
+            {!prochaine && !enAttente && (
+              <p style={{ color: "var(--go)", marginBottom: 16 }}>✓ Démarche terminée.</p>
+            )}
+            {!prochaine && enAttente && (
+              <p className="meta" style={{ marginBottom: 16 }}>
+                Rien à faire pour l&apos;instant : tout ce qui dépend de vous est fait.
+              </p>
+            )}
 
             {/* Les valeurs AVANT les étapes : on ouvre cette page le
                 formulaire déjà à l'écran, pour coller — pas pour lire. */}

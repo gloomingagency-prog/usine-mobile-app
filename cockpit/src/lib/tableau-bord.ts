@@ -148,6 +148,9 @@ export async function ceQuiAttend(): Promise<Attente[]> {
     const prochaines: string[] = [];
     for (const proc of PROCEDURES) {
       const suivi = avancement.get(proc.id) ?? [];
+      // Déjà correct ici — c'est la PAGE des comptes qui prenait la
+      // première étape non faite quelle que soit sa nature, et annonçait
+      // « rien à faire » devant une action disponible (03/09/2026).
       const prochaine = proc.etapes.find(
         (e) => e.qui === "humain" && !suivi.find((s) => s.code === e.code)?.fait,
       );
