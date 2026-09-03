@@ -229,23 +229,43 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "attente",
       },
       {
+        code: "compte-google-proprietaire",
+        titre: "AVANT tout : choisir le compte Google qui sera propriétaire",
+        detail:
+          "Le compte Google avec lequel on s'inscrit devient PROPRIÉTAIRE du compte développeur, et cette qualité ne se transfère pas d'un clic : Google demande une procédure de transfert, avec vérification des deux côtés. S'inscrire depuis une adresse personnelle attache donc tout le portefeuille à une personne, pas au studio.\n\nUtiliser une adresse du domaine (contact@marnwellstudio.com ou une adresse dédiée admin@). Activer la validation en deux étapes AVANT l'inscription : perdre l'accès à ce compte, c'est perdre le portefeuille — et Google ne rend pas un compte développeur sur simple demande.",
+        qui: "humain",
+        attention:
+          "Ce choix se fait à l'écran de connexion, AVANT le formulaire : une fois l'inscription commencée, changer de compte veut dire tout recommencer.",
+      },
+      {
         code: "compte-creation",
         titre: "Créer le compte développeur ORGANISATION",
         detail:
-          "Le D-U-N-S est attribué (14-992-1364) : c'est la démarche qui débloque tout le portefeuille. Frais uniques de 25 $. Choisir le type ORGANISATION — jamais « personnel » : un compte personnel neuf impose un test fermé de 12 testeurs pendant 14 jours continus avant toute publication, dont l'organisation est exemptée. Toutes les valeurs à coller sont dans la fiche de l'entité ci-dessus.",
+          "Le D-U-N-S est attribué (14-992-1364) : c'est la démarche qui débloque tout le portefeuille. Frais uniques de 25 $, non remboursables.\n\nCE QUE GOOGLE DEMANDE, par nature — toutes les valeurs sont dans la fiche de l'entité ci-dessus, à COLLER, jamais à retaper :\n" +
+          "· Type de compte → ORGANISATION.\n" +
+          "· Identité légale → dénomination (MARNWELL LLC), adresse du siège, pays d'immatriculation.\n" +
+          "· D-U-N-S → 14-992-1364 (certains champs le veulent sans tirets : 149921364).\n" +
+          "· Site web de l'organisation → https://marnwellstudio.com — il doit citer la dénomination légale ET l'adresse, sinon le recoupement échoue.\n" +
+          "· Contact PUBLIC (affiché sur chaque fiche d'app) → contact@marnwellstudio.com, +1 (818) 721-0412.\n" +
+          "· Contact PRIVÉ (alertes Google, jamais affiché) → l'adresse personnelle relevée souvent.\n" +
+          "· Nom développeur, visible du public → « Marnwell Studio ».\n\n" +
+          "L'ORDRE EXACT DES ÉCRANS n'est pas décrit ici, et c'est délibéré : il change au fil des versions de la Play Console, et un cheminement inventé coûte plus cher qu'un cheminement absent — on suit des étapes qui n'existent pas au lieu de lire celles qui s'affichent. Relever le cheminement réel EN LE FAISANT, et le noter ici pour la prochaine app.",
         qui: "humain",
         lien: "https://play.google.com/console/signup",
         attention:
-          "Le type de compte ne se change pas après coup : il faudrait en recréer un, donc racheter les 25 $ et refaire toute la vérification. Vérifier deux fois avant de valider cet écran.",
+          "Le type de compte ne se change pas après coup : il faudrait en recréer un, donc racheter les 25 $ et refaire toute la vérification. Et la dénomination légale se colle au caractère près — « Marwell Studio » saisi de travers chez D&B le 19/08 a suffi à ouvrir un dossier parasite.",
       },
       {
         code: "compte-verification",
         titre: "Passer la vérification d'identité et d'entreprise",
         detail:
-          "Google recoupe la dénomination légale, l'adresse et le D-U-N-S auprès de Dun & Bradstreet, puis vérifie le représentant habilité. Le téléphone public doit RÉPONDRE : un appel de vérification qui sonne dans le vide bloque le dossier, et c'est le motif de rejet le plus fréquent.",
+          "Deux vérifications distinctes, qui n'arrivent pas forcément en même temps :\n" +
+          "· L'ORGANISATION — Google recoupe dénomination, adresse et D-U-N-S auprès de Dun & Bradstreet. Si le dossier D&B est encore en cours de création, le recoupement peut échouer : c'est un délai, pas un refus.\n" +
+          "· LE REPRÉSENTANT — pièce d'identité officielle du représentant habilité (Managing Member), au nom exact déclaré chez D&B.\n\n" +
+          "Le téléphone public doit RÉPONDRE, et recevoir les SMS. Un appel de vérification qui sonne dans le vide bloque le dossier.",
         qui: "humain",
         attention:
-          "Toute variation d'orthographe entre le dossier D&B et le formulaire Google fait échouer le recoupement. Coller depuis la fiche, ne jamais retaper.",
+          "Toute variation d'orthographe entre le dossier D&B et le formulaire Google fait échouer le recoupement — y compris une abréviation (« LLC » contre « L.L.C. ») ou une virgule. Coller depuis la fiche, ne jamais retaper. En cas de rejet, corriger la source qui a tort plutôt que d'aligner Google sur une faute : c'est D&B que les deux plateformes interrogeront.",
       },
       {
         code: "profil-public",

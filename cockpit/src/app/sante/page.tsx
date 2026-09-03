@@ -57,6 +57,13 @@ export default async function SantePage() {
         JUGEMENT ne se voit pas — un juge déréglé rend des verdicts d&apos;apparence
         normale. Il a fallu quatorze dossiers pour s&apos;en apercevoir une fois.
       </p>
+      {/* CHAQUE MESURE PORTE SA DATE. Un « ✓ il sépare » calculé sur des
+          dossiers vieux de trois semaines ne dit rien de ce matin : on
+          lirait une photo en croyant regarder par la fenêtre. */}
+      <p className="meta">
+        Mesures calculées à l&apos;affichage, sur les données ci-dessous. Ce qui les
+        date, c&apos;est l&apos;âge des dossiers — pas celui de la page.
+      </p>
 
       <h2>Les juges</h2>
       <ul className="sante">
@@ -74,6 +81,15 @@ export default async function SantePage() {
                 {gate.discrimine
                   ? " — il sépare."
                   : " — il ne sépare plus : réancrer l’échelle, pas déplacer le seuil."}
+                {gate.dernierDossier && (
+                  <>
+                    {" "}
+                    Dernier dossier jugé {ageLisible(gate.dernierDossier)}
+                    {Date.now() - gate.dernierDossier.getTime() > 3 * 86400000
+                      ? " — la mesure vieillit : elle ne dit plus rien de ce matin."
+                      : "."}
+                  </>
+                )}
               </em>
             ) : (
               <em>Pas assez de dossiers pour juger la calibration.</em>
@@ -89,9 +105,12 @@ export default async function SantePage() {
           <span>
             <b>QA de contenu — calibration</b>
             <em>
-              Mesuré hors du cockpit : <code>node contenu/calibration.mjs</code>. Au
-              02/09 : une dimension trie (<code>jeux</code>), six sont des{" "}
-              <Terme mot="garde-fou">garde-fous</Terme> dont un actif.
+              Mesuré hors du cockpit : <code>node contenu/calibration.mjs</code>.
+              Dernier relevé le <b>02/09/2026</b> — une dimension trie (
+              <code>jeux</code>), six sont des{" "}
+              <Terme mot="garde-fou">garde-fous</Terme> dont un actif. Cette date est
+              écrite à la main : elle vieillit toute seule, et c&apos;est voulu — un
+              constat non redaté cesse d&apos;être un constat.
             </em>
           </span>
         </li>

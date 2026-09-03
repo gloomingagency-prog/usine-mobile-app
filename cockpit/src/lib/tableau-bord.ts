@@ -292,6 +292,14 @@ export type SanteGate = {
   partGo: number;
   dossiers: number;
   discrimine: boolean;
+  /**
+   * DATE DU DOSSIER LE PLUS RÉCENT — l'âge de la mesure, pas celui de
+   * la page. Un juge sain hier peut avoir dérivé ce matin ; et à
+   * l'inverse, un verdict rassurant calculé sur des dossiers vieux de
+   * trois semaines ne dit rien de l'état actuel. Sans cette date, on
+   * lit une photo en croyant regarder par la fenêtre.
+   */
+  dernierDossier: Date | null;
 };
 
 export async function santeDuGate(): Promise<SanteGate | null> {
@@ -302,6 +310,7 @@ export async function santeDuGate(): Promise<SanteGate | null> {
       .select({
         verdict: schema.viabilityReports.verdict,
         dossier: schema.viabilityReports.dossier,
+        createdAt: schema.viabilityReports.createdAt,
       })
       .from(schema.viabilityReports);
     if (rows.length < 4) return null;
@@ -316,11 +325,15 @@ export async function santeDuGate(): Promise<SanteGate | null> {
     const gos = rows.filter((r) => r.verdict === "go").length;
     const partGo = gos / rows.length;
     const categories = new Set(rows.map((r) => r.verdict)).size;
+    const dates = rows.map((r) => r.createdAt).filter(Boolean) as Date[];
     return {
       amplitude,
       noteMax: max,
       partGo,
       dossiers: rows.length,
+      dernierDossier: dates.length
+        ? new Date(Math.max(...dates.map((d) => d.getTime())))
+        : null,
       // LES MÊMES CRITÈRES QUE gate/calibration.mjs, et pas un de plus.
       // L'amplitude figurait ici comme condition : elle a été retirée des
       // deux côtés le 01/09, parce qu'elle criait sur un gate qui rendait

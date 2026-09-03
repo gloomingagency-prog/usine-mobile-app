@@ -29,7 +29,11 @@ type Props = {
 export function Etape({ procedureId, etape, numero, courante }: Props) {
   const corps = (
     <div style={{ paddingLeft: 42, paddingTop: 6 }}>
-      <p className="meta" style={{ margin: 0 }}>
+      {/* `pre-line` : certains détails énumèrent les champs d'un
+          formulaire, une ligne par champ. Sans cela le HTML écrase les
+          retours et rend un pavé — précisément ce qu'on ne peut pas
+          suivre en remplissant un formulaire à côté. */}
+      <p className="meta" style={{ margin: 0, whiteSpace: "pre-line" }}>
         {etape.detail}
       </p>
       {etape.attention && (

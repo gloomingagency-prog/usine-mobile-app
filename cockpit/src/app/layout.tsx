@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Sora, IBM_Plex_Sans } from "next/font/google";
-import { count, eq, and, isNull, inArray } from "drizzle-orm";
+import { count, eq, and } from "drizzle-orm";
 import "./globals.css";
 import { Chassis } from "./chassis";
 import { getDb, schema } from "@/db";
@@ -40,32 +40,34 @@ async function fetchBadges(): Promise<Record<string, number>> {
   const db = getDb();
   if (!db) return {};
   try {
-    const [ideesAAnalyser] = await db
+    const [decisionsAValider] = await db
       .select({ n: count() })
-      .from(schema.ideas)
-      .leftJoin(schema.viabilityReports, eq(schema.viabilityReports.ideaId, schema.ideas.id))
-      .where(and(eq(schema.ideas.status, "a_analyser"), isNull(schema.viabilityReports.id)));
-    // MÊME RÈGLE QUE L'ACCUEIL : un kill n'attend personne. Le badge
-    // annonçait 13 alors que 10 de ces dossiers étaient des kills, donc
-    // des décisions déjà prises. Un badge qui ment sur ce qui reste à
-    // faire finit par être ignoré, et c'est alors le vrai travail qu'on
-    // rate.
-    const [dossiers] = await db
+      .from(schema.decisions)
+      .where(eq(schema.decisions.statut, "a_valider"));
+    // LE BADGE COMPTE CE QUI ENGAGE, PAS CE QUI TRAÎNE.
+    //
+    // Il affichait 22 : un `go` et vingt et un pivots. C'était exact, et
+    // c'était illisible — un badge à deux chiffres se lit comme un
+    // arriéré, et un arriéré décourage d'ouvrir. Or les deux natures
+    // n'appellent pas le même geste : un `go` engage des semaines et de
+    // l'argent, il se tranche maintenant ; un pivot est du tri de fond,
+    // qui attend sans coûter.
+    //
+    // On ne compte donc que ce qui engage. Les pivots restent visibles
+    // sur la page, avec leur nombre — ils ne sont pas cachés, ils ne
+    // crient simplement plus depuis le menu.
+    const [gos] = await db
       .select({ n: count() })
       .from(schema.ideas)
       .innerJoin(schema.viabilityReports, eq(schema.viabilityReports.ideaId, schema.ideas.id))
       .where(
         and(
           eq(schema.ideas.status, "a_analyser"),
-          inArray(schema.viabilityReports.verdict, ["go", "pivot"]),
+          eq(schema.viabilityReports.verdict, "go"),
         ),
       );
-    const [decisionsAValider] = await db
-      .select({ n: count() })
-      .from(schema.decisions)
-      .where(eq(schema.decisions.statut, "a_valider"));
     return {
-      "/idees": (ideesAAnalyser?.n ?? 0) + (dossiers?.n ?? 0),
+      "/idees": gos?.n ?? 0,
       "/decisions": decisionsAValider?.n ?? 0,
     };
   } catch {
