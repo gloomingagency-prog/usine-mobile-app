@@ -691,6 +691,12 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
   }
 
   // 5 · Verdict PAR CODE
+  //
+  // NOTE : quand le résultat tombe près d'un seuil, l'appelant relance
+  // l'analyse (voir `analyserAvecCertitude`). Le bruit du juge a été
+  // mesuré à 4,5 points d'écart-type — un dossier à 58 ou 62 peut donc
+  // basculer d'un passage à l'autre, et trancher sur un seul tirage
+  // reviendrait à tirer au sort.
   const { probabilite, verdict, kills, donneesInsuffisantes, tueParLaSeuleDecote } =
     calculerVerdict(critiques, nbAvis);
 
@@ -717,6 +723,62 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
 }
 
 // --- main : une idée par passe ---------------------------------------
+// TROIS ANALYSES QUAND LE RÉSULTAT EST PRÈS D'UN SEUIL.
+//
+// Le bruit du juge a été mesuré le 04/09/2026 : trois passages du même
+// dossier ont rendu 52, 56 et 45, soit un écart-type de 4,5 points. Un
+// dossier qui tombe à 58 ou à 62 peut donc basculer d'un côté ou de
+// l'autre du seuil de `go` selon le tirage — et trancher sur un seul
+// passage revient à tirer au sort là où l'enjeu est de plusieurs
+// semaines de travail.
+//
+// ON NE REFAIT PAS TOUT : analyser trois fois chaque dossier
+// triplerait le coût pour rien. Loin d'un seuil, un passage suffit — le
+// bruit ne change pas le verdict. La dépense va donc exactement là où
+// elle achète quelque chose.
+//
+// La MÉDIANE, pas la moyenne : elle résiste à un passage aberrant, et
+// c'est précisément contre l'aberration qu'on relance.
+const SEUILS_VERDICT = [45, 60]; // kill/pivot, puis pivot/go
+const ZONE_INCERTAINE = 5; // ≈ un écart-type mesuré
+
+function pres(probabilite) {
+  return SEUILS_VERDICT.some((s) => Math.abs(probabilite - s) <= ZONE_INCERTAINE);
+}
+
+async function analyserAvecCertitude(idee) {
+  const premier = await analyser(idee);
+  if (!pres(premier.probabilite)) return premier;
+
+  console.log(
+    `  p=${premier.probabilite} près d'un seuil — deux analyses de plus (bruit mesuré : ±4,5)`,
+  );
+  const suivants = [await analyser(idee), await analyser(idee)];
+  const tous = [premier, ...suivants];
+  const tries = [...tous].sort((a, b) => a.probabilite - b.probabilite);
+  const median = tries[1];
+  const ps = tous.map((x) => x.probabilite);
+  console.log(
+    `  passages : ${ps.join(", ")} → médiane ${median.probabilite} (${median.verdict})`,
+  );
+
+  // On garde le dossier MÉDIAN — c'est celui dont les notes et les
+  // arguments correspondent à la probabilité retenue. Prendre la médiane
+  // des probabilités mais le dossier d'un autre passage produirait un
+  // document qui ne s'explique pas lui-même.
+  return {
+    ...median,
+    dossier: {
+      ...median.dossier,
+      passages_multiples: {
+        raison: "probabilité proche d'un seuil de verdict",
+        probabilites: ps,
+        retenu: "médiane",
+      },
+    },
+  };
+}
+
 // MESURER LA VARIANCE DU JUGE — combien de bruit dans un verdict ?
 //
 // Six passages de la même idée manuelle ont rendu 37, 41, 49, 55, 42 et
@@ -889,7 +951,7 @@ try {
   const resume = [];
   for (const idee of idees) {
     console.log("analyse:", idee.id, REANALYSER ? "(réanalyse)" : "");
-    const { verdict, probabilite, dossier } = await analyser(idee);
+    const { verdict, probabilite, dossier } = await analyserAvecCertitude(idee);
     if (REANALYSER) {
       await sql`
         update viability_reports

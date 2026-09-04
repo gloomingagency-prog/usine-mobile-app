@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { queFaire, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
+import { queFaire, CALIBRATION_COURANTE, BRUIT_DU_GATE, type DossierGate, type Verdict } from "@/lib/que-faire";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
@@ -166,7 +166,17 @@ export default async function ViabilitePage({ params }: { params: Promise<{ id: 
               <br />
             </>
           )}
-          Probabilité de succès calculée par code : <b>{report.probability} %</b>
+          Probabilité de succès calculée par code :{" "}
+          <b>
+            {report.probability} ± {BRUIT_DU_GATE.ecartType} %
+          </b>
+          <br />
+          <span className="src">
+            La marge est mesurée, pas estimée : {BRUIT_DU_GATE.passages} analyses du même
+            dossier le {BRUIT_DU_GATE.mesureLe}. Un écart de moins de{" "}
+            {BRUIT_DU_GATE.ecartSignificatif} points avec un autre dossier ne les
+            départage pas.
+          </span>
           {d.donnees?.nb_plaintes_analysees !== undefined &&
             ` · ${d.donnees.nb_plaintes_analysees} plaintes réelles analysées`}
           {(d.kills ?? []).length > 0 && (

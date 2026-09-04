@@ -80,7 +80,12 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
                 report.verdict === "go" ? "validee" : report.verdict === "kill" ? "refusee" : "a_valider"
               }`}
             >
-              dossier : {report.verdict.toUpperCase()} {report.probability}%
+              {/* LA MARGE COLLE AU CHIFFRE, et pas seulement en tête de
+                  page : un avertissement se lit une fois puis s'oublie,
+                  alors qu'un « ±5 » accolé rappelle à chaque lecture que
+                  60 et 64 ne se départagent pas. */}
+              dossier : {report.verdict.toUpperCase()} {report.probability}
+              <span className="marge"> ±{BRUIT_DU_GATE.ecartType}</span>
             </span>
           </Link>
         )}

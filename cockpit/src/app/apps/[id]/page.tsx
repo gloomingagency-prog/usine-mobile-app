@@ -31,6 +31,9 @@ type Meta = {
   lastBuild?: LastBuild;
   /** Identité éditoriale et visuelle — nourrit le prompt de bannière. */
   identite?: IdentiteApp;
+  /** Ce qu'on a délibérément refusé de construire, et pourquoi. */
+  ligneRouge?: string;
+  origine?: string;
 };
 
 export default async function AppFichePage({ params }: { params: Promise<{ id: string }> }) {
@@ -243,6 +246,18 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
 
       {/* LA FICHE STORE, prête à coller. Repliée : on l'ouvre le
           formulaire de la console déjà à l'écran, pas pour la lire. */}
+      {/* LA LIGNE ROUGE — ce qu'on a refusé de construire, et pourquoi.
+          Le gate a proposé une fonctionnalité qui aurait violé COPPA et
+          la politique Familles ; le dire ici évite qu'elle revienne au
+          détour d'une réanalyse, six mois plus tard, quand personne ne se
+          souviendra qu'elle avait été écartée. */}
+      {meta.ligneRouge && (
+        <div className="ligne-rouge">
+          <b>Ligne rouge — ce qu&apos;on ne construira pas</b>
+          <p>{meta.ligneRouge}</p>
+        </div>
+      )}
+
       {/* D'OÙ VIENT CETTE APP. Le jour du bilan, la question sera
           « avais-je raison contre le gate ? » — et il faut qu'elle se
           pose d'elle-même, pas qu'on doive aller la chercher. */}

@@ -1012,3 +1012,19 @@ input, select, textarea { min-height: 44px; }
   margin: 0.35rem 0 0.5rem;
 }
 .a-relire a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.88rem; }
+
+/* La marge accolée au score : discrète mais toujours là. Un
+   avertissement en tête de page se lit une fois puis s'oublie. */
+.marge { opacity: 0.65; font-weight: 400; font-size: 0.9em; }
+
+/* La ligne rouge : ce qu'on a refusé de construire. Écrite en rouge et
+   en haut, parce qu'une interdiction qu'on doit chercher revient. */
+.ligne-rouge {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin: 1.4rem 0;
+}
+.ligne-rouge b { display: block; color: var(--danger); margin-bottom: 0.35rem; }
+.ligne-rouge p { margin: 0; font-size: 0.9rem; }
