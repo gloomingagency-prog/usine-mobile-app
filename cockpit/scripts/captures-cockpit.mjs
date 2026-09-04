@@ -62,6 +62,7 @@ const PAGES = [
   { nom: 'comptes', url: '/comptes' },
   { nom: 'contenu', url: '/contenu' },
   { nom: 'couts', url: '/couts' },
+  { nom: 'chemin', url: '/chemin' },
   { nom: 'sante', url: '/sante' },
   { nom: 'statut', url: '/statut' },
   { nom: 'docs', url: '/docs' },

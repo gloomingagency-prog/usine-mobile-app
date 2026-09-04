@@ -913,3 +913,57 @@ input, select, textarea { min-height: 44px; }
   color: var(--warn);
   margin-top: 0.4rem;
 }
+
+/* ── Le chemin critique ──────────────────────────────────────────────
+   Une chaîne, pas une liste : ce qui vient après le premier maillon
+   bloqué est du travail qu'on ne peut pas encore faire. Le griser
+   n'est pas décoratif — c'est ce qui évite de s'y disperser. */
+.chaine { list-style: none; margin: 1.2rem 0 2rem; padding: 0; }
+.chaine li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.chaine li:last-child { border-bottom: 0; }
+.chaine .pion {
+  flex: 0 0 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--line);
+  color: var(--muted);
+}
+.chaine li.fait .pion { background: var(--go-soft); color: var(--go); }
+.chaine li.ici .pion { background: var(--accent); color: var(--sur-accent); }
+.chaine .corps { flex: 1 1 auto; min-width: 0; }
+.chaine b { display: block; font-size: 1rem; }
+.chaine em {
+  display: block;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 0.2rem;
+}
+.chaine .ici-label {
+  /* En BLOC : côte à côte, il se collait au lien suivant
+     (« C'est ici.Ouvrir la démarche »). */
+  display: block;
+  margin-top: 0.4rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  font-size: 0.9rem;
+}
+.chaine .aller {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.86rem;
+  margin-top: 0.1rem;
+}
+/* Ce qui suit le maillon bloqué s'estompe : on ne peut pas encore y aller. */
+.chaine li.attente b,
+.chaine li.attente em { opacity: 0.6; }

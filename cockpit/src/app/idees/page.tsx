@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { ajouterIdee, trierIdee } from "./actions";
-import { queFaire, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
+import { queFaire, naturePivot, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
 import { Terme } from "@/components/terme";
 
 export const dynamic = "force-dynamic";
@@ -255,7 +255,21 @@ export default async function IdeesPage({
   // GO en tête (triés par potentiel de percée — la fonction objectif),
   // puis pivots, puis la file au gate, puis les nouvelles par score.
   const gos = actives.filter((r) => r.report?.verdict === "go").sort((a, b) => percee(b) - percee(a));
-  const pivots = actives.filter((r) => r.report?.verdict === "pivot").sort((a, b) => percee(b) - percee(a));
+  // DEUX FAMILLES DE PIVOTS, et les mélanger rendait la liste illisible :
+  // trente dossiers « à reprendre ou écarter » ne se traitent pas, ils se
+  // subissent. Le test est simulable — si on remontait la note la plus
+  // basse au niveau des autres, le dossier passerait-il go ? Six oui,
+  // vingt-quatre non.
+  const tousPivots = actives.filter((r) => r.report?.verdict === "pivot");
+  const estActionnable = (r: Row) =>
+    naturePivot(
+      (r.report?.dossier as DossierGate | undefined)?.critiques ?? [],
+      (r.report?.dossier as DossierGate | undefined)?.donnees?.nb_plaintes_analysees ?? 0,
+    ).nature === "actionnable";
+  const pivots = tousPivots.filter(estActionnable).sort((a, b) => percee(b) - percee(a));
+  const enVeille = tousPivots
+    .filter((r) => !estActionnable(r))
+    .sort((a, b) => (b.report?.probability ?? 0) - (a.report?.probability ?? 0));
   const auGate = actives.filter((r) => !r.report && r.idea.status === "a_analyser");
   const kills = actives.filter((r) => r.report?.verdict === "kill");
   const nouvelles = actives.filter((r) => !r.report && r.idea.status !== "a_analyser");
@@ -316,7 +330,8 @@ export default async function IdeesPage({
       {pivots.length > 0 && (
         <>
           <h2 className="group-title">
-            À <Terme mot="pivot">pivoter</Terme> <span className="count">({pivots.length})</span>
+            À <Terme mot="pivot">pivoter</Terme> — une seule chose à corriger{" "}
+            <span className="count">({pivots.length})</span>
           </h2>
           {/* LES CINQ MEILLEURS EN CARTES, le reste replié.
               Mesuré le 02/09 : le gate a produit 19 pivots en une nuit et
@@ -326,18 +341,28 @@ export default async function IdeesPage({
               stock, pas une file. On montre ceux qui ont le plus de
               chances d'aboutir (tri par potentiel de percée), et le reste
               reste à un tap. */}
-          {pivots.slice(0, 5).map((r) => <IdeaCard key={r.idea.id} {...r} compact />)}
-          {pivots.length > 5 && (
-            <details className="folded">
-              <summary>
-                Les {pivots.length - 5} autres pivots — moins de potentiel de percée
-              </summary>
-              <ul className="lignes-idees">
-                {pivots.slice(5).map((r) => <LigneIdee key={r.idea.id} idea={r.idea} />)}
-              </ul>
-            </details>
-          )}
+          {/* Plus besoin de borner à cinq : le tri actionnable/veille a
+              ramené ce groupe de trente à six. C'est le bon nombre — on
+              peut les lire tous, et chacun dit ce qu'il faut corriger. */}
+          {pivots.map((r) => <IdeaCard key={r.idea.id} {...r} compact />)}
         </>
+      )}
+
+      {enVeille.length > 0 && (
+        <details className="folded">
+          <summary>
+            En veille ({enVeille.length}) — corriger le point faible ne suffirait pas
+          </summary>
+          <p className="hint">
+            Ces dossiers ne sont pas mauvais : ils n&apos;ont simplement pas de point
+            d&apos;appui aujourd&apos;hui. Remonter leur note la plus basse au niveau des
+            autres ne les ferait pas passer en <Terme mot="go">go</Terme> — ils attendent
+            un changement de contexte, pas un effort.
+          </p>
+          <ul className="lignes-idees">
+            {enVeille.map((r) => <LigneIdee key={r.idea.id} idea={r.idea} />)}
+          </ul>
+        </details>
       )}
 
       {auGate.length > 0 && (

@@ -528,8 +528,29 @@ async function analyser(idee) {
       `app_ref « ${idee.app_ref} » introuvable sur le store — corriger la référence avant d'analyser (aucun dossier produit sans données)`,
     );
   }
+  // LES ATOUTS DU PORTEUR — un même dossier ne vaut pas la même chose
+  // selon qui l'exécute.
+  //
+  // Le gate jugeait hors sol : il notait « distribution 45 · canal non
+  // prouvé » sans savoir si celui qui construira dispose déjà d'une
+  // audience, d'un budget d'influence ou d'une compétence rare. Or c'est
+  // précisément ce qui sépare un canal théorique d'un canal réel.
+  //
+  // DEUX GARDE-FOUS, sans quoi ce champ deviendrait un bouton « monte ma
+  // note » :
+  // · il ne se déclare que sur une idée MANUELLE — le radar ne sait rien
+  //   de qui exécutera ;
+  // · le critique doit le CITER pour s'en servir, et ne relever la note
+  //   que si l'atout couvre précisément le canal proposé. Un atout hors
+  //   sujet ne vaut rien, et le dire évite qu'on écrive n'importe quoi
+  //   pour faire monter un dossier.
+  const atouts = idee.metrics?.atouts_porteur;
+  const blocAtouts = atouts
+    ? `\nATOUTS VÉRIFIÉS DU PORTEUR (déclarés par le propriétaire, à prendre comme des FAITS) : ${String(atouts).slice(0, 600)}`
+    : "";
+
   const contexte = `IDÉE: ${idee.titre} (catégorie ${idee.categorie})
-RÉSUMÉ: ${idee.resume}
+RÉSUMÉ: ${idee.resume}${blocAtouts}
 MÉTRIQUES: ${JSON.stringify(idee.metrics).slice(0, 800)}
 PLAINTES RÉELLES (avis 1-3★ récents${manuelle ? " — AUCUNE, idée manuelle" : ""}):
 ${plaintes.join("\n").slice(0, 6000) || "(aucune donnée)"}
@@ -640,9 +661,13 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   // juge pas sur le D30 — elle se juge sur le viral et le risque store).
   const estLoterie = archetype.archetype === "loterie";
   const dims = [
-    ["distribution", estLoterie
+    // Le critique distribution est le seul concerné : un atout de canal ne
+    // rend pas un produit meilleur ni une économie plus solide.
+    ["distribution", (atouts
+      ? "ATOUT DÉCLARÉ à prendre en compte — cite-le explicitement dans ta raison, et ne relève ta note QUE s'il couvre précisément le canal proposé (une audience sur un autre public, ou un budget sans canal identifié, ne comptent pas). S'il ne s'applique pas, dis-le et note comme s'il n'existait pas. "
+      : "") + (estLoterie
       ? "La boucle VIRALE est-elle réelle (partage naturel, presse, meme-abilité) ? Sans viralité, une loterie est morte."
-      : "Le canal des 100 premiers utilisateurs est-il crédible et répétable ? Une app à 0 avis peut-elle exister face à ce moat d'avis ?"],
+      : "Le canal des 100 premiers utilisateurs est-il crédible et répétable ? Une app à 0 avis peut-elle exister face à ce moat d'avis ?")],
     ["produit", estLoterie
       ? "L'app a-t-elle une fonctionnalité RÉELLE (guideline 4.2 minimum functionality) ? Un gimmick vide sera rejeté par la review 2026."
       : "La killer feature justifie-t-elle un switch ? Est-elle copiable en un sprint par l'incumbent ? Le prix d'attaque sous-coté accélère-t-il vraiment le switch ?"],

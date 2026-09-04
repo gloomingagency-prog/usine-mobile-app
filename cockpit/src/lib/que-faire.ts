@@ -16,8 +16,10 @@ export type Verdict = "go" | "pivot" | "kill";
 
 type Critique = { dimension: string; score: number; kill?: boolean; raison?: string };
 
+
 export type DossierGate = {
   calibration?: string;
+  donnees?: { nb_plaintes_analysees?: number };
   critiques?: Critique[];
   proposition_finale?: {
     killer_feature?: string;
@@ -27,6 +29,51 @@ export type DossierGate = {
   };
   kills?: string[];
 };
+
+/**
+ * UN PIVOT ACTIONNABLE N'EST PAS UN PIVOT EN VEILLE.
+ *
+ * Trente pivots sur trente-quatre dossiers : le gate ne tuait presque
+ * plus, et la liste était devenue un mur. Aucun n'est pourtant à jeter —
+ * un pivot dit « viable À CONDITION de ». La vraie question n'est donc
+ * pas « lequel est bon ? » mais « pour lequel la condition est-elle à ma
+ * portée ? ».
+ *
+ * LE TEST EST SIMULABLE, et c'est ce qui le sauve d'être un seuil de
+ * plus posé au jugé : on remonte la note la plus basse au niveau des
+ * autres, et on rejoue la règle du `go`. Si le dossier passerait, la
+ * correction VAUT le coup — on sait exactement quoi reprendre. Sinon,
+ * corriger le maillon faible ne suffirait pas : le dossier attend un
+ * changement de contexte, pas un effort.
+ *
+ * Mesuré sur les trente pivots du 04/09/2026 : 6 actionnables, 24 en
+ * veille. Mon premier critère — un simple écart de dix points entre la
+ * note basse et les autres — en donnait 26 sur 30, c'est-à-dire rien.
+ */
+export type NaturePivot = "actionnable" | "veille";
+
+/** La règle du `go`, rejouée sur des notes hypothétiques. */
+function passeraitGo(scores: number[], nbAvis: number): boolean {
+  let p = Math.round((scores[0] * 1.5 + scores[1] + scores[2] + scores[3]) / 4.5);
+  if (nbAvis < 30) p -= 10;
+  p = Math.max(0, Math.min(100, p));
+  return p >= 60 && Math.min(...scores) >= 55;
+}
+
+export function naturePivot(
+  critiques: Critique[],
+  nbAvis: number,
+): { nature: NaturePivot; aCorriger?: string; noteActuelle?: number } {
+  const notes = critiques.filter((c) => typeof c.score === "number");
+  if (notes.length !== 4) return { nature: "veille" };
+  const bas = [...notes].sort((a, b) => a.score - b.score)[0];
+  const autres = notes.filter((c) => c !== bas).map((c) => c.score);
+  const cible = Math.round(autres.reduce((a, b) => a + b, 0) / 3);
+  const simule = notes.map((c) => (c === bas ? Math.max(c.score, cible) : c.score));
+  return passeraitGo(simule, nbAvis)
+    ? { nature: "actionnable", aCorriger: LISIBLE(bas.dimension), noteActuelle: bas.score }
+    : { nature: "veille" };
+}
 
 export type Consigne = {
   /** Le geste, à l'impératif. Ce qu'on fait en fermant le cockpit. */
@@ -39,6 +86,8 @@ export type Consigne = {
   atout?: { dimension: string; score: number };
   /** Vrai si le dossier a été jugé par une calibration périmée. */
   calibrationPerimee: boolean;
+  /** Pour un pivot : la correction suffirait-elle à passer en go ? */
+  nature?: NaturePivot;
 };
 
 /** Nom lisible d'une dimension — « durabilite » ne se lit pas. */
@@ -118,16 +167,31 @@ export function queFaire(
   // PIVOT — le cas où l'opérateur restait le plus démuni, parce que
   // « pivot » nomme un état sans nommer de geste. Le dossier sait pourtant
   // exactement ce qui cloche : c'est la dimension la plus basse.
+  const nbAvis = dossier?.donnees?.nb_plaintes_analysees ?? 0;
+  const { nature, aCorriger, noteActuelle } = naturePivot(critiques, nbAvis);
+
+  if (nature === "actionnable") {
+    return {
+      action: `Reprendre ${aCorriger} — ça suffirait à passer en go`,
+      parceQue: `Tout le reste tient. ${aCorriger} bloque à ${noteActuelle}/100 : ${
+        maillonFaible?.raison.slice(0, 150) ?? ""
+      }`,
+      maillonFaible,
+      atout,
+      calibrationPerimee,
+      nature,
+    };
+  }
+
   return {
-    action: maillonFaible
-      ? `Reprendre ${maillonFaible.dimension}, ou écarter`
-      : "Reprendre l'angle, ou écarter",
+    action: "Laisser en veille, ou écarter",
     parceQue: maillonFaible
-      ? `${maillonFaible.dimension} bloque à ${maillonFaible.score}/100 : ${maillonFaible.raison.slice(0, 160)}`
-      : "Viable à condition de changer l'angle.",
+      ? `Corriger ${maillonFaible.dimension} (${maillonFaible.score}/100) ne suffirait pas : le reste ne porte pas non plus. Ce dossier attend un changement de contexte, pas un effort.`
+      : "Viable en théorie, sans point d'appui aujourd'hui.",
     maillonFaible,
     atout,
     calibrationPerimee,
+    nature,
   };
 }
 
