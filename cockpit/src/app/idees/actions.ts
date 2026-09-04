@@ -44,6 +44,50 @@ export async function relancerAnalyse(formData: FormData) {
   redirect(`/idees?fait=relance`);
 }
 
+/**
+ * RETENIR UN DOSSIER MALGRÉ LE VERDICT — le gate argumente, l'humain
+ * valide l'argent.
+ *
+ * La doctrine du projet est explicite : « les seuils de viabilité
+ * choisissent OÙ investir l'effort de lancement ; ils ne refusent JAMAIS
+ * une vente rentable ». Un gate qui INTERDIT au propriétaire de retenir
+ * une idée à laquelle il croit inverse le rapport — c'est l'outil qui
+ * déciderait de l'argent.
+ *
+ * CE QUI EST EXIGÉ EN ÉCHANGE : une raison ÉCRITE. Pas pour la forme —
+ * dans six mois, face à une app qui marche ou qui échoue, c'est la seule
+ * chose qui permettra de savoir si l'intuition valait mieux que la
+ * mesure, ou l'inverse. Sans elle, on ne peut rien apprendre de la
+ * décision : ni la refaire, ni l'éviter.
+ *
+ * CE QUI RESTE PROTÉGÉ : la règle 5 du dépôt existe pour le COMPTE
+ * développeur, qu'Apple sanctionne sur un FLOT d'apps similaires
+ * (guideline 4.3 durcie en juin 2026). Une app retenue délibérément,
+ * une à la fois, avec sa raison écrite, n'est pas ce flot-là. Passer
+ * outre reste tracé et visible — ce n'est pas un contournement
+ * silencieux.
+ */
+export async function retenirMalgreLeVerdict(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const raison = String(formData.get("raison") ?? "").trim().slice(0, 600);
+  if (!id || raison.length < 10) return;
+  const db = getDb();
+  if (!db) return;
+  const [avant] = await db
+    .select({ metrics: schema.ideas.metrics })
+    .from(schema.ideas)
+    .where(eq(schema.ideas.id, id));
+  const metrics = {
+    ...((avant?.metrics ?? {}) as Record<string, unknown>),
+    retenue_malgre_verdict: { raison, le: new Date().toISOString().slice(0, 10) },
+  };
+  await db
+    .update(schema.ideas)
+    .set({ status: "retenue", metrics })
+    .where(eq(schema.ideas.id, id));
+  redirect(`/idees?fait=${encodeURIComponent(id)}`);
+}
+
 export async function trierIdee(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const statut = String(formData.get("statut") ?? "");

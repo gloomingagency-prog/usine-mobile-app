@@ -967,3 +967,28 @@ input, select, textarea { min-height: 44px; }
 /* Ce qui suit le maillon bloqué s'estompe : on ne peut pas encore y aller. */
 .chaine li.attente b,
 .chaine li.attente em { opacity: 0.6; }
+
+/* ── Passer outre le verdict ─────────────────────────────────────────
+   Le gate argumente, l'humain valide l'argent. Offert sur un pivot,
+   jamais sur un kill : un kill s'appuie sur un fait prouvé, passer
+   outre reviendrait à ignorer un fait. */
+.passer-outre { margin-top: 0.7rem; }
+.passer-outre summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--accent-ink);
+  font-weight: 600;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.retenue {
+  background: var(--go-soft);
+  border-left: 3px solid var(--go);
+  border-radius: var(--radius-s);
+  padding: 0.7rem 0.85rem;
+  margin: 0.7rem 0;
+}
+.retenue b { display: block; font-size: 0.9rem; color: var(--go); }
+.retenue span { display: block; font-size: 0.95rem; margin-top: 0.25rem; font-style: italic; }
+.retenue em { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }

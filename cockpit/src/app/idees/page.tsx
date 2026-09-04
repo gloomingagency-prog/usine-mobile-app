@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
-import { ajouterIdee, trierIdee } from "./actions";
+import { ajouterIdee, trierIdee, retenirMalgreLeVerdict } from "./actions";
 import { queFaire, naturePivot, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
 import { Terme } from "@/components/terme";
 
@@ -15,6 +15,7 @@ type Metrics = {
   pays?: string;
   manuelle?: boolean;
   ecartee?: { motif: string; le: string };
+  retenue_malgre_verdict?: { raison: string; le: string };
   plaintes?: { note: number; extrait: string }[];
 };
 
@@ -97,6 +98,13 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
           <span className="id">analyse en attente (cron horaire)</span>
         )}
       </div>
+      {(idea.metrics as Metrics)?.retenue_malgre_verdict && (
+        <div className="retenue">
+          <b>Retenu par décision humaine, malgré le verdict</b>
+          <span>« {(idea.metrics as Metrics).retenue_malgre_verdict!.raison} »</span>
+          <em>le {(idea.metrics as Metrics).retenue_malgre_verdict!.le}</em>
+        </div>
+      )}
       {consigne && (
         <div className="consigne">
           <b>{consigne.action}</b>
@@ -114,6 +122,38 @@ function IdeaCard({ idea, report, compact }: Row & { compact?: boolean }) {
               de l'argent, et cela mérite d'ouvrir le dossier — la règle
               du dépôt veut que l'humain valide l'argent, pas qu'il tape
               dessus au passage. */}
+          {/* PASSER OUTRE — offert sur un pivot, jamais sur un kill.
+              Un kill s'appuie sur un fait bloquant prouvé (règle de store
+              violée, marché mort) : passer outre reviendrait à ignorer un
+              fait. Un pivot dit « viable À CONDITION DE » — c'est un
+              jugement sur un angle, et le propriétaire peut avoir raison
+              contre lui : il connaît des atouts que le dossier ignore. */}
+          {report?.verdict === "pivot" && !consigne.calibrationPerimee && (
+            <details className="passer-outre">
+              <summary>J&apos;y crois quand même — retenir ce dossier</summary>
+              <p className="hint">
+                Le gate argumente, vous validez l&apos;argent. La raison est
+                obligatoire : dans six mois, face à une app qui marche ou qui échoue,
+                c&apos;est la seule chose qui dira si l&apos;intuition valait mieux que
+                la mesure.
+              </p>
+              <form action={retenirMalgreLeVerdict} className="costform">
+                <label>
+                  Pourquoi vous y croyez
+                  <input
+                    name="raison"
+                    required
+                    minLength={10}
+                    maxLength={600}
+                    placeholder="ex. le besoin existe, je le vis moi-même ; je sais activer le canal"
+                  />
+                </label>
+                <button className="primary" type="submit">
+                  Retenir malgré le verdict
+                </button>
+              </form>
+            </details>
+          )}
           {report?.verdict === "pivot" && !consigne.calibrationPerimee && (
             <form action={trierIdee} className="geste">
               <input type="hidden" name="id" value={idea.id} />

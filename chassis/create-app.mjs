@@ -45,27 +45,52 @@ function variable(nom) {
 
 const sql = neon(variable('DATABASE_URL'));
 
-/** Les dossiers que le gate autorise à construire, et eux seuls. */
-async function dossiersGo() {
+/**
+ * Les dossiers qu'on a le droit de construire.
+ *
+ * DEUX VOIES, et la seconde n'est pas une faille — c'est la doctrine du
+ * projet : « les seuils de viabilité choisissent OÙ investir l'effort de
+ * lancement ; ils ne refusent JAMAIS une vente rentable ». Un gate qui
+ * interdirait au propriétaire de construire ce à quoi il croit
+ * inverserait le rapport : ce serait l'outil qui déciderait de l'argent,
+ * alors que le principe du dépôt dit l'inverse.
+ *
+ *   · verdict `go` — le gate autorise ;
+ *   · statut `retenue` AVEC une raison écrite — l'humain a tranché
+ *     contre le verdict, et sa raison est enregistrée.
+ *
+ * Ce qui reste interdit : construire sur un `kill` (un fait bloquant
+ * prouvé), ou sur un pivot qu'on n'a pas explicitement retenu. Et la
+ * raison écrite n'est pas décorative : dans six mois, face à une app qui
+ * marche ou qui échoue, c'est la seule trace qui dira si l'intuition
+ * valait mieux que la mesure.
+ */
+async function dossiersConstructibles() {
   return sql`
-    select i.id, i.titre, v.probability p, v.dossier
+    select i.id, i.titre, i.status::text as statut, v.probability p, v.dossier,
+           i.metrics->'retenue_malgre_verdict'->>'raison' as raison_humaine
     from ideas i join viability_reports v on v.idea_id = i.id
     where v.verdict = 'go'
+       or (i.status = 'retenue' and i.metrics ? 'retenue_malgre_verdict')
     order by v.probability desc`;
 }
 
 if (drapeau('lister-go')) {
-  const gos = await dossiersGo();
+  const gos = await dossiersConstructibles();
   if (!gos.length) {
     console.log('\nAucun dossier « go ». Rien ne peut être construit.\n');
     console.log('Ce n’est pas un blocage : c’est le gate qui fait son travail.');
     console.log('Voir les pivots dans le cockpit — un pivot dit ce qui manque.\n');
     process.exit(0);
   }
-  console.log(`\n${gos.length} dossier(s) autorisé(s) par le gate :\n`);
+  console.log(`\n${gos.length} dossier(s) constructible(s) :\n`);
   for (const g of gos) {
     const pf = g.dossier?.proposition_finale ?? {};
-    console.log(`  ${g.titre}  (p=${g.p} %)`);
+    const voie = g.raison_humaine
+      ? "RETENU par décision humaine, contre le verdict"
+      : "autorisé par le gate";
+    console.log(`  ${g.titre}  (p=${g.p} % · ${voie})`);
+    if (g.raison_humaine) console.log(`    raison  ${g.raison_humaine.slice(0, 150)}`);
     console.log(`    id      ${g.id}`);
     console.log(`    cible   ${(pf.cible ?? '?').slice(0, 90)}`);
     console.log(`    killer  ${(pf.killer_feature ?? '?').slice(0, 90)}`);
@@ -92,9 +117,9 @@ if (!/^[a-z][a-z0-9-]*$/.test(nom)) {
 // LE GARDE-FOU. On exige un dossier « go », et on exige qu'il soit
 // DÉSIGNÉ : construire « la première app go qui traîne » serait laisser
 // le hasard choisir où partent les semaines de travail.
-const gos = await dossiersGo();
+const gos = await dossiersConstructibles();
 if (!gos.length) {
-  console.error('\n✗ Aucun dossier « go » : aucune app ne peut être créée.\n');
+  console.error("\n✗ Aucun dossier constructible : aucune app ne peut être créée.\n");
   console.error('  Le gate n’autorise rien pour l’instant. C’est un résultat, pas une panne.');
   console.error('  `--lister-go` le confirmera, et le cockpit dit ce qui manque à chaque pivot.\n');
   process.exit(1);
