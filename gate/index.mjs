@@ -129,6 +129,88 @@ function checkSherlocking(texte) {
   return NATIFS.filter(([re]) => new RegExp(re).test(t)).map(([, label]) => label);
 }
 
+// --- CONFORMITÉ ENFANTS, par code ------------------------------------
+//
+// POURQUOI ce bloc existe. Le 04/09/2026, le stratège a proposé comme
+// killer feature : « l'IA crée une vidéo avec le VISAGE et la VOIX de
+// l'enfant, partageable en 1 tap ». Aucun des quatre critiques n'a
+// bronché — ils jugent distribution, produit, économie et durabilité,
+// pas le droit. La proposition a traversé trois tours adversariaux
+// intacte, et c'est une lecture humaine qui l'a arrêtée.
+//
+// Ce qui était en jeu : du traitement BIOMÉTRIQUE DE MINEURS. COPPA
+// (16 CFR 312), RGPD article 9, et les politiques Familles des deux
+// stores. Sur un compte développeur neuf, ce n'est pas l'app qu'on perd,
+// c'est le COMPTE — et avec lui tout le portefeuille.
+//
+// Un contrôle par CODE, pas par IA : on ne demande pas à un modèle de
+// se surveiller lui-même sur le sujet où il vient d'échouer. Chaque
+// motif décrit une pratique, pas un mot isolé — « voix » seul serait un
+// faux positif permanent sur une app de lecture.
+const RISQUES_ENFANTS = [
+  [
+    "(visage|selfie|photo de l.?enfant|caméra|reconnaissance faciale|avatar réaliste)",
+    "IMAGE DE L'ENFANT — donnée biométrique (RGPD art. 9, COPPA). Interdite sans consentement parental vérifiable, et refusée par la politique Familles pour un partage public.",
+  ],
+  [
+    "(voix de l.?enfant|enregistre sa voix|clonage vocal|empreinte vocale|sa propre voix)",
+    "VOIX DE L'ENFANT — donnée biométrique au même titre que le visage. Un enregistrement qui sort de l'appareil demande un consentement vérifiable.",
+  ],
+  [
+    "(chat|messagerie|discuter avec d.autres|salon|forum|communauté d.enfants)",
+    "COMMUNICATION ENTRE MINEURS — exige modération humaine, signalement et blocage. Coût structurel, et motif de rejet fréquent en catégorie Familles.",
+  ],
+  [
+    "(géolocalis|position de l.?enfant|carte des utilisateurs|à proximité)",
+    "GÉOLOCALISATION DE MINEUR — interdite en collecte précise dans la politique Familles.",
+  ],
+  [
+    "(profil public|classement public|partage entre enfants|réseau social)",
+    "EXPOSITION PUBLIQUE D'UN MINEUR — un profil ou un classement visible expose l'enfant à des inconnus.",
+  ],
+  [
+    "(publicité ciblée|remarketing|identifiant publicitaire|personnalis\\w* la publicité)",
+    "PUBLICITÉ CIBLÉE SUR MINEUR — interdite : seule la publicité contextuelle est admise en catégorie Familles.",
+  ],
+];
+
+/**
+ * Rend les risques de conformité détectés dans une proposition.
+ *
+ * Ne s'applique QU'AUX apps visant les enfants : « visage » dans une app
+ * de retouche photo pour adultes n'est pas un problème, et faire crier
+ * l'outil là-dessus le ferait ignorer là où il compte.
+ */
+function checkConformiteEnfants(texte, categorie) {
+  const cible = `${texte} ${categorie ?? ""}`.toLowerCase();
+  const viseEnfants =
+    /(enfant|kid|child|famille|family|junior|maternelle|6-12|4-8|3-8|éducatif|educat)/.test(cible);
+  if (!viseEnfants) return [];
+
+  // LA NÉGATION COMPTE — sinon le contrôle punit la conformité.
+  //
+  // Mesuré le 04/09/2026, une heure après l'avoir écrit : un dossier
+  // reformulé pour EXCLURE la biométrie disait « pas de visage, pas
+  // d'enregistrement de sa voix, pas de caméra ». Le détecteur y a lu
+  // trois risques et a retiré huit points. Écrire noir sur blanc qu'on
+  // respecte la règle faisait donc baisser la note — l'exact inverse de
+  // ce qu'un garde-fou doit produire.
+  //
+  // Cinquième instrument de la semaine à crier sur du sain. Un détecteur
+  // de motifs sur du texte libre DOIT gérer la négation : sans cela il
+  // ne mesure pas une pratique, il compte des mots.
+  const NEGATIONS = /(?:pas de|pas d.|aucun[e]?|jamais de|jamais d.|sans|ni|exclut|interdit|refuse|zéro)\s+(?:\w+\s+){0,3}$/;
+
+  return RISQUES_ENFANTS.filter(([re]) => {
+    const m = new RegExp(re).exec(cible);
+    if (!m) return false;
+    // Ce qui précède immédiatement le motif : une négation dans les trois
+    // mots qui précèdent annule la détection.
+    const avant = cible.slice(Math.max(0, m.index - 40), m.index);
+    return !NEGATIONS.test(avant);
+  }).map(([, label]) => label);
+}
+
 // --- Revenus PUBLICITAIRES ------------------------------------------
 //
 // POURQUOI ce bloc existe : sur treize dossiers, DOUZE ont été modélisés
@@ -400,7 +482,7 @@ si tu peux nommer ce qui manque. Un dossier moyen mérite 50, pas 35.`;
 // déclenché sur du doute ne discrimine plus rien. Désormais : il faut
 // DEUX kills concordants (ou p < 30) pour tuer — un kill isolé pèse sur
 // le score mais laisse le dossier en pivot, relisible par l'humain.
-function calculerVerdict(critiques, nbAvis) {
+function calculerVerdict(critiques, nbAvis, risquesEnfants = []) {
   const scores = critiques.map((c) => Math.max(0, Math.min(100, Number(c.score) || 0)));
   const kills = critiques.filter((c) => c.kill === true);
   let probabilite = Math.round(
@@ -408,6 +490,22 @@ function calculerVerdict(critiques, nbAvis) {
   );
   if (nbAvis < 30) probabilite -= 10; // décote : données maigres
   if (kills.length === 1) probabilite -= 5; // un kill isolé pèse, sans tuer
+
+  // CONFORMITÉ ENFANTS : le CODE tranche, il ne demande pas au modèle.
+  //
+  // Le contrôle a d'abord été injecté dans le contexte des critiques, en
+  // leur demandant d'en tenir compte. Mesuré le 04/09 : le risque « voix
+  // de l'enfant » était bien détecté, le stratège continuait de proposer
+  // la fonctionnalité, et le critique durabilité ne la citait même pas.
+  // Demander à un modèle de se surveiller sur le sujet où il vient
+  // d'échouer ne marche pas.
+  //
+  // Huit points par risque, plafonnés à seize : assez pour pousser un
+  // dossier vers le pivot — donc pour qu'il soit REPRIS sans la
+  // fonctionnalité — sans le tuer. Un risque de conformité se corrige :
+  // ce n'est pas un marché mort, c'est une feature à retirer.
+  const penaliteEnfants = Math.min(risquesEnfants.length * 8, 16);
+  probabilite -= penaliteEnfants;
   probabilite = Math.max(0, Math.min(100, probabilite));
   // SEUILS ALIGNÉS SUR LA GRILLE, et non sur l'ancienne échelle écrasée.
   //
@@ -473,6 +571,7 @@ function calculerVerdict(critiques, nbAvis) {
     // rejugé sur une meilleure référence.
     donneesInsuffisantes: nbAvis < 30,
     tueParLaSeuleDecote,
+    penaliteEnfants,
     kills: kills.map((k) => (k.fait_fatal ? `${k.raison} [fait : ${k.fait_fatal}]` : k.raison)),
   };
 }
@@ -606,6 +705,21 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
     await dodo(300);
   }
 
+  // 3bis · CONFORMITÉ ENFANTS, par code.
+  //
+  // Le résultat n'est PAS décoratif : il entre dans le contexte des
+  // critiques, et il fait chuter la durabilité. Un dossier qui met le
+  // compte développeur en danger n'est pas « un peu moins durable » — il
+  // est le seul risque qu'on ne peut pas rattraper, puisqu'on perd alors
+  // tout le portefeuille et pas une app.
+  const risquesEnfants = checkConformiteEnfants(
+    `${idee.titre} ${idee.resume ?? ""} ${proposition.killer_feature ?? ""} ${(proposition.acceptance ?? []).join(" ")}`,
+    idee.categorie,
+  );
+  if (risquesEnfants.length) {
+    console.log(`  ⚠ conformité enfants : ${risquesEnfants.length} risque(s) détecté(s)`);
+  }
+
   // 3 · Sherlocking par code (sur titre + genre + douleur + feature)
   const sherlocking = checkSherlocking(
     `${idee.titre} ${idee.metrics?.genre ?? ""} ${proposition.douleur ?? ""} ${proposition.killer_feature ?? ""}`,
@@ -684,7 +798,11 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
 ${GRILLE_NOTATION}
 
 Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cites (règle de store violée, marché structurellement mort, canal matériellement impossible). Un doute, un risque gérable ou une exécution difficile = score bas SANS kill (leçon terrain : seuls des FAITS bloquent). JSON: {"score":int_0_100,"kill":bool,"fait_fatal":str|null,"raison":str,"risques":[str]}`,
-      `${question}\nSHERLOCKING DÉTECTÉ PAR CODE: ${JSON.stringify(sherlocking)}\nPROPOSITION FINALE: ${JSON.stringify(proposition)}\nFEATURES DIFFÉRENCIANTES PROPOSÉES: ${JSON.stringify(features)}\nBUSINESS PLAN (projections calculées par code): ${JSON.stringify({ modele: businessPlan.modele, prix: businessPlan.prix_mensuel_usd, seuil_rentabilite: businessPlan.seuil_rentabilite_installs_mois, scenarios: businessPlan.scenarios })}\nCONTEXTE: ${contexte.slice(0, 2000)}`,
+      `${question}${
+        risquesEnfants.length
+          ? `\n\n⚠ RISQUES DE CONFORMITÉ ENFANTS DÉTECTÉS PAR CODE — à traiter comme des FAITS, pas des opinions :\n${risquesEnfants.map((r) => `· ${r}`).join("\n")}\nSi ta dimension est « durabilite », ces risques pèsent sur le COMPTE développeur, pas seulement sur l'app : note en conséquence et cite-les. Une proposition qui repose sur l'un d'eux doit être signalée comme à refaire.`
+          : ""
+      }\nSHERLOCKING DÉTECTÉ PAR CODE: ${JSON.stringify(sherlocking)}\nPROPOSITION FINALE: ${JSON.stringify(proposition)}\nFEATURES DIFFÉRENCIANTES PROPOSÉES: ${JSON.stringify(features)}\nBUSINESS PLAN (projections calculées par code): ${JSON.stringify({ modele: businessPlan.modele, prix: businessPlan.prix_mensuel_usd, seuil_rentabilite: businessPlan.seuil_rentabilite_installs_mois, scenarios: businessPlan.scenarios })}\nCONTEXTE: ${contexte.slice(0, 2000)}`,
     );
     critiques.push({ dimension: dim, ...c });
     await dodo(300);
@@ -697,8 +815,8 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
   // mesuré à 4,5 points d'écart-type — un dossier à 58 ou 62 peut donc
   // basculer d'un passage à l'autre, et trancher sur un seul tirage
   // reviendrait à tirer au sort.
-  const { probabilite, verdict, kills, donneesInsuffisantes, tueParLaSeuleDecote } =
-    calculerVerdict(critiques, nbAvis);
+  const { probabilite, verdict, kills, donneesInsuffisantes, tueParLaSeuleDecote, penaliteEnfants } =
+    calculerVerdict(critiques, nbAvis, risquesEnfants);
 
   return {
     verdict,
@@ -712,6 +830,8 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
       business_plan: businessPlan,
       tours_adversariaux: toursAdversariaux,
       sherlocking,
+      conformite_enfants: risquesEnfants,
+      penalite_conformite: penaliteEnfants,
       critiques,
       kills,
       calibration: CALIBRATION,

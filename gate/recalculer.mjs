@@ -39,12 +39,16 @@ const APPLIQUER = process.argv.includes("--appliquer");
 // restent inchangés, c'est que la règle recopiée a divergé de celle qui
 // juge en production — et recalculer sur une règle fantôme serait pire
 // que ne rien recalculer. Le script s'arrête alors.
-function calculerVerdict(critiques, nbAvis) {
+function calculerVerdict(critiques, nbAvis, risquesEnfants = []) {
   const scores = critiques.map((c) => Math.max(0, Math.min(100, Number(c.score) || 0)));
   const kills = critiques.filter((c) => c.kill === true);
   let probabilite = Math.round((scores[0] * 1.5 + scores[1] + scores[2] + scores[3]) / 4.5);
   if (nbAvis < 30) probabilite -= 10;
   if (kills.length === 1) probabilite -= 5;
+  // Même pénalité qu'en production : sans elle, ce script « corrigerait »
+  // les dossiers pénalisés en leur rendant les points que la règle leur
+  // retire. Un recalculateur qui ignore une règle la supprime.
+  probabilite -= Math.min(risquesEnfants.length * 8, 16);
   probabilite = Math.max(0, Math.min(100, probabilite));
   const meilleure = Math.max(...scores);
 
@@ -78,7 +82,7 @@ for (const r of rows) {
   const critiques = r.dossier?.critiques ?? [];
   if (critiques.length !== 4) continue; // dossier incomplet : on n'y touche pas
   const nbAvis = r.dossier?.donnees?.nb_plaintes_analysees ?? 0;
-  const calc = calculerVerdict(critiques, nbAvis);
+  const calc = calculerVerdict(critiques, nbAvis, r.dossier?.conformite_enfants ?? []);
   if (calc.verdict === r.verdict && calc.probabilite === r.probability) {
     inchanges++;
     continue;
