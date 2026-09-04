@@ -121,14 +121,18 @@ export const DECISIONS_SEED: DecisionSeed[] = [
     detail:
       "Le concurrent à 1 M d'installs (Bedtime Stories: Story Time AI) ne met en avant qu'UN seul argument sur sa fiche : « your own cloned voice ». Pas l'IA, pas le catalogue — la voix. Ce qu'un parent achète n'est pas une histoire : c'est ÊTRE LÀ quand il n'y est pas (travail de nuit, déplacement, grand-parent éloigné, hospitalisation). La disposition à payer y est sans commune mesure avec celle d'un catalogue de contes, et le segment vend jusqu'à 99,99 $ par article.\n\nLA LIGNE ROUGE TIENT : il s'agit de la voix d'un ADULTE qui consent pour lui-même, jamais de celle de l'enfant. Ce n'est pas de la biométrie de mineur, et cela ne relève ni de COPPA ni de l'interdiction Familles qui vise les données des enfants.",
     proposition:
-      "À TRANCHER AVANT le maillon M5, pas après. Trois options, et elles n'engagent pas le même travail :\n\n" +
-      "A · Voix de synthèse seule — aucune donnée personnelle, aucun arbitrage juridique, aucun différenciateur. C'est le repli sûr.\n" +
-      "B · Voix du parent, traitée SUR L'APPAREIL — rien ne sort du téléphone. Juridiquement le plus simple (pas de transfert, pas de conservation serveur), techniquement le plus lourd, et la qualité dépend de l'appareil.\n" +
-      "C · Voix du parent, traitée sur serveur — la meilleure qualité, et le modèle du concurrent. Exige : consentement explicite et séparé de l'adulte, information sur la conservation, suppression sur demande effective, et un prestataire dont les conditions couvrent ce traitement. RGPD article 9 : la voix est une donnée biométrique dès qu'elle sert à identifier.\n\n" +
+      "À TRANCHER AVANT le maillon M2, pas M5 : le choix change l'architecture dès la création (format audio, stockage, modèle embarqué ou non).\n\n" +
+      "A · VOIX DE SYNTHÈSE seule — aucune donnée personnelle, aucun arbitrage juridique, aucun différenciateur. Le repli sûr.\n\n" +
+      "B · CLONAGE SUR L'APPAREIL — ÉCARTÉE, faute d'exister. Vérifié le 04/09/2026 : l'écosystème React Native / Expo offre la synthèse système et la reconnaissance vocale, PAS le clonage de voix. Aucune bibliothèque ne le fait localement. C'était ma recommandation ; elle était fausse, et le vérifier a pris dix minutes contre les semaines qu'aurait coûté la découverte en cours de route.\n\n" +
+      "C · CLONAGE SUR SERVEUR — le modèle exact du concurrent à 1 M d'installs. Meilleure qualité. Exige : consentement explicite et séparé de l'adulte, information sur la conservation, suppression effective, et un prestataire dont les conditions couvrent ce traitement. RGPD article 9 : une voix est une donnée biométrique dès qu'elle sert à identifier.\n\n" +
+      "D · ENREGISTREMENT SIMPLE DU PARENT, sans aucune IA — apparue en écartant B, et probablement la meilleure. L'histoire est générée d'abord ; le parent la lit UNE FOIS, l'enregistrement est attaché à cette histoire et rejoué à volonté. Aucun clonage, aucun modèle, aucun transfert si le fichier reste sur l'appareil.\n" +
+      "Ce qu'elle donne : très exactement la valeur recherchée — « papa m'a lu cette histoire », et l'enfant la réécoute quand papa n'est pas là.\n" +
+      "Ce qu'elle coûte : le parent doit lire une fois par histoire (là où un clone lit tout, y compris ce qu'il n'a jamais dit).\n" +
+      "Ce qu'elle évite : tout le dossier de conformité, et le malaise d'une voix synthétique qui prononce des phrases que le parent n'a pas prononcées.\n\n" +
       "Ce qui NE change pas selon l'option : jamais la voix de l'enfant, jamais de micro qui l'enregistre.",
     statut: "a_valider",
     commentaire:
-      "Recommandation : B si la qualité sur appareil est acceptable — elle offre le différenciateur sans ouvrir un dossier de conformité. Sinon C, mais alors le consentement et la suppression se construisent AVANT la fonctionnalité, pas après. Le levier vaut l'arbitrage : c'est le seul argument que le concurrent juge digne de sa première capture.",
+      "Recommandation révisée : D. Elle donne le différenciateur sans ouvrir de dossier de conformité, elle est faisable immédiatement, et l'effort demandé au parent — lire une histoire à son enfant — n'est pas une corvée : c'est le geste même que l'app célèbre. C se garde pour plus tard, si l'usage montre que lire chaque histoire freine trop. Ma recommandation précédente (B) reposait sur une capacité technique que je n'avais pas vérifiée.",
   },
   {
     id: "D7",
