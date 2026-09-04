@@ -717,6 +717,61 @@ Le drapeau kill est RÉSERVÉ à un risque FATAL prouvé par un FAIT que tu cite
 }
 
 // --- main : une idée par passe ---------------------------------------
+// MESURER LA VARIANCE DU JUGE — combien de bruit dans un verdict ?
+//
+// Six passages de la même idée manuelle ont rendu 37, 41, 49, 55, 42 et
+// 45. Une partie s'expliquait (l'intention respectée, les atouts
+// déclarés), le reste non. Sans ce chiffre, personne ne sait si un écart
+// de dix points entre deux dossiers est du signal ou du hasard — et on
+// classe alors des idées sur du bruit.
+//
+// Le mode analyse N fois LA MÊME idée, sans rien changer et SANS RIEN
+// ÉCRIRE : c'est une mesure de l'instrument, elle n'a pas à laisser de
+// trace dans les dossiers. Il réutilise `analyser()` plutôt qu'une copie,
+// pour mesurer le code qui juge vraiment.
+//
+//   node gate/index.mjs --variance <idee_id> [--fois 3]
+if (process.argv.includes("--variance")) {
+  const id = process.argv[process.argv.indexOf("--variance") + 1];
+  const fois = Number(process.argv[process.argv.indexOf("--fois") + 1]) || 3;
+  const [idee] = await sql`select * from ideas where id = ${id}`;
+  if (!idee) {
+    console.error(`Idée « ${id} » introuvable.`);
+    process.exit(2);
+  }
+  console.log(`\nVariance du gate — ${fois} analyses de « ${idee.titre.slice(0, 50)} »`);
+  console.log("Aucune écriture en base : c'est l'instrument qu'on mesure.\n");
+  const passages = [];
+  for (let i = 1; i <= fois; i++) {
+    const r = await analyser(idee);
+    const notes = (r.dossier.critiques ?? []).map((c) => c.score);
+    passages.push({ p: r.probabilite, verdict: r.verdict, notes });
+    console.log(`  passage ${i} : ${r.verdict.padEnd(5)} p=${String(r.probabilite).padStart(3)} · notes ${notes.join("/")}`);
+  }
+  const ps = passages.map((x) => x.p);
+  const moy = ps.reduce((a, b) => a + b, 0) / ps.length;
+  const et = Math.sqrt(ps.reduce((s, v) => s + (v - moy) ** 2, 0) / ps.length);
+  const verdicts = [...new Set(passages.map((x) => x.verdict))];
+  console.log(`\n  probabilité : ${Math.min(...ps)} à ${Math.max(...ps)} · moyenne ${moy.toFixed(1)} · écart-type ${et.toFixed(1)}`);
+  console.log(`  verdicts rendus : ${verdicts.join(", ")}`);
+  // CE QUE LE CHIFFRE VEUT DIRE, dit ici plutôt que laissé à
+  // l'interprétation : un écart-type de 5 points signifie qu'un
+  // classement à moins de 10 points ne distingue rien.
+  const seuilLisible = Math.round(et * 2);
+  console.log(
+    `\n  → Deux dossiers séparés par moins de ${seuilLisible} points ne sont PAS classés :\n` +
+      `    l'écart tient dans le bruit du juge. Au-delà, l'écart veut dire quelque chose.`,
+  );
+  if (verdicts.length > 1) {
+    console.log(
+      `\n  ⚠ Le VERDICT lui-même change d'un passage à l'autre (${verdicts.join(" / ")}).\n` +
+        "    Un dossier proche d'un seuil doit être analysé plusieurs fois avant de trancher.",
+    );
+  }
+  console.log();
+  process.exit(0);
+}
+
 const verrou = await poserVerrou();
 if (!verrou) {
   console.log("run déjà en cours — abandon");

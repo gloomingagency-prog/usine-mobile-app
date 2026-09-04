@@ -205,3 +205,36 @@ export function queFaire(
  * d'erreur le moins dangereux des deux.
  */
 export const CALIBRATION_COURANTE = "v4-seuils-alignes-2026-09-01";
+
+/**
+ * LE BRUIT DU JUGE, mesuré — pas estimé.
+ *
+ * Trois analyses du MÊME dossier, sans rien changer (04/09/2026,
+ * `node gate/index.mjs --variance <id>`) : probabilités 52, 56, 45.
+ * Écart-type 4,5 points.
+ *
+ * CE QUE ÇA CHANGE, ET C'EST BEAUCOUP : deux dossiers séparés par moins
+ * de neuf points ne sont pas classés — l'écart tient dans le bruit. Or
+ * les deux `go` du portefeuille sont à 64 % et les meilleurs pivots à
+ * 60 % : QUATRE points. La frontière entre « le gate autorise » et « le
+ * gate demande de reprendre » est donc, pour ces dossiers-là, une
+ * question de tirage.
+ *
+ * On ne masque pas ce fait : afficher « 64 % » à côté de « 60 % » sans
+ * le dire laisserait croire à un classement qui n'existe pas. Un chiffre
+ * sans sa précision est une fausse précision.
+ *
+ * À REDATER si la calibration change — cette mesure vaut pour CE juge.
+ */
+export const BRUIT_DU_GATE = {
+  ecartType: 4.5,
+  /** En dessous, deux probabilités ne se distinguent pas. */
+  ecartSignificatif: 9,
+  mesureLe: "2026-09-04",
+  passages: 3,
+};
+
+/** Deux dossiers sont-ils réellement départagés par leurs probabilités ? */
+export function ecartSignificatif(a: number, b: number): boolean {
+  return Math.abs(a - b) >= BRUIT_DU_GATE.ecartSignificatif;
+}

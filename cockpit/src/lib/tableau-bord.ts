@@ -418,4 +418,45 @@ export async function ceQuiAvanceSeul(): Promise<Automatisme[]> {
   }
 }
 
+/**
+ * LES DÉCISIONS PRISES CONTRE LE GATE, À RELIRE À FROID.
+ *
+ * Retenir un dossier malgré son verdict est légitime — le gate argumente,
+ * l'humain valide l'argent. Mais une intuition ne devient un
+ * APPRENTISSAGE que si on revient dessus : sans rappel, on ne saura
+ * jamais si elle valait mieux que la mesure, et la prochaine décision se
+ * prendra avec la même incertitude que celle-ci.
+ *
+ * Trente jours : assez pour que quelque chose se soit passé (l'app a
+ * avancé, ou pas), trop peu pour que la raison soit oubliée.
+ */
+export type DecisionARelire = {
+  id: string;
+  titre: string;
+  raison: string;
+  jours: number;
+};
+
+export async function decisionsARelire(): Promise<DecisionARelire[]> {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const rows = await db
+      .select({ id: schema.ideas.id, titre: schema.ideas.titre, metrics: schema.ideas.metrics })
+      .from(schema.ideas)
+      .where(eq(schema.ideas.status, "retenue"));
+    const sortie: DecisionARelire[] = [];
+    for (const r of rows) {
+      const d = (r.metrics as { retenue_malgre_verdict?: { raison: string; le: string } } | null)
+        ?.retenue_malgre_verdict;
+      if (!d?.le) continue;
+      const jours = Math.floor((Date.now() - new Date(d.le).getTime()) / 86400000);
+      if (jours >= 30) sortie.push({ id: r.id, titre: r.titre, raison: d.raison, jours });
+    }
+    return sortie;
+  } catch {
+    return [];
+  }
+}
+
 export const ageLisible = age;

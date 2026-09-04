@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ceQuiAvanceSeul, ageLisible } from "@/lib/tableau-bord";
+import { ceQuiAttend, ceQuiEstCasse, reperes, santeDuGate, ceQuiAvanceSeul, decisionsARelire, ageLisible } from "@/lib/tableau-bord";
 import { termeDe } from "@/lib/lexique";
 import { Terme } from "@/components/terme";
 
@@ -33,6 +33,7 @@ export default async function AccueilPage() {
     santeDuGate(),
     ceQuiAvanceSeul(),
   ]);
+  const aRelire = await decisionsARelire();
 
   return (
     <>
@@ -66,6 +67,19 @@ export default async function AccueilPage() {
           cadence, combien de temps la file tiendra. Un outil qui répond
           « vide » quand tout va bien apprend qu'il n'y a rien à y
           chercher — et on cesse de l'ouvrir. */}
+      {/* LES DÉCISIONS PRISES CONTRE LE GATE reviennent au bout d'un mois.
+          Une intuition ne devient un apprentissage que si on la relit à
+          froid : sans ce retour, la prochaine décision se prendra avec la
+          même incertitude que celle-ci. */}
+      {aRelire.map((d) => (
+        <div key={d.id} className="a-relire">
+          <b>Décision prise il y a {d.jours} jours — où en est-on ?</b>
+          <span>{d.titre}</span>
+          <em>« {d.raison.slice(0, 220)} »</em>
+          <Link href="/idees">Revoir le dossier →</Link>
+        </div>
+      ))}
+
       {attentes.length === 0 ? (
         <div className="au-repos">
           <p className="titre">Rien n&apos;attend de décision.</p>

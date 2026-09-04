@@ -59,6 +59,19 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
   const fiches = fichesStore(app.name, meta.identite);
   const manques = manquesIdentite(meta.identite);
 
+  // L'app peut être née d'un dossier retenu CONTRE le gate : la fiche
+  // doit le rappeler, sinon l'information se perd au moment où elle
+  // compte le plus — quand on juge le résultat.
+  const [ideeSource] = meta.ideaId
+    ? await db
+        .select({ metrics: schema.ideas.metrics })
+        .from(schema.ideas)
+        .where(eq(schema.ideas.id, meta.ideaId))
+    : [];
+  const origine = (
+    ideeSource?.metrics as { retenue_malgre_verdict?: { raison: string; le: string } } | undefined
+  )?.retenue_malgre_verdict;
+
   // PRÊT À SOUMETTRE ? La question se vérifie sur des preuves. Ce qui
   // manque avant une soumission est toujours petit — une capture périmée,
   // un texte trop long de trois caractères — donc assez petit pour qu'on
@@ -230,6 +243,17 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
 
       {/* LA FICHE STORE, prête à coller. Repliée : on l'ouvre le
           formulaire de la console déjà à l'écran, pas pour la lire. */}
+      {/* D'OÙ VIENT CETTE APP. Le jour du bilan, la question sera
+          « avais-je raison contre le gate ? » — et il faut qu'elle se
+          pose d'elle-même, pas qu'on doive aller la chercher. */}
+      {origine && (
+        <div className="retenue" style={{ marginTop: 24 }}>
+          <b>Retenue par décision humaine, contre le verdict du gate</b>
+          <span>« {origine.raison} »</span>
+          <em>le {origine.le} — le gate demandait de reprendre l&apos;angle.</em>
+        </div>
+      )}
+
       <section className="carte" style={{ marginTop: 24 }}>
         <h2>Prêt à soumettre ?</h2>
         <p className="meta">

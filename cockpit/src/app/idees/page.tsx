@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { ajouterIdee, trierIdee, retenirMalgreLeVerdict } from "./actions";
-import { queFaire, naturePivot, CALIBRATION_COURANTE, type DossierGate, type Verdict } from "@/lib/que-faire";
+import { queFaire, naturePivot, CALIBRATION_COURANTE, BRUIT_DU_GATE, type DossierGate, type Verdict } from "@/lib/que-faire";
 import { Terme } from "@/components/terme";
 
 export const dynamic = "force-dynamic";
@@ -352,6 +352,17 @@ export default async function IdeesPage({
           <button className="primary" type="submit">Ajouter à la file</button>
         </form>
       </details>
+
+      {/* LE POURCENTAGE A UNE MARGE, et le taire serait mentir par
+          omission. Trois analyses du même dossier ont rendu 52, 56 et 45 :
+          afficher « 64 % » à côté de « 60 % » sans le dire laisserait
+          croire à un classement qui n'existe pas. */}
+      <p className="hint">
+        Les pourcentages portent une marge de ±{BRUIT_DU_GATE.ecartType} points (mesurée
+        sur {BRUIT_DU_GATE.passages} analyses du même dossier). Deux dossiers séparés par
+        moins de {BRUIT_DU_GATE.ecartSignificatif} points ne sont pas départagés — les
+        comparer serait lire du hasard.
+      </p>
 
       {raw === null && (
         <div className="notice">Base non configurée (<code>DATABASE_URL</code> absent).</div>

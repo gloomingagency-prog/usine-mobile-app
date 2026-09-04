@@ -992,3 +992,23 @@ input, select, textarea { min-height: 44px; }
 .retenue b { display: block; font-size: 0.9rem; color: var(--go); }
 .retenue span { display: block; font-size: 0.95rem; margin-top: 0.25rem; font-style: italic; }
 .retenue em { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+/* Une décision prise contre le gate revient au bout d'un mois : une
+   intuition ne devient un apprentissage que si on la relit à froid. */
+.a-relire {
+  background: var(--warn-soft);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+}
+.a-relire b { display: block; font-size: 0.92rem; color: var(--warn); }
+.a-relire span { display: block; font-weight: 600; margin-top: 0.25rem; }
+.a-relire em {
+  display: block;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin: 0.35rem 0 0.5rem;
+}
+.a-relire a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.88rem; }

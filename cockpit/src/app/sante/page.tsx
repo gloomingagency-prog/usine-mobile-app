@@ -3,6 +3,7 @@ import { desc } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { santeDuGate, ceQuiEstCasse, ageLisible } from "@/lib/tableau-bord";
 import { Terme } from "@/components/terme";
+import { BRUIT_DU_GATE } from "@/lib/que-faire";
 
 export const dynamic = "force-dynamic";
 
@@ -94,6 +95,24 @@ export default async function SantePage() {
             ) : (
               <em>Pas assez de dossiers pour juger la calibration.</em>
             )}
+          </span>
+        </li>
+        <li>
+          {/* LE BRUIT DU JUGE — la mesure qui manquait le plus.
+              Un verdict affiché à l'unité près suggère une précision que
+              trois passages du même dossier démentent. Sans ce chiffre,
+              on classe des idées sur du hasard en croyant les comparer. */}
+          <Pastille etat={BRUIT_DU_GATE.ecartType <= 6 ? "ok" : "alerte"} />
+          <span>
+            <b>Gate de viabilité — bruit de mesure</b>
+            <em>
+              Écart-type <b>{BRUIT_DU_GATE.ecartType} points</b> sur{" "}
+              {BRUIT_DU_GATE.passages} analyses du même dossier (mesuré le{" "}
+              {BRUIT_DU_GATE.mesureLe}, <code>--variance</code>). Deux dossiers séparés
+              par moins de {BRUIT_DU_GATE.ecartSignificatif} points ne sont PAS classés.
+              Les deux <Terme mot="go">go</Terme> à 64 % et les meilleurs pivots à 60 %
+              tiennent dans cet écart : leur différence est une question de tirage.
+            </em>
           </span>
         </li>
         <li>
