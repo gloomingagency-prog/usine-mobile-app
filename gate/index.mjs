@@ -973,6 +973,27 @@ if (!verrou) {
 // jugé autrement.
 const REANALYSER = MODE_REANALYSE;
 
+// UNE RÉANALYSE NE TOUCHE JAMAIS AU STATUT D'UNE IDÉE RETENUE.
+//
+// Constaté le 04/09/2026 : à force de rejuger la même idée, son statut
+// `retenue` — c'est-à-dire la DÉCISION du propriétaire de la construire
+// malgré le verdict — a été repassé à `a_analyser`. L'app avait alors
+// disparu de la liste des dossiers constructibles, sans qu'aucune
+// décision humaine ne l'ait retirée.
+//
+// La raison écrite était toujours en base : seule l'étiquette avait
+// sauté. Mais une décision qu'un traitement technique peut effacer sans
+// bruit n'est pas une décision — c'est une préférence.
+async function protegerDecisionHumaine(id) {
+  const [idee] = await sql`
+    select status::text as statut, metrics ? 'retenue_malgre_verdict' as retenue
+    from ideas where id = ${id}`;
+  if (idee?.retenue && idee.statut !== "retenue") {
+    await sql`update ideas set status = 'retenue' where id = ${id}`;
+    console.log("  statut « retenue » rétabli — une décision humaine ne s'efface pas par une analyse");
+  }
+}
+
 // RECALCULER ≠ RÉANALYSER.
 //
 // Changer un SEUIL ne change pas ce que les critiques ont observé : les
@@ -1084,6 +1105,7 @@ try {
         values (${`vr:${idee.id}`}, ${idee.id}, ${verdict}, ${probabilite}, ${JSON.stringify(dossier)}, ${MODELE})
         on conflict (idea_id) do nothing`;
     }
+    await protegerDecisionHumaine(idee.id);
     resume.push(`${idee.id}: ${verdict} (p=${probabilite})`);
     console.log(`OK — ${idee.id}: ${verdict} (p=${probabilite})`);
   }

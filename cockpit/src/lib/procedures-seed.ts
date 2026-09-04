@@ -473,12 +473,19 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
       {
         code: "test-interne",
-        titre: "Publier d'abord en test interne",
+        titre: "Publier en test interne — le jour même où le compte existe",
         detail:
-          "Sur un compte organisation, le test interne est immédiat et sans quota de testeurs. Y installer l'app, dérouler le parcours en vrai, et seulement ensuite demander l'examen pour la production.",
+          "Sur un compte ORGANISATION, le test interne est immédiat : pas de quota de testeurs, pas de délai de 14 jours, pas d'examen préalable. C'est la première chose à faire le jour où le compte est vérifié.\n\n" +
+          "POURQUOI SI TÔT, et pas « quand tout sera prêt » : installer l'app depuis le STORE, sur un vrai téléphone, apprend en une soirée ce que trois semaines de préparation ne montrent pas — un lien de politique qui tombe, une icône qui passe mal en petit, un écran qui ne s'ouvre pas au premier lancement. Aucune de ces choses ne se voit sur un APK installé à la main.\n\n" +
+          "CE QU'IL FAUT SOUS LA MAIN (tout est prêt) :\n" +
+          "· l'AAB signé — `pnpm livrer` dans le dépôt de l'app ;\n" +
+          "· les six captures par langue — déjà faites, docs/store/captures/ ;\n" +
+          "· les textes de fiche FR et EN — sur la fiche de l'app, avec bouton copier ;\n" +
+          "· les réponses au formulaire Sécurité des données — même endroit ;\n" +
+          "· l'URL de politique de confidentialité et celle de suppression de compte — testées, elles répondent.",
         qui: "humain",
         attention:
-          "Chaque soumission engage la réputation du compte. Jamais d'envoi automatique : le passage en production reste une décision humaine.",
+          "Le test interne n'engage PAS la réputation du compte : il n'y a pas d'examen. Le passage en production, lui, en engage une — et reste une décision humaine séparée. Ne pas confondre les deux, et ne pas attendre d'être « prêt pour la production » pour faire le test interne.",
       },
     ],
   },
