@@ -116,6 +116,21 @@ export const DECISIONS_SEED: DecisionSeed[] = [
       "Ce qui SURVIT de la proposition : ne pas payer l'accélération. La page D-U-N-S d'Apple écrit « please allow up to 5 business days » puis « Expediting your D-U-N-S Number creation process will not shorten this waiting period ». Les 30 jours ouvrés de D&B sont un plafond contractuel, pas le délai observé. La recommandation antérieure de payer sous ~250 $ reposait sur ce plafond et n'avait pas été vérifiée : elle est retirée (voir procédure google-play-organisation, étape duns-express).",
   },
   {
+    id: "D12",
+    titre: "Voix d'un PROCHE dans le Conteur — le levier qui fait payer",
+    detail:
+      "Le concurrent à 1 M d'installs (Bedtime Stories: Story Time AI) ne met en avant qu'UN seul argument sur sa fiche : « your own cloned voice ». Pas l'IA, pas le catalogue — la voix. Ce qu'un parent achète n'est pas une histoire : c'est ÊTRE LÀ quand il n'y est pas (travail de nuit, déplacement, grand-parent éloigné, hospitalisation). La disposition à payer y est sans commune mesure avec celle d'un catalogue de contes, et le segment vend jusqu'à 99,99 $ par article.\n\nLA LIGNE ROUGE TIENT : il s'agit de la voix d'un ADULTE qui consent pour lui-même, jamais de celle de l'enfant. Ce n'est pas de la biométrie de mineur, et cela ne relève ni de COPPA ni de l'interdiction Familles qui vise les données des enfants.",
+    proposition:
+      "À TRANCHER AVANT le maillon M5, pas après. Trois options, et elles n'engagent pas le même travail :\n\n" +
+      "A · Voix de synthèse seule — aucune donnée personnelle, aucun arbitrage juridique, aucun différenciateur. C'est le repli sûr.\n" +
+      "B · Voix du parent, traitée SUR L'APPAREIL — rien ne sort du téléphone. Juridiquement le plus simple (pas de transfert, pas de conservation serveur), techniquement le plus lourd, et la qualité dépend de l'appareil.\n" +
+      "C · Voix du parent, traitée sur serveur — la meilleure qualité, et le modèle du concurrent. Exige : consentement explicite et séparé de l'adulte, information sur la conservation, suppression sur demande effective, et un prestataire dont les conditions couvrent ce traitement. RGPD article 9 : la voix est une donnée biométrique dès qu'elle sert à identifier.\n\n" +
+      "Ce qui NE change pas selon l'option : jamais la voix de l'enfant, jamais de micro qui l'enregistre.",
+    statut: "a_valider",
+    commentaire:
+      "Recommandation : B si la qualité sur appareil est acceptable — elle offre le différenciateur sans ouvrir un dossier de conformité. Sinon C, mais alors le consentement et la suppression se construisent AVANT la fonctionnalité, pas après. Le levier vaut l'arbitrage : c'est le seul argument que le concurrent juge digne de sa première capture.",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",

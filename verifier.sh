@@ -80,6 +80,17 @@ ajouter "calibration du QA de contenu" \
         "des dimensions affichées qui ne rejettent jamais rien" \
         "cd '$ICI/contenu' && node calibration.mjs" 1
 
+# La palette du Conteur vit dans le dépôt de l'APP, pas ici. On ne
+# l'ajoute que si ce dépôt existe — un contrôle qui échoue parce qu'un
+# dossier est absent est un contrôle qui échoue hors sujet, et on apprend
+# alors à ignorer ses croix.
+CONTEUR="$HOME/code/usine-apps/conteur"
+if [ -f "$CONTEUR/scripts/verifier-palette.mjs" ]; then
+  ajouter "palette du Conteur" \
+          "la promesse « ça ne fait pas peur » diluée écran après écran" \
+          "node '$CONTEUR/scripts/verifier-palette.mjs'" 0
+fi
+
 ajouter "verdicts à jour avec la règle courante" \
         "des dossiers jugés par une ancienne règle, présentés comme comparables" \
         "cd '$ICI/gate' && node recalculer.mjs" 1
