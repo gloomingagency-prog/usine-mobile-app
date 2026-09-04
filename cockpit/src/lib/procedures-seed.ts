@@ -490,6 +490,56 @@ export const PROCEDURES: ProcedureSeed[] = [
     ],
   },
   {
+    id: "devis-livre-conteur",
+    titre: "Devis imprimeur — le livre du Conteur",
+    pourquoi:
+      "Le livre imprimé est le deuxième levier de revenu du Conteur, et le seul dont la marge dépend d'un tiers. Les tarifs publics relevés (3,80-4,50 $ pour un 32 pages relié) concernent des TIRAGES ; un livre personnalisé à l'unité est un autre métier, sans économie d'échelle. Tant que ce chiffre n'est pas confirmé, le levier repose sur une estimation — et un plan bâti sur une estimation se découvre trop tard.",
+    rang: 40,
+    valeurs: [
+      {
+        label: "Objet du message",
+        valeur: "Demande de devis — livre personnalisé à l'unité, impression à la demande",
+      },
+      {
+        label: "Corps du message (à coller tel quel)",
+        valeur:
+          "Bonjour,\n\nJe prépare une application pour enfants dont chaque utilisateur pourra commander un livre UNIQUE, imprimé à l'unité (contenu différent à chaque exemplaire).\n\nCaractéristiques :\n- 32 pages intérieures couleur\n- couverture rigide, personnalisée (prénom et illustration)\n- format carré ~21 x 21 cm\n- volumes attendus : 20 à 100 exemplaires par mois la première année, chacun différent\n- expédition directe au client final (France, Europe, Amérique du Nord)\n\nPourriez-vous m'indiquer :\n1. le prix unitaire de production à ces volumes,\n2. les frais d'expédition par destination,\n3. le délai entre commande et expédition,\n4. si une API permet de transmettre le PDF et l'adresse automatiquement ?\n\nMerci d'avance.",
+        aide:
+          "Les quatre questions sont dans l'ordre de ce qui décide : sans le point 4, chaque commande demanderait une manipulation à la main — et un levier de revenu qui exige un geste humain par vente n'en est pas un.",
+      },
+      {
+        label: "À qui écrire",
+        valeur: "gelato.com · peecho.com · lulu.com (API Print) · un imprimeur local",
+        aide:
+          "En demander DEUX ou TROIS, pas un seul : le premier prix reçu paraît toujours raisonnable faute de comparaison. Un imprimeur local peut battre les plateformes sur l'Europe.",
+      },
+    ],
+    etapes: [
+      {
+        code: "devis-envoi",
+        titre: "Envoyer la demande à deux ou trois imprimeurs",
+        detail:
+          "Le texte est prêt ci-dessus, à coller tel quel. Compter deux à cinq jours ouvrés de réponse.",
+        qui: "humain",
+      },
+      {
+        code: "devis-reponse",
+        titre: "Attendre les réponses",
+        detail: "Rien à faire pendant ce temps — le reste du Conteur avance sans ce chiffre.",
+        qui: "attente",
+      },
+      {
+        code: "devis-verdict",
+        titre: "Confronter au chiffre estimé (~9 € livré, ~20 € de marge à 29 €)",
+        detail:
+          "Si la marge réelle descend sous 12 €, le levier passe derrière les autres : il demande de la logistique pour un gain qui ne le justifie plus. Si elle tient au-dessus de 18 €, il remonte — il rapporterait alors plus que l'abonnement dès 1 % d'acheteurs.",
+        qui: "humain",
+        attention:
+          "Ne pas se contenter du prix unitaire : un tarif attractif assorti d'une expédition à 12 € détruit la marge sans qu'on le voie sur la première ligne du devis.",
+      },
+    ],
+  },
+  {
     id: "apple-developer",
     titre: "Compte Apple Developer — organisation",
     pourquoi:
