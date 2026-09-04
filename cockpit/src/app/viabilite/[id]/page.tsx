@@ -46,6 +46,7 @@ type BusinessPlan = {
 
 type Dossier = {
   donnees?: { nb_plaintes_analysees?: number; manuelle?: boolean; similaires?: { titre: string; note: number; avis: number; installs: number }[] };
+  recalcul?: { le: string; avant: string; raison: string };
   themes?: { theme: string; frequence: number; citations: string[] }[];
   proposition_finale?: Record<string, unknown>;
   features_differenciantes?: Feature[];
@@ -110,6 +111,45 @@ export default async function ViabilitePage({ params }: { params: Promise<{ id: 
         {consigne.atout && !consigne.calibrationPerimee && (
           <em>
             Point fort : {consigne.atout.dimension} à {consigne.atout.score}/100
+          </em>
+        )}
+      </div>
+
+      {/* SUR QUOI CE DOSSIER A-T-IL ÉTÉ CONSTRUIT ?
+          Démontré le 03/09 : la même idée, minée sur deux apps voisines
+          différentes, a donné deux verdicts. Le choix de la référence
+          n'est donc pas un détail technique — c'est une hypothèse, et
+          elle doit être visible et contestable. Un dossier bâti sur sept
+          avis d'une app à mille installs ne vaut pas un dossier bâti sur
+          des milliers : le dire évite de trancher sur du sable. */}
+      <div className="socle-dossier">
+        <b>Ce dossier a été construit sur</b>
+        <span>
+          {idea.metrics && (idea.metrics as { manuelle?: boolean }).manuelle
+            ? "une intuition, minée sur une app VOISINE choisie à la main : "
+            : "les plaintes de "}
+          <a
+            href={`https://play.google.com/store/apps/details?id=${idea.appRef}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {idea.appRef}
+          </a>
+          {d.donnees?.nb_plaintes_analysees !== undefined &&
+            ` — ${d.donnees.nb_plaintes_analysees} avis analysés`}
+        </span>
+        {(d.donnees?.nb_plaintes_analysees ?? 0) < 30 && (
+          <em>
+            Moins de trente avis : le verdict porte une décote, et il ne peut plus tuer
+            le dossier à lui seul. Si ce voisin n&apos;est pas le bon, en changer et
+            faire rejuger vaut mieux que de trancher sur cette base.
+          </em>
+        )}
+        {d.recalcul && (
+          <em>
+            Verdict recalculé le {d.recalcul.le} (avant : {d.recalcul.avant}) —{" "}
+            {d.recalcul.raison}. Les notes n&apos;ont pas bougé : seule leur lecture a
+            changé.
           </em>
         )}
       </div>

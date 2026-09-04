@@ -80,6 +80,10 @@ ajouter "calibration du QA de contenu" \
         "des dimensions affichées qui ne rejettent jamais rien" \
         "cd '$ICI/contenu' && node calibration.mjs" 1
 
+ajouter "verdicts à jour avec la règle courante" \
+        "des dossiers jugés par une ancienne règle, présentés comme comparables" \
+        "cd '$ICI/gate' && node recalculer.mjs" 1
+
 ajouter "doublons de contenu" \
         "deux leçons sur le même concept, dont une qui ne rapporte rien" \
         "cd '$ICI/contenu' && node verifier-doublons.mjs" 1

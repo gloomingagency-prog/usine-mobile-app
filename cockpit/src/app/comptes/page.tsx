@@ -128,25 +128,37 @@ export default async function ComptesPage() {
             {/* Dire CE QU'IL FAUT FAIRE MAINTENANT, une seule chose. Une
                 liste de dix étapes sans point d'entrée se lit comme un
                 mur et ne se commence jamais. */}
-            {prochaine && (
-              <p className="danger" style={{ marginBottom: 4 }}>
-                → Prochaine action : {prochaine.titre}
-              </p>
-            )}
-            {enAttente && (
-              <p className="meta" style={{ marginBottom: 16 }}>
-                ⏳ En parallèle, on attend : {enAttente.titre.toLowerCase()} — rien à faire
-                de votre côté, et cela ne bloque pas ce qui précède.
-              </p>
-            )}
-            {!prochaine && !enAttente && (
-              <p style={{ color: "var(--go)", marginBottom: 16 }}>✓ Démarche terminée.</p>
-            )}
-            {!prochaine && enAttente && (
-              <p className="meta" style={{ marginBottom: 16 }}>
-                Rien à faire pour l&apos;instant : tout ce qui dépend de vous est fait.
-              </p>
-            )}
+            {/* BLOQUÉ, OU PAS ? La question se posait à chaque visite, et
+                il fallait lire vingt étapes pour y répondre. L'opérateur a
+                envoyé son D-U-N-S sans savoir quoi en faire, parce que la
+                page mêlait ce qui l'attendait, ce qu'un tiers devait
+                fournir, et ce qui était déjà fait.
+                Le bandeau tranche en une phrase, avant tout le reste. */}
+            <div className={`etat-demarche ${prochaine ? "agir" : enAttente ? "patienter" : "fini"}`}>
+              {prochaine ? (
+                <>
+                  <b>Rien ne vous bloque — voici l&apos;action</b>
+                  <span>{prochaine.titre}</span>
+                  {enAttente && (
+                    <em>
+                      En parallèle on attend « {enAttente.titre.toLowerCase()} », mais cela
+                      ne retient pas ce qui précède.
+                    </em>
+                  )}
+                </>
+              ) : enAttente ? (
+                <>
+                  <b>Vous êtes vraiment en attente</b>
+                  <span>{enAttente.titre}</span>
+                  <em>Tout ce qui dépend de vous est fait. Il n&apos;y a rien à forcer.</em>
+                </>
+              ) : (
+                <>
+                  <b>Démarche terminée</b>
+                  <span>Toutes les étapes sont cochées.</span>
+                </>
+              )}
+            </div>
 
             {/* Les valeurs AVANT les étapes : on ouvre cette page le
                 formulaire déjà à l'écran, pour coller — pas pour lire. */}

@@ -869,3 +869,47 @@ input, select, textarea { min-height: 44px; }
   min-width: 0;
   font-size: 0.88rem;
 }
+
+/* ── Bloqué, ou pas ? ────────────────────────────────────────────────
+   La question se posait à chaque visite et demandait de lire vingt
+   étapes. Trois états, une phrase, en tête de démarche. La couleur
+   distingue ce qui appelle un geste de ce qui appelle la patience. */
+.etat-demarche {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  padding: 0.75rem 0.9rem;
+  margin: 0.9rem 0 1.2rem;
+}
+.etat-demarche.agir { border-left-color: var(--accent); background: var(--accent-soft); }
+.etat-demarche.patienter { border-left-color: var(--warn); background: var(--warn-soft); }
+.etat-demarche.fini { border-left-color: var(--go); background: var(--go-soft); }
+.etat-demarche b { display: block; font-size: 0.9rem; }
+.etat-demarche span { display: block; font-size: 1rem; font-weight: 600; margin-top: 0.2rem; }
+.etat-demarche em {
+  display: block;
+  font-style: normal;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+
+/* Le socle d'un dossier : sur quelles données il a été bâti. Le choix du
+   voisin miné change le verdict — c'est une hypothèse, elle doit être
+   visible et contestable, pas enfouie dans un JSON. */
+.socle-dossier {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-s);
+  padding: 0.7rem 0.85rem;
+  margin: 0.9rem 0;
+  background: var(--surface);
+}
+.socle-dossier b { display: block; font-size: 0.82rem; color: var(--muted); }
+.socle-dossier span { display: block; font-size: 0.92rem; margin-top: 0.2rem; overflow-wrap: anywhere; }
+.socle-dossier em {
+  display: block;
+  font-style: normal;
+  font-size: 0.84rem;
+  color: var(--warn);
+  margin-top: 0.4rem;
+}
