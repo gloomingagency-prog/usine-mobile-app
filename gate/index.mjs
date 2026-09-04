@@ -546,8 +546,25 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
   // systématiquement les canaux institutionnels (écoles, partenariats,
   // licences B2B2C) — trop lents, non répétables. Le prompt les interdit
   // donc EN AMONT au lieu de laisser la boucle tourner à vide.
+  // UNE IDÉE MANUELLE PORTE UNE INTENTION — le gate doit la JUGER, pas la
+  // remplacer.
+  //
+  // Constaté le 03/09/2026 : le propriétaire décrit une app d'histoires
+  // avec export vidéo vertical et code d'invitation ; le gate rend un
+  // dossier sur un « jeu de rôle vocal » diffusé par Discord. Les
+  // critiques ont donc noté une proposition que PERSONNE n'avait
+  // proposée, et le verdict ne disait rien de l'intuition soumise.
+  //
+  // Pour une idée du radar, inventer l'angle est le travail du gate : il
+  // part d'un incumbent faible et cherche la brèche. Pour une idée
+  // MANUELLE, l'angle est déjà là — l'écraser fait perdre la seule chose
+  // qu'on voulait mettre à l'épreuve. Le stratège doit alors partir de
+  // l'intention et la durcir, pas en changer.
+  const consigneIntention = manuelle
+    ? " CETTE IDÉE EST MANUELLE : son RÉSUMÉ décrit une intention précise du propriétaire. Tu dois PARTIR DE CETTE INTENTION et la durcir — reprendre sa killer feature et sa cible telles qu'il les décrit, en les précisant. Tu peux corriger le CANAL s'il est faible, et signaler ce qui manque, mais tu ne remplaces pas son idée par une autre : ce qu'on met à l'épreuve, c'est la sienne."
+    : "";
   let proposition = await ia(
-    "Tu es stratège produit mobile. Propose UN wedge pour battre cet incumbent faible : la douleur #1 (ancrée dans les plaintes), UNE killer feature (grosse, pas une micro-amélioration, avec critères d'acceptance testables), le canal des 100 premiers utilisateurs, la cible précise. INTERDIT comme canal des 100 premiers : « les stores » seuls, et TOUT canal institutionnel (écoles, académies, partenariats, licences B2B2C — trop lents et non répétables pour démarrer). Le canal doit être DIRECT et actionnable seul en semaine 1 : ASO de niche, communautés existantes (Reddit/Facebook groups/Discord), contenu TikTok/UGC, product-led viral. JSON: {\"douleur\":str,\"killer_feature\":str,\"acceptance\":[str],\"canal_100\":str,\"cible\":str}",
+    "Tu es stratège produit mobile." + consigneIntention + " Propose UN wedge pour battre cet incumbent faible : la douleur #1 (ancrée dans les plaintes), UNE killer feature (grosse, pas une micro-amélioration, avec critères d'acceptance testables), le canal des 100 premiers utilisateurs, la cible précise. INTERDIT comme canal des 100 premiers : « les stores » seuls, et TOUT canal institutionnel (écoles, académies, partenariats, licences B2B2C — trop lents et non répétables pour démarrer). Le canal doit être DIRECT et actionnable seul en semaine 1 : ASO de niche, communautés existantes (Reddit/Facebook groups/Discord), contenu TikTok/UGC, product-led viral. JSON: {\"douleur\":str,\"killer_feature\":str,\"acceptance\":[str],\"canal_100\":str,\"cible\":str}",
     contexte + "\nTHÈMES: " + JSON.stringify(themes),
   );
   const toursAdversariaux = [];
@@ -558,7 +575,11 @@ CONCURRENTS SIMILAIRES: ${JSON.stringify(similaires)}`;
     );
     toursAdversariaux.push({ tour, critique });
     proposition = await ia(
-      "Tu es le stratège. Révise ta proposition pour répondre à la critique — durcis, précise, ou change d'angle si l'attaque est structurelle. CONTRAINTE MAINTENUE À CHAQUE RÉVISION : le canal des 100 premiers reste DIRECT et actionnable en semaine 1 (ASO de niche, communautés existantes, TikTok/UGC, product-led viral) — jamais d'écoles, partenariats, licences ou institutions. Même format JSON que la proposition initiale, plus {\"reponse_critique\":str}.",
+      "Tu es le stratège. Révise ta proposition pour répondre à la critique — durcis, précise, ou change d'angle si l'attaque est structurelle." +
+        (manuelle
+          ? " RAPPEL : l'idée est MANUELLE. Tu durcis l'intention du propriétaire, tu ne la remplaces pas — sa killer feature et sa cible restent les siennes."
+          : "") +
+        " CONTRAINTE MAINTENUE À CHAQUE RÉVISION : le canal des 100 premiers reste DIRECT et actionnable en semaine 1 (ASO de niche, communautés existantes, TikTok/UGC, product-led viral) — jamais d'écoles, partenariats, licences ou institutions. Même format JSON que la proposition initiale, plus {\"reponse_critique\":str}.",
       `PROPOSITION: ${JSON.stringify(proposition)}\nCRITIQUE: ${JSON.stringify(critique)}`,
     );
     await dodo(300);
