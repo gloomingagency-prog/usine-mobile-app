@@ -182,6 +182,26 @@ export const DECISIONS_SEED: DecisionSeed[] = [
       "Analyse complète : docs/planning/PROGRESSION.md dans le dépôt de l'app.",
   },
   {
+    id: "D15",
+    titre: "PromptLandia : les univers du chemin — gratuits, ou gagnés ?",
+    detail:
+      "Proposition du propriétaire (05/09/2026) : « on pourrait faire plusieurs cartes pour le trajet, puis choisir un thème — le thème Star Wars, le thème Pirates des Caraïbes, le thème football ».\n\n" +
+      "L'IDÉE EST JUSTE, ET ELLE EST LA SUITE LOGIQUE DU CHEMIN. Un chemin unique reste un chemin : l'enfant le regarde deux semaines puis ne le voit plus. Lui laisser CHOISIR son décor change la nature de l'écran — il devient le sien, et un enfant qui a choisi revient pour voir son univers avancer.\n\n" +
+      "CE QUI NE PEUT PAS SE FAIRE, ET POURQUOI CE N'EST PAS NÉGOCIABLE. Star Wars et Pirates des Caraïbes appartiennent à Disney. Les utiliser ne ferait pas seulement rejeter l'app : en catégorie FAMILLES, la sanction porte sur le COMPTE développeur. Ce serait le D-U-N-S, le compte Google organisation et la totalité du portfolio à venir — pour un décor. Le rapport risque/gain n'existe pas.\n\n" +
+      "CE QUI SE FAIT SANS AUCUN RISQUE : le GENRE ne se protège pas. L'espace, les pirates, le football n'appartiennent à personne, et produisent exactement la même envie chez un enfant de huit ans. On perd la notoriété empruntée ; on gagne un ACTIF — ces univers sont à nous, réutilisables sur toutes les apps de l'usine, et personne ne peut nous les retirer.\n\n" +
+      "DÉJÀ EN PLACE (livré le 05/09/2026) : quatre univers — Classique, Espace 🚀, Pirates 🏴‍☠️, Football ⚽. Chacun change la teinte du trajet, les jalons semés le long du chemin et le trésor au bout. Aucun ne change la progression, les étoiles, ni ce qui est ouvert : un décor qui modifierait la difficulté ferait d'un choix esthétique un choix de jeu, et le premier enfant à s'en apercevoir prendrait le plus facile.",
+    proposition:
+      "A · TOUS GRATUITS, choix libre dès la première ouverture. C'est ce qui est en place aujourd'hui. Zéro friction, l'enfant s'approprie l'écran tout de suite. Aucun revenu, mais aussi aucun enfant déçu.\n\n" +
+      "B · UN GRATUIT, LES AUTRES GAGNÉS EN XP (comme les avatars de la boutique, 0 et 150 XP). L'XP devient une monnaie qui achète quelque chose qu'on VOIT en permanence, pas seulement un avatar. C'est le levier de rétention le plus direct dont dispose l'app.\n\n" +
+      "C · UN GRATUIT, LES AUTRES DANS L'ABONNEMENT FAMILLE. Revenu direct, mais on met un mur devant un enfant qui a déjà choisi son univers — le pire moment pour lui dire non.",
+    statut: "a_valider",
+    commentaire:
+      "Recommandation : B. L'XP existe, la boutique existe, et les univers sont exactement ce qui manquait à cette monnaie — un avatar se regarde deux secondes, un univers de chemin se voit à chaque leçon. C'est aussi le seul des trois qui récompense l'assiduité au lieu de la facturer.\n\n" +
+      "CE QUE B DEMANDE : la vérité de l'univers équipé passe au SERVEUR (aujourd'hui elle est locale à l'appareil), comme pour le thème d'accent. Environ une journée. Tant que ce n'est pas tranché, les quatre univers restent gratuits — c'est le choix le moins coûteux à défaire.\n\n" +
+      "CE QU'ON NE FERA PAS, quelle que soit l'option : aucune marque déposée, aucun personnage reconnaissable, aucune arme ni crâne dans l'univers Pirates (la charte douceur de l'app vaut aussi pour le décor).\n\n" +
+      "COMMENT ON SAURA : après publication, une seule mesure décide — la part d'enfants qui CHANGENT d'univers au moins une fois. Si elle est faible, le décor n'intéresse pas et B ne rapportera rien ; si elle est forte, il y a une monnaie à faire tourner.",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",
