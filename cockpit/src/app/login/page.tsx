@@ -18,7 +18,7 @@ export default async function LoginPage({
   return (
     <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}>
       <div className="card" style={{ width: "min(24rem, 92vw)" }}>
-        <p className="eyebrow" style={{ marginTop: 0 }}>Usine · Cockpit</p>
+        <p className="eyebrow" style={{ marginTop: 0 }}>Cockpit · Mobile Apps</p>
         <h1 style={{ fontSize: "1.3rem" }}>Connexion</h1>
 
         {/* LE MÊME MESSAGE pour une adresse autorisée et pour une adresse

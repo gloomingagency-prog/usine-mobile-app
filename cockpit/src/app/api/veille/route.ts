@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // 2. Idées fortes (score ≥ 50) des dernières 24 h → digest.
 // Déduplication par l'id de l'alerte (une alerte ne part qu'une fois).
 
-const FROM = "Usine Cockpit <usine@croscel.com>";
+const FROM = "Cockpit Mobile Apps <usine@croscel.com>";
 
 async function envoyerEmail(sujet: string, corpsHtml: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;

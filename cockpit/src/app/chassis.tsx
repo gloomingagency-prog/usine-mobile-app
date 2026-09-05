@@ -32,7 +32,7 @@ export function Chassis({
     <div className="layout">
       <aside className="side">
         <div className="brand">
-          Usine<span>·</span>Cockpit
+          Cockpit<span>·</span>Mobile Apps
         </div>
         <NavLinks badges={badges} />
         <div className="foot">

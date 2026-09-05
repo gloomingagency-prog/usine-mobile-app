@@ -9,7 +9,7 @@ const display = Sora({ subsets: ["latin"], weight: ["600", "700"], variable: "--
 const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Usine à apps — Cockpit",
+  title: "Cockpit Mobile Apps",
   description: "Pilotage du portfolio d'apps mobiles : pipeline, décisions, coûts, docs.",
   // iOS ignore une partie du manifeste : sans ces deux méta, ajouter le
   // cockpit à l'écran d'accueil ouvre un simple onglet Safari, barre
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   // valeur à coller.
   appleWebApp: {
     capable: true,
-    title: "Cockpit",
+    title: "Cockpit Apps",
     statusBarStyle: "black-translucent",
   },
 };

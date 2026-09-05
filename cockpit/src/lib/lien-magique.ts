@@ -101,11 +101,11 @@ export async function verifierJeton(
  */
 export async function envoyerLien(email: string, url: string, code: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM ?? "Usine Cockpit <onboarding@resend.dev>";
+  const from = process.env.RESEND_FROM ?? "Cockpit Mobile Apps <onboarding@resend.dev>";
   if (!key) return false;
   const html = `
   <div style="font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1B2126">
-    <div style="font-weight:700;font-size:18px;margin-bottom:4px">Usine<span style="color:#0E7A6E">·</span>Cockpit</div>
+    <div style="font-weight:700;font-size:18px;margin-bottom:4px">Cockpit<span style="color:#0E7A6E">·</span>Mobile Apps</div>
     <div style="border-top:3px solid #0E7A6E;padding-top:16px">
       <p>Deux façons d'entrer, au choix. Les deux valent <b>dix minutes</b>.</p>
       <p style="margin:20px 0 8px;font-weight:600">Depuis l'app installée — recopiez ce code :</p>

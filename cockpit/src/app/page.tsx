@@ -37,7 +37,7 @@ export default async function AccueilPage() {
 
   return (
     <>
-      <p className="eyebrow">Cockpit · usine à apps mobiles</p>
+      <p className="eyebrow">Cockpit · pilotage du portefeuille</p>
       <h1>Ce qui attend</h1>
 
       {/* CE QUI EST CASSÉ PASSE DEVANT LE RESTE. Une panne de cron ne

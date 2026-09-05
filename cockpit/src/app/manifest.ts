@@ -14,8 +14,14 @@ import type { MetadataRoute } from "next";
 // PWA n'ouvre aucune porte.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Usine à apps — Cockpit",
-    short_name: "Cockpit",
+    // LE NOM DOIT SE RECONNAÎTRE D'UN COUP D'ŒIL, pas se déduire.
+    // « Usine à apps — Cockpit » disait le projet, pas ce que l'icône
+    // ouvre ; et « Cockpit » seul, sur un écran d'accueil qui en porte
+    // d'autres, ne dit pas DE QUOI. Le nom court est ce qui s'affiche
+    // sous l'icône : au-delà d'une douzaine de caractères, Android et
+    // iOS le tronquent.
+    name: "Cockpit Mobile Apps",
+    short_name: "Cockpit Apps",
     description:
       "Pilotage du portfolio : procédures, valeurs à coller, décisions, coûts.",
     start_url: "/",

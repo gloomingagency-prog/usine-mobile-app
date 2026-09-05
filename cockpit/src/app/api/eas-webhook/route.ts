@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // À la fin d'un build : enregistre meta.lastBuild sur la fiche app et
 // envoie l'e-mail avec le lien d'installation (gabarit charté).
 
-const FROM = "Usine Cockpit <usine@croscel.com>";
+const FROM = "Cockpit Mobile Apps <usine@croscel.com>";
 
 async function envoyerEmail(sujet: string, corpsHtml: string) {
   const key = process.env.RESEND_API_KEY;
