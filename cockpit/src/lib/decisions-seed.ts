@@ -135,6 +135,27 @@ export const DECISIONS_SEED: DecisionSeed[] = [
       "Recommandation révisée : D. Elle donne le différenciateur sans ouvrir de dossier de conformité, elle est faisable immédiatement, et l'effort demandé au parent — lire une histoire à son enfant — n'est pas une corvée : c'est le geste même que l'app célèbre. C se garde pour plus tard, si l'usage montre que lire chaque histoire freine trop. Ma recommandation précédente (B) reposait sur une capacité technique que je n'avais pas vérifiée.",
   },
   {
+    id: "D13",
+    titre: "PromptLandia : un chemin plutôt qu'un catalogue",
+    detail:
+      "Proposition du propriétaire (05/09/2026) : « un parcours avec un cheminement, comme Candy Crush, où l'objectif est d'atteindre la dernière étape ».\n\n" +
+      "CE QUE L'IDÉE TOUCHE JUSTE. L'écran actuel est un CATALOGUE : six cartes empilées avec leurs barres de progression. Un enfant de huit ans y lit « voici six choses à faire », jamais « voilà où je vais ». Et le chemin EXISTE DÉJÀ en base — `order_index` sur chaque leçon : c'est sa représentation qui manque, pas la donnée.\n\n" +
+      "L'argument le plus fort n'est pas produit, il est COMMERCIAL. La distribution passe par des créateurs et par les captures du store : une carte avec un chemin se montre, une liste de cartes grises ne se montre pas.\n\n" +
+      "CE QUE JE CHALLENGE : la référence. Candy Crush ne marche pas grâce à sa carte, mais grâce à quatre leviers dont elle n'est que le décor — vies limitées, récompense variable, échec fréquent suivi d'un retry, amis visibles. Aucun n'est utilisable sur une app 6-12 ans : ce sont des mécaniques d'anxiété, et les deux plateformes ont durci sur les « manipulative patterns » en catégorie Familles. La bonne référence est DUOLINGO, qui a résolu le même problème pour le même public sans vies punitives.\n\n" +
+      "L'OBSTACLE QUE LA PROPOSITION NE VOIT PAS ENCORE : Candy Crush a UN chemin et UNE fin. PromptLandia a SIX parcours indépendants de 5 à 12 leçons, en deux langues. « Atteindre la dernière étape » suppose une destination unique — il faut donc choisir.",
+    proposition:
+      "A · SIX CHEMINS SÉPARÉS — chaque parcours devient un serpentin. On garde le choix et la structure ; six fins au lieu d'une. Aucune donnée à migrer. 3 à 4 jours. Maquette : docs/maquettes/chemin.png dans le dépôt de l'app.\n\n" +
+      "B · UN CHEMIN UNIQUE — les 100 leçons en une seule route. Un vrai « atteindre le bout », mais on perd le choix du sujet, et cela contredit la progression par CONCEPT qui apparie les leçons entre langues. 1 à 2 semaines et une refonte du modèle.\n\n" +
+      "C · UNE CARTE-MONDE — six îles reliées, une île finale qui s'ouvre quand les six sont faites. La vraie forme « Candy Crush », la plus vendeuse en capture. 2 à 3 semaines, dont l'essentiel en illustration.",
+    statut: "a_valider",
+    commentaire:
+      "Recommandation : A maintenant, C plus tard — et l'arbitrage porte sur le MOMENT.\n\n" +
+      "A est presque gratuit (la donnée existe, seul l'écran de détail change) et donne déjà la capture qui manque. C est le bon objectif, mais il coûte surtout de l'illustration, et on ne sait pas encore si les enfants décrochent par manque d'orientation ou pour une autre raison : le construire maintenant, c'est parier trois semaines sur une hypothèse non mesurée.\n\n" +
+      "CE QUI EST À TRANCHER : faut-il faire A AVANT la publication ? L'app est prête à 7 contrôles sur 8, bloquée uniquement par le compte développeur. Quatre jours de retard contre un écran qui se montre — défendable puisque le canal est l'influence, mais c'est un arbitrage, pas une évidence.\n\n" +
+      "QUELLE QUE SOIT L'OPTION, on ne fera pas : vies ou énergie qui se rechargent, série présentée comme une perte, classement entre enfants, ni étape verrouillée derrière un achat AU MILIEU d'un chemin commencé — le paywall se pose entre deux parcours.\n\n" +
+      "COMMENT ON SAURA : après publication, une seule mesure décide. Si l'abandon se produit au CHOIX du parcours, le problème est l'orientation et C se justifie. S'il se produit au milieu d'un parcours, le problème est le contenu, et aucune carte n'y changera rien.",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",
