@@ -100,3 +100,43 @@ un composant en bon état :
 > comptage brut) s'affichent comme information et laissent juger. Un
 > instrument qui crie sur du sain se fait désactiver, et ne protège alors
 > plus rien.
+
+## Banc émulateur : le bundle ne part pas dans un monorepo (05/09/2026)
+
+**Le piège.** Chantier des étoiles sur PromptLandia. Le banc visuel
+(règle 10) a échoué non pas sur le code, mais sur l'outillage :
+l'émulateur affichait « Unable to load script », et Metro ne servait
+jamais rien.
+
+**La cause.** Trois couches, dans cet ordre :
+
+1. L'APK installé était le **build de RELEASE** des captures store : il
+   embarque son bundle et n'écoute aucun bundler. `expo start
+   --dev-client` avait beau tourner, l'app affichait l'ANCIENNE version
+   sans le dire — le plus dangereux des trois, parce qu'on croit tester.
+2. `npx expo run:android` compile bien un debug (10 min) — mais l'app
+   n'a pas `expo-dev-client`, donc pas de lanceur : elle demande
+   `/index.bundle` à la racine du serveur.
+3. Or dans un monorepo pnpm, Expo place la racine du serveur Metro à la
+   racine de l'ESPACE DE TRAVAIL. Le bundle vit donc à
+   `/apps/expo/index.bundle`, et `/index.bundle` répond 404. L'app
+   retombe sur les assets, absents en debug → écran rouge.
+   `EXPO_USE_METRO_WORKSPACE_ROOT=0` n'y change rien.
+
+**Ce qui a été validé quand même, et qui vaut mieux que rien :**
+`curl "http://localhost:8081/apps/expo/index.bundle?platform=android&dev=true"`
+→ **200, 14 Mo**. Le bundle Android SE CONSTRUIT : imports résolus,
+syntaxe bonne, modules trouvés — un contrôle que `tsc` ne fait pas
+(il ignore la résolution Metro et les modules natifs manquants).
+C'est le premier réflexe à avoir avant de lancer un émulateur.
+
+**La règle.** Avant tout banc visuel : (a) vérifier que l'APK installé
+est un DEBUG (`adb shell dumpsys package <id> | grep -i debuggable`),
+sinon on teste l'ancienne version ; (b) construire le bundle par `curl`
+sous `/apps/<app>/index.bundle`, qui attrape tout ce qui n'est pas
+visuel ; (c) ne lancer l'émulateur qu'ensuite.
+
+**Ce qui reste à faire** : ajouter `expo-dev-client` aux apps du
+portfolio, ou faire pointer le chemin du bundle natif sur
+`apps/expo/index.bundle`. Sans ça, aucun banc visuel n'est possible sur
+cette app, et la règle 10 est intenable.
