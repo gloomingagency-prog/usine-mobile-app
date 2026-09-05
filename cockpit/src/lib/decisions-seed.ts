@@ -156,6 +156,31 @@ export const DECISIONS_SEED: DecisionSeed[] = [
       "COMMENT ON SAURA : après publication, une seule mesure décide. Si l'abandon se produit au CHOIX du parcours, le problème est l'orientation et C se justifie. S'il se produit au milieu d'un parcours, le problème est le contenu, et aucune carte n'y changera rien.",
   },
   {
+    id: "D14",
+    titre: "PromptLandia : franchir une étape, et savoir qu'on l'a réussie",
+    detail:
+      "Recadrage du propriétaire (05/09/2026) : il ne parlait pas des mécaniques de Candy Crush mais du CHEMINEMENT PAR ÉTAPES — « je fais un niveau, j'ai réussi, je passe au niveau deux » — avec une carte qui montre où on en est. Il ajoute que les points et récompenses existent « mais il faut peut-être améliorer ça ».\n\n" +
+      "CE QUE J'AI TROUVÉ EN RELISANT LE CODE. La machinerie de progression est DÉJÀ là : `order_index` sur les 100 leçons, XP par leçon, niveaux avec titre, table `achievements`, boutique de récompenses, série de jours. Il ne manque donc pas des récompenses.\n\n" +
+      "IL MANQUE DEUX CHOSES, ET LA PREMIÈRE N'EST PAS VISUELLE.\n\n" +
+      "1 · ON NE PEUT PAS ÉCHOUER, DONC ON NE PEUT PAS RÉUSSIR. `LessonPlayer.tsx` le dit trois fois : « JAMAIS bloquant : une réponse donnée suffit à avancer ». C'est un bon choix pédagogique — un enfant de six ans qu'on bloque abandonne l'app, pas la question. Mais la conséquence est que « j'ai réussi le niveau » N'EXISTE PAS : répondre au hasard donne le même résultat que comprendre. Sans exploit, pas de fierté ; sans fierté, pas d'envie de recommencer. C'est le manque principal, et c'est exactement ce que le recadrage pointe.\n\n" +
+      "2 · RIEN N'EST VERROUILLÉ, DONC RIEN NE SE DÉBLOQUE. Le seul verrou de l'app est le paywall (`plan === 'free' && !p.is_free`). À l'intérieur d'un parcours, les douze leçons sont ouvertes d'emblée : l'app ne dit jamais « voilà LA prochaine, et elle s'ouvre parce que tu as fini l'autre ».",
+    proposition:
+      "LES ÉTOILES, PAS LE VERROU — 1 à 3 étoiles par leçon selon les réponses justes DU PREMIER COUP.\n\n" +
+      "· La réussite existe enfin : trois étoiles, c'est « j'ai compris », pas « j'ai fini ». Répondre au hasard ne les donne pas.\n" +
+      "· Rien ne bloque : on termine toujours, le choix pédagogique est préservé.\n" +
+      "· Il y a enfin une raison de REVENIR : aujourd'hui une leçon terminée n'a plus aucun intérêt.\n" +
+      "· Le chemin devient lisible : les étoiles se voient sur chaque étape, et « tout le parcours en trois étoiles » devient un but.\n\n" +
+      "LE DÉBLOCAGE SÉQUENTIEL, OUI — MAIS SUR « TERMINÉ », PAS SUR « RÉUSSI ». La leçon suivante s'ouvre quand la précédente est finie, quelle que soit sa note : on obtient le « je passe au niveau deux » sans jamais enfermer un enfant devant une question qu'il ne comprend pas. Le choix reste entier ENTRE les six parcours ; l'ordre ne s'impose qu'à l'intérieur, là où il est pédagogiquement fondé.\n\n" +
+      "CE QUE ÇA CHANGE AUX POINTS. L'XP monte aujourd'hui sans palier visible. Deux ajustements : (a) afficher le prochain palier — « encore 60 XP avant Détective des prompts » — car c'est la distance à un but proche qui motive, pas un compteur ; (b) compter les étoiles SÉPARÉMENT de l'XP, parce que l'XP mesure l'assiduité et les étoiles la maîtrise : les confondre reviendrait à payer pareil celui qui comprend et celui qui clique.\n\n" +
+      "COÛT : étoiles 2-3 j · déblocage + chemin visuel (option A de D13) 3-4 j · palier de niveau 1 j.",
+    statut: "a_valider",
+    commentaire:
+      "Recommandation : les étoiles D'ABORD, avant même le chemin de D13. Le chemin sans les étoiles n'a rien à montrer sur chaque étape ; les étoiles sans le chemin restent utiles. Les deux ensemble donnent le « je veux avancer » demandé.\n\n" +
+      "CE QU'ON NE FERA PAS : pas de blocage sur échec (seule ligne rouge — cela transformerait un outil d'apprentissage en obstacle) ; pas d'étoile perdue ni de régression, une étoile acquise reste acquise ; pas de comparaison entre enfants, les étoiles servent à se mesurer à soi-même.\n\n" +
+      "L'ARBITRAGE PORTE SUR LE MOMENT, comme pour D13 : l'app est prête à 7 contrôles sur 8, bloquée par le seul compte développeur. Une semaine de travail avant publication, ou après les premiers utilisateurs ?\n\n" +
+      "Analyse complète : docs/planning/PROGRESSION.md dans le dépôt de l'app.",
+  },
+  {
     id: "D7",
     titre: "Budget",
     detail: "Plafond de dépenses par app et pour l'usine.",
