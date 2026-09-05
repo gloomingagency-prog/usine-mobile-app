@@ -168,3 +168,20 @@ propre bundle et affiche l'ancienne version sans le dire.
 faciliter le développement ». Je l'avais proposé — à tort. Le mécanisme
 de mise à jour existant suffit, et chaque dépendance native de plus est
 une contrainte permanente pour toutes les apps du portfolio.
+
+**Le piège DANS le banc OTA** (même journée). Enchaîner les
+`adb shell am force-stop` pour « forcer » la mise à jour fait l'inverse :
+`expo-updates` télécharge en ARRIÈRE-PLAN et applique au lancement
+suivant. Couper l'app pendant le téléchargement l'interrompt, et au bout
+de quelques cycles elle retombe sur son bundle EMBARQUÉ — c'est-à-dire
+sur la version figée au jour de la compilation de l'APK. On croit alors
+constater une régression du code alors qu'on regarde une vieille image.
+
+Le symptôme est reconnaissable : un écran qui redevient conforme à une
+version antérieure alors que la source dit autre chose. La vérification
+qui tranche, avant toute conclusion :
+`adb logcat | grep dev.expo.updates` — sans ligne de téléchargement,
+c'est le bundle embarqué qui tourne.
+
+La bonne cadence : relancer UNE fois, laisser l'app ouverte 20 à 30
+secondes le temps du téléchargement, puis relancer une seconde fois.
