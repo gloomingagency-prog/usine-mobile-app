@@ -136,7 +136,35 @@ sinon on teste l'ancienne version ; (b) construire le bundle par `curl`
 sous `/apps/<app>/index.bundle`, qui attrape tout ce qui n'est pas
 visuel ; (c) ne lancer l'émulateur qu'ensuite.
 
-**Ce qui reste à faire** : ajouter `expo-dev-client` aux apps du
-portfolio, ou faire pointer le chemin du bundle natif sur
-`apps/expo/index.bundle`. Sans ça, aucun banc visuel n'est possible sur
-cette app, et la règle 10 est intenable.
+**LA SOLUTION, TROUVÉE LE MÊME JOUR — et elle n'ajoute RIEN.**
+
+Le propriétaire l'a rappelée : sur son téléphone, une mise à jour arrive
+en fermant puis rouvrant l'app. C'est `expo-updates`, déjà en place, et
+c'est aussi le bon banc :
+
+1. `assembleDebug` avec `debuggableVariants = []` dans le bloc `react`
+   de `android/app/build.gradle` — le JS est alors EMBARQUÉ, l'app
+   démarre sans bundler, et `expo-updates` (actif même en debug, canal
+   `preview`) prend la main. **Modification LOCALE, jamais commitée.**
+2. Ensuite, chaque itération passe par `eas update --branch preview` :
+   deux fermetures/réouvertures et l'écran est à jour. **Environ deux
+   minutes, sans Gradle, sans Metro, sans module ajouté.**
+
+Ce que ce banc a attrapé, que ni `tsc` ni le bundler ne voyaient :
+un emoji 🔒 jaune qui ignorait le thème ; un titre qui mordait sur
+l'étape suivante ; un palier annonçant le niveau DÉJÀ atteint ; une
+étoile grise agrandie au centre d'un écran de félicitations. Quatre
+défauts, tous visuels ou logiques, tous invisibles aux contrôles
+automatiques.
+
+**La règle.** Avant tout banc visuel : (a) construire le bundle par
+`curl` sous `/apps/<app>/index.bundle` — il attrape tout ce qui n'est
+pas visuel et ne coûte aucun émulateur ; (b) si du visuel est en jeu,
+APK debug à bundle embarqué + `eas update` pour chaque itération ;
+(c) ne JAMAIS conclure depuis un APK de release installé : il sert son
+propre bundle et affiche l'ancienne version sans le dire.
+
+**Ce qu'il ne faut PAS faire** : ajouter `expo-dev-client` « pour
+faciliter le développement ». Je l'avais proposé — à tort. Le mécanisme
+de mise à jour existant suffit, et chaque dépendance native de plus est
+une contrainte permanente pour toutes les apps du portfolio.
