@@ -185,3 +185,32 @@ c'est le bundle embarqué qui tourne.
 
 La bonne cadence : relancer UNE fois, laisser l'app ouverte 20 à 30
 secondes le temps du téléchargement, puis relancer une seconde fois.
+
+## Un script de remise en état efface ce qu'on vient de faire (06/09/2026)
+
+**Le piège.** Le chemin de PromptLandia affichait des étapes franchies
+SANS étoile, alors que le code venait d'être vu fonctionner. Vingt
+minutes à chercher un bogue dans le code des étoiles — la remontée par
+concept, le cache local, la route `/api/progression`. Le code allait
+bien : **la donnée n'existait plus.**
+
+**La cause.** `captures-store.mjs` sauvegarde l'état du profil, pose des
+données de démonstration, puis restaure — en supprimant *tout ce qui
+n'existait pas au moment de la sauvegarde*. C'est délibéré et c'est bon :
+aucune donnée de démonstration ne doit survivre. Mais les deux leçons
+jouées au banc quinze minutes plus tôt étaient, elles aussi, « ce qui
+n'existait pas au moment de la sauvegarde ».
+
+**Ce qui rend le piège coûteux** : la disparition ressemble trait pour
+trait à un bogue d'affichage. Rien ne signale que la donnée a été
+effacée — l'écran est simplement *vide au bon endroit*.
+
+**La règle, désormais codée** : le script refuse de tourner sur un profil
+qui a terminé une leçon dans le quart d'heure (`--force` pour passer
+outre). Les captures durent deux minutes ; personne ne joue « il y a
+treize minutes » par hasard sur le profil qu'on met en scène.
+
+**La règle générale, qui vaut au-delà de ce script** : avant de chercher
+un bogue dans du code qu'on vient de voir fonctionner, **vérifier que la
+donnée est encore là**. Une requête en base coûte trente secondes et
+supprime la moitié des pistes.
