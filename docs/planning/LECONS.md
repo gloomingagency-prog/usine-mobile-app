@@ -214,3 +214,36 @@ treize minutes » par hasard sur le profil qu'on met en scène.
 un bogue dans du code qu'on vient de voir fonctionner, **vérifier que la
 donnée est encore là**. Une requête en base coûte trente secondes et
 supprime la moitié des pistes.
+
+## « Success » qu'on n'a pas lu, et l'APK qui n'était pas le bon (06/09/2026)
+
+**Le piège.** Deux heures à chercher pourquoi la carte des parcours ne
+s'affichait pas : purge du cache expo-updates, suppression du bundle de
+développement mis en cache, comptages de chaînes dans le bytecode
+Hermes. Le code était bon depuis le début. **L'APK installé sur
+l'émulateur n'était pas celui que je venais de construire** — celui de
+12h30, pas celui de 22h54.
+
+**La cause.** `adb install -r` avait échoué dans un enchaînement de
+commandes. Sa sortie — une trace `Binder.shellCommand` tronquée — était
+noyée entre les captures, et j'avais lu la suite comme un succès. Rien
+ne s'était plaint : l'ancienne app tournait, correctement, avec
+l'ancien code.
+
+**Ce qui l'a tranché en trente secondes, quand j'ai fini par le faire :**
+`adb shell pm path <pkg>` → `adb pull` → comparer la TAILLE avec l'APK
+construit. 200 520 114 contre 200 526 026. Deux nombres, et deux heures
+d'hypothèses tombaient.
+
+**La règle.** Après tout `adb install`, ne jamais se fier au mot
+« Success » lu en diagonale dans une sortie longue : **vérifier que
+l'APK installé est bien celui du disque** (taille ou empreinte). C'est
+la même leçon que la donnée effacée par les captures (plus haut) : avant
+de chercher un bogue dans du code qu'on vient de voir juste, vérifier
+que c'est bien CE code qui tourne. Une vérification de trente secondes
+avant deux heures de diagnostic.
+
+**Sous-produit utile** : `adb shell run-as <pkg>` fonctionne sur un
+build debug — on peut lire les fichiers de l'app (cache expo-updates,
+bundle de dev, bases SQLite) sans root. Précieux pour savoir CE QUI
+tourne, au lieu de le supposer.
