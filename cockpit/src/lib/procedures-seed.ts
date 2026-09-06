@@ -240,10 +240,22 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "compte-google-proprietaire",
         titre: "AVANT tout : choisir le compte Google qui sera propriétaire",
         detail:
-          "Le compte Google avec lequel on s'inscrit devient PROPRIÉTAIRE du compte développeur, et cette qualité ne se transfère pas d'un clic : Google demande une procédure de transfert, avec vérification des deux côtés. S'inscrire depuis une adresse personnelle attache donc tout le portefeuille à une personne, pas au studio.\n\nUtiliser une adresse du domaine (contact@marnwellstudio.com ou une adresse dédiée admin@). Activer la validation en deux étapes AVANT l'inscription : perdre l'accès à ce compte, c'est perdre le portefeuille — et Google ne rend pas un compte développeur sur simple demande.",
+          "RÉPONSE : contact@marnwellstudio.com — PAS gloomingagency@gmail.com.\n\n" +
+          "LA RAISON QUI TRANCHE, ET ELLE EST SIMPLE : on POSSÈDE marnwellstudio.com, on ne possède pas un gmail. " +
+          "Si l'accès au compte propriétaire se perd, la récupération passe par l'adresse de secours. Avec une adresse du domaine, cette adresse se recrée depuis le panneau du bureau d'enregistrement, en cinq minutes, parce qu'on est propriétaire du domaine. Avec un gmail, Google est seul juge — et un compte Google suspendu ou perdu emporte AVEC LUI le compte développeur, donc tout le portefeuille. Google ne rend pas un compte développeur sur simple demande.\n\n" +
+          "TROIS RAISONS QUI S'ADDITIONNENT :\n" +
+          "1. LE COMPTE EST UN ACTIF, pas un accès personnel. La qualité de propriétaire ne se transfère pas d'un clic : Google impose une procédure de transfert vérifiée des deux côtés, qui prend des semaines. S'inscrire depuis une adresse personnelle attache le portefeuille à une personne — ce qui gêne le jour où l'on cède une app, où l'on prend un associé, ou simplement où l'on sépare le studio de soi.\n" +
+          "2. LE RAYON D'EXPLOSION. Une adresse « utilisée un peu partout » porte un historique : autres services Google, autres inscriptions, autres litiges possibles. Or Google bannit PAR ASSOCIATION (décision D2). Un problème sans rapport sur cette identité peut atteindre le compte développeur. Une identité dédiée limite les dégâts à ce qu'elle contient.\n" +
+          "3. LA COHÉRENCE AU CONTRÔLE. Le D-U-N-S, le site, la fiche D&B et le profil développeur portent tous marnwellstudio.com. Une adresse au même domaine ferme une question d'examen avant qu'elle ne soit posée ; un gmail personnel en ouvre une.\n\n" +
+          "CE QUE ÇA DEMANDE CONCRÈTEMENT — et ce n'est ni long ni payant. Le domaine est hébergé chez IONOS, pas chez Google Workspace : contact@marnwellstudio.com N'EST donc PAS encore un compte Google. Il faut le créer via « Créer un compte Google » → « Utiliser mon adresse e-mail actuelle » (gratuit, aucun abonnement Workspace nécessaire). Google envoie un code de vérification dans la boîte IONOS.",
         qui: "humain",
         attention:
-          "Ce choix se fait à l'écran de connexion, AVANT le formulaire : une fois l'inscription commencée, changer de compte veut dire tout recommencer.",
+          "Ce choix se fait à l'écran de connexion, AVANT le formulaire : une fois l'inscription commencée, changer de compte veut dire tout recommencer.\n\n" +
+          "QUATRE CONDITIONS, toutes obligatoires — sans elles, l'adresse du domaine devient plus fragile qu'un gmail :\n" +
+          "· RENOUVELLEMENT AUTOMATIQUE DU DOMAINE activé chez IONOS. Domaine expiré = adresse perdue = récupération impossible. C'est le seul vrai risque de cette option, et il se supprime en un clic.\n" +
+          "· LA BOÎTE SE RELÈVE. Sans Gmail, les messages de Google arrivent chez IONOS. Play envoie ses avertissements — retrait d'app, non-conformité — avec un délai de réponse. Une boîte jamais ouverte, c'est une app retirée sans l'avoir su. Mettre un renvoi vers l'adresse lue tous les jours.\n" +
+          "· VALIDATION EN DEUX ÉTAPES activée AVANT l'inscription, avec les codes de secours imprimés et rangés hors de l'ordinateur. Google l'exige pour les comptes développeurs.\n" +
+          "· CE COMPTE NE SERT À RIEN D'AUTRE. Pas de YouTube, pas d'achats, pas de second compte développeur. C'est ce qui donne son sens à la raison n° 2.",
       },
       {
         code: "compte-creation",
