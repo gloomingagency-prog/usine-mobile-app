@@ -247,7 +247,19 @@ export const PROCEDURES: ProcedureSeed[] = [
           "1. LE COMPTE EST UN ACTIF, pas un accès personnel. La qualité de propriétaire ne se transfère pas d'un clic : Google impose une procédure de transfert vérifiée des deux côtés, qui prend des semaines. S'inscrire depuis une adresse personnelle attache le portefeuille à une personne — ce qui gêne le jour où l'on cède une app, où l'on prend un associé, ou simplement où l'on sépare le studio de soi.\n" +
           "2. LE RAYON D'EXPLOSION. Une adresse « utilisée un peu partout » porte un historique : autres services Google, autres inscriptions, autres litiges possibles. Or Google bannit PAR ASSOCIATION (décision D2). Un problème sans rapport sur cette identité peut atteindre le compte développeur. Une identité dédiée limite les dégâts à ce qu'elle contient.\n" +
           "3. LA COHÉRENCE AU CONTRÔLE. Le D-U-N-S, le site, la fiche D&B et le profil développeur portent tous marnwellstudio.com. Une adresse au même domaine ferme une question d'examen avant qu'elle ne soit posée ; un gmail personnel en ouvre une.\n\n" +
-          "CE QUE ÇA DEMANDE CONCRÈTEMENT — et ce n'est ni long ni payant. Le domaine est hébergé chez IONOS, pas chez Google Workspace : contact@marnwellstudio.com N'EST donc PAS encore un compte Google. Il faut le créer via « Créer un compte Google » → « Utiliser mon adresse e-mail actuelle » (gratuit, aucun abonnement Workspace nécessaire). Google envoie un code de vérification dans la boîte IONOS.",
+          "CE QUE ÇA DEMANDE CONCRÈTEMENT. Le domaine est hébergé chez IONOS, pas chez Google Workspace : contact@marnwellstudio.com N'EST donc PAS encore un compte Google. Et c'est là que Google pousse à payer.\n\n" +
+          "GOOGLE POUSSE VERS WORKSPACE, MAIS NE L'EXIGE PAS. Quand on saisit une adresse à son propre domaine, l'inscription propose Workspace (~7 €/mois). L'option gratuite « utiliser mon adresse actuelle » EXISTE toujours, mais Google l'a rendue difficile à trouver et ne l'affiche pas dans tous les parcours. Ce n'est pas un bogue : c'est le parcours de vente.\n\n" +
+          "LE CHEMIN GRATUIT, À ESSAYER D'ABORD (10 min) :\n" +
+          "1. Fenêtre de navigation PRIVÉE, déconnecté de tout compte Google — connecté, le parcours change et l'option disparaît.\n" +
+          "2. accounts.google.com/signup → « Pour mon usage personnel ».\n" +
+          "3. À l'étape où Google demande de CHOISIR une adresse Gmail, chercher le lien « Utiliser mon adresse e-mail actuelle » (sous le champ, en petit). C'est LUI qu'il faut, et lui seul.\n" +
+          "4. Saisir contact@marnwellstudio.com. Google envoie un code dans la boîte IONOS.\n\n" +
+          "SI CE LIEN N'APPARAÎT PAS — et c'est fréquent — NE PAS PAYER WORKSPACE POUR AUTANT. Le repli coûte 0 € et garde l'essentiel :\n" +
+          "· créer un compte GMAIL DÉDIÉ au studio, neuf, qui ne servira à rien d'autre (ex. marnwellstudio.apps@gmail.com) ;\n" +
+          "· mettre contact@marnwellstudio.com en ADRESSE DE RÉCUPÉRATION — c'est là que se joue tout l'argument : la récupération s'ancre sur un domaine qu'on possède ;\n" +
+          "· mettre contact@marnwellstudio.com comme e-mail de contact PUBLIC dans la Play Console (champ distinct du compte de connexion).\n\n" +
+          "CE QUE CE REPLI CONSERVE : l'identité dédiée (donc le rayon d'explosion limité), la récupération ancrée sur le domaine, et la cohérence publique avec le D-U-N-S. CE QU'IL PERD : l'adresse de CONNEXION n'est pas au domaine. C'est cosmétique — personne ne la voit.\n\n" +
+          "QUAND WORKSPACE SE JUSTIFIE VRAIMENT, et ce n'est pas pour le prestige : il permet de TRANSFÉRER le compte à un autre utilisateur du domaine, et à un administrateur de récupérer un accès perdu. Le jour où le portefeuille se vend ou s'associe, cela vaut 7 €/mois. Pas avant la première publication.",
         qui: "humain",
         attention:
           "Ce choix se fait à l'écran de connexion, AVANT le formulaire : une fois l'inscription commencée, changer de compte veut dire tout recommencer.\n\n" +
