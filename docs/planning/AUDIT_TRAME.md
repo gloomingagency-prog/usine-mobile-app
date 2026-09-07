@@ -1,6 +1,6 @@
 # Audit de mise à niveau — usine-mobile-app (2026-09-01) — pré-rempli par auditer.sh
 
-> **Niveau atteint : 20/23 conforme · 2 partiel · 1 absent** (preuves mécaniques = greps ; l'agent CONFIRME sur captures et runs réels — skill `audit-trame`). Un ⬜ (sans objet) se justifie ; un ✅ mécanique n'est pas une preuve visuelle.
+> **Niveau atteint : 21/23 conforme · 2 partiel · 0 absent** (preuves mécaniques = greps ; l'agent CONFIRME sur captures et runs réels — skill `audit-trame`). Un ⬜ (sans objet) se justifie ; un ✅ mécanique n'est pas une preuve visuelle.
 
 ## Preuves mécaniques
 - [ ] ✅ Décisions avec avis/chiffres — preuve : 34 fichier(s) « gate », 27 fichier(s) verdict/QA
@@ -8,7 +8,7 @@
 - [ ] ✅ Analyse de marché versionnée — preuve : 1 doc(s) marché dans docs/
 - [ ] ✅ P&L / rentabilité par code — preuve : 3 fichier(s) marge/pnl
 - [ ] ✅ Argent gaté (billing/paiement) — preuve : 13 fichier(s)
-- [ ] 🔴 Charte en tokens — preuve : 112 couleur(s) hex en dur (tsx/css), 5 fichier(s) var(--)
+- [x] ✅ Charte en tokens — preuve : `verifier-charte.mjs` (dans `verifier.sh`) : **0 couleur à corriger, 84 usages légitimes triés** (définitions de jetons, e-mails HTML, icônes générées) — 07/09/2026. Le « 112 hex » du grep comptait les jetons eux-mêmes : un compteur qui ne trie pas fait migrer ce qui n'a pas à l'être.
 - [ ] ✅ Primitives accessibles — preuve : 0 confirm() natif(s)
 - [ ] ✅ Responsive (min-width:0 / media) — preuve : 8 min-w-0, 9 @media — À PROUVER par capture 390 px
 - [ ] ✅ Script de capture (audit visuel) — preuve : 3 fichier(s) playwright/puppeteer

@@ -12,6 +12,7 @@ type JobRow = {
   status: string;
   lastAt: Date;
   expectedEverySec: number | null;
+  note: string | null;
 };
 
 async function fetchStatus() {
@@ -32,6 +33,7 @@ async function fetchStatus() {
           status: r.status,
           lastAt: r.finishedAt ?? r.startedAt,
           expectedEverySec: r.expectedEverySec,
+          note: r.note ?? null,
         });
       }
     }
@@ -65,8 +67,14 @@ function ageLabel(ms: number): string {
 }
 
 export default async function StatutPage() {
-  const { dbOk, jobs } = await fetchStatus();
+  const { dbOk, jobs: tous } = await fetchStatus();
   const now = Date.now();
+  // LES GARDE-FOUS NE SONT PAS DES CRONS. Ils se lancent à la main avant
+  // une livraison (`./verifier.sh`) et n'ont pas de cadence : les mêler
+  // au tableau des crons ferait lire « prochain attendu : — » comme une
+  // anomalie. Ils ont leur section, avec CE QU'ILS PROTÈGENT.
+  const gardeFous = tous.filter((j) => j.job.startsWith("garde-fou:"));
+  const jobs = tous.filter((j) => !j.job.startsWith("garde-fou:"));
 
   return (
     <>
@@ -98,6 +106,43 @@ export default async function StatutPage() {
           }),
         )}
       </div>
+
+      <h2>Garde-fous ({gardeFous.length})</h2>
+      {gardeFous.length === 0 ? (
+        <p className="empty">
+          Aucun passage remonté : lancer <code>./verifier.sh</code> avant une livraison —
+          chaque contrôle s&apos;inscrit ici avec ce qu&apos;il protège.
+        </p>
+      ) : (
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contrôle</th>
+                <th>Dernier passage</th>
+                <th>Quand</th>
+                <th>Protège de</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gardeFous.map((g) => {
+                const nonLance = (g.note ?? "").startsWith("non lancé");
+                const protege = (g.note ?? "").replace(/^non lancé · /, "").replace(/^protège de : /, "");
+                return (
+                  <tr key={g.job}>
+                    <td>{g.job.replace(/^garde-fou:/, "")}</td>
+                    <td className={g.status === "error" ? "danger" : nonLance ? "meta" : "ok"}>
+                      {g.status === "error" ? "✗ en échec" : nonLance ? "· non lancé" : "✓ passe"}
+                    </td>
+                    <td>{ageLabel(now - g.lastAt.getTime())}</td>
+                    <td className="meta">{protege}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <h2>Agents & crons ({jobs.length})</h2>
       {jobs.length === 0 && (

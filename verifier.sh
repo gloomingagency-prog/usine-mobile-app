@@ -63,6 +63,24 @@ fi
 # bouton copier reste visible » se comprend six mois plus tard.
 declare -a NOMS PROTEGE CMDS LENTS
 ajouter() { NOMS+=("$1"); PROTEGE+=("$2"); CMDS+=("$3"); LENTS+=("$4"); }
+# Résultats accumulés, remontés au cockpit en fin de passage (voir plus bas).
+RESULTATS="[]"
+noter() { # nom protege etat detail
+  RESULTATS="$(printf '%s' "$RESULTATS" | node -e '
+    const [nom, protege, etat, detail] = process.argv.slice(1);
+    let d = ""; process.stdin.on("data", c => d += c).on("end", () => {
+      const a = JSON.parse(d || "[]"); a.push({ nom, protege, etat, detail });
+      process.stdout.write(JSON.stringify(a));
+    });' "$1" "$2" "$3" "$4")"
+}
+
+# UN SEUL REGISTRE DE LEÇONS. Une autre session en a créé un second
+# (`docs/LECONS.md`) à côté du canonique (`docs/planning/LECONS.md`) :
+# deux registres, c'est deux vérités qui divergent, et une leçon rangée au
+# mauvais endroit est une leçon qu'on repaie. Le test coûte zéro.
+ajouter "un seul registre de leçons" \
+        "une leçon consignée dans un second fichier que personne ne relit" \
+        "test ! -e '$ICI/docs/LECONS.md' && test -f '$ICI/docs/planning/LECONS.md'" 0
 
 ajouter "types du cockpit" \
         "une page qui tombe en production sur un champ renommé" \
@@ -125,19 +143,30 @@ for i in "${!NOMS[@]}"; do
     # dont personne ne parle se confond avec un contrôle réussi.
     echo "  · ${NOMS[$i]} — non lancé (interroge un service ; --tout pour l'inclure)"
     IGNORES=$((IGNORES + 1))
+    noter "${NOMS[$i]}" "${PROTEGE[$i]}" ignore ""
     continue
   fi
   printf "  · %s … " "${NOMS[$i]}"
   if sortie="$(eval "${CMDS[$i]}" 2>&1)"; then
     echo "✓"
+    noter "${NOMS[$i]}" "${PROTEGE[$i]}" ok ""
   else
     echo "✗"
     ECHECS=$((ECHECS + 1))
+    noter "${NOMS[$i]}" "${PROTEGE[$i]}" echec "$(echo "$sortie" | tail -1 | cut -c1-160)"
     echo "    protège de : ${PROTEGE[$i]}"
     echo "$sortie" | tail -14 | sed 's/^/    /'
     echo
   fi
 done
+
+# LE VERDICT REMONTE AU COCKPIT (page Statut), lisible au téléphone.
+# Jamais bloquant : une remontée qui échoue ne doit pas faire échouer une
+# vérification qui, elle, a réussi. `--liste` ne remonte rien : rien n'a
+# été lancé.
+if [ -n "${DATABASE_URL:-}" ]; then
+  (cd "$ICI/cockpit" && printf '%s' "$RESULTATS" | node scripts/publier-garde-fous.mjs) >/dev/null 2>&1 || true
+fi
 
 echo
 if [ "$ECHECS" -eq 0 ]; then

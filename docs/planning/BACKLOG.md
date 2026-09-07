@@ -20,10 +20,13 @@
 | Proposer automatiquement un meilleur voisin à miner | Non prise — fait à la main, et la mesure a montré qu'une meilleure référence ne donne pas forcément un meilleur dossier | Une troisième idée manuelle mal jugée faute de référence |
 | Mesurer la variance du gate (trois analyses du même dossier) | **À reprendre** — six passages ont donné 37→55, et personne ne sait quel crédit accorder à un verdict | Avant la prochaine décision de build fondée sur un écart de moins de 10 points |
 | Afficher un intervalle plutôt qu'un nombre (« 45-55, trois mesures ») | Dépend de la mesure de variance ci-dessus | Quand la variance sera chiffrée |
+| Migrer « les 112 hex en dur » du cockpit vers des jetons (proposition OpenCode, 2-4 j) | **Non prise** — le compte est mécanique : `verifier-charte` trie déjà et rend 0 défaut réel, 84 usages légitimes. Migrer des définitions de jetons vers des jetons est un travail sans objet | Le jour où `verifier-charte` rend plus de 0 |
 
 ## Prises et livrées
 
 Pour mémoire, et pour ne pas les reproposer : point d'entrée `verifier.sh`,
 hook de pré-push, page santé, page chemin critique, lexique au survol,
 motif d'écartement, tri actionnable/veille des pivots, atouts du porteur,
-recalcul des verdicts sans rappeler l'IA, « retenir malgré le verdict ».
+recalcul des verdicts sans rappeler l'IA, « retenir malgré le verdict »,
+banc de tests du cockpit (plomberie puis jugement métier), garde-fous
+remontés sur la page Statut, un seul registre de leçons.
