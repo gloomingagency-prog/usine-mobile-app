@@ -263,3 +263,33 @@ partout où il est lu — l'accueil le faisait déjà, pas la veille.
 *Consignée d'abord dans un second fichier `docs/LECONS.md`, créé par une
 autre session : deux registres, c'est deux vérités qui divergent. Fusionnée
 ici, et `verifier.sh` refuse désormais qu'un second registre existe.*
+
+## Un test qui ne se charge pas compte pour zéro (07/09/2026)
+
+**Le piège.** Le banc du cockpit affichait « 16 tests verts » ; mon
+nouveau fichier de 14 tests n'en exécutait aucun. Il tombait à l'import —
+`pret-a-publier.ts` importe via l'alias `@/`, que vitest ne connaissait
+pas — et le résumé disait « 1 failed, 16 passed » sur une ligne que
+l'œil lit comme un succès. Le premier banc ne touchait que des modules
+sans alias : il passait par chance, pas par construction.
+
+**La règle.** Un fichier de test qui échoue à l'import ne compte pas
+zéro test raté : il compte zéro test tout court, et le total reste vert.
+Lire « Test Files », pas seulement « Tests ». Et déclarer l'alias des
+sources dans `vitest.config.mts` avant d'écrire le premier test qui
+touche un vrai module.
+
+## Un audit mécanique n'est pas une preuve (07/09/2026)
+
+**Le piège.** L'audit trame marquait « Charte en tokens » en rouge :
+« 112 couleurs hex en dur ». Le garde-fou trieur (`verifier-charte`)
+en rend **0 à corriger et 84 légitimes** — définitions de jetons, e-mails
+HTML, icônes générées. Le grep comptait les jetons eux-mêmes. Sur cette
+base, l'autre session proposait « migrer les 112 hex, 2 à 4 jours » :
+faire migrer des jetons vers des jetons.
+
+**La règle.** Quand un compteur mécanique et un garde-fou qui TRIE se
+contredisent, c'est le trieur qui a raison — c'est pour ça qu'il existe.
+Avant d'ouvrir un chantier sur un chiffre d'audit, demander au garde-fou
+correspondant ce qu'il en pense. Ici : trente secondes, contre deux à
+quatre jours de travail sans objet.
