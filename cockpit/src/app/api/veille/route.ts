@@ -67,8 +67,18 @@ export async function GET(req: NextRequest) {
     if (vus.has(h.job)) continue;
     vus.add(h.job);
     const dernier = (h.finishedAt ?? h.startedAt).getTime();
-    const cadence = (h.expectedEverySec ?? 86400) * 1000;
-    if (Date.now() - dernier > 2 * cadence) {
+    // Un job SANS cadence déclarée n'est pas un cron (les captures store se
+    // font à la main avant une soumission et posent volontairement NUL) :
+    // lui prêter 24 h par défaut fabriquait une « PANNE » quotidienne
+    // (incident 2026-09-06/07 : captures-fr/en « silencieuses depuis 116 h »
+    // alors que le radar et le gate tournaient). Même règle que l'accueil
+    // (`ceQuiEstCasse`) : pas de cadence → pas d'alerte de silence ; les
+    // erreurs restent signalées ci-dessous, la fraîcheur reste sur /sante.
+    if (!h.expectedEverySec) {
+      if (h.status !== "error") continue;
+    }
+    const cadence = (h.expectedEverySec ?? 0) * 1000;
+    if (cadence > 0 && Date.now() - dernier > 2 * cadence) {
       const heures = Math.round((Date.now() - dernier) / 3600000);
       await alerter(
         `silencieux:${h.job}:${jour}`,
