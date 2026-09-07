@@ -72,6 +72,10 @@ ajouter "charte du cockpit" \
         "un bouton invisible — donc une valeur retapée à la main" \
         "node '$ICI/cockpit/scripts/verifier-charte.mjs'" 0
 
+ajouter "tests du cockpit" \
+        "une régression logique (signature, badges, lexique) passée en production" \
+        "cd '$ICI/cockpit' && npx vitest run" 0
+
 ajouter "calibration du gate" \
         "un juge qui ne peut plus dire oui, ou plus dire non" \
         "cd '$ICI/gate' && node calibration.mjs" 1

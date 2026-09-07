@@ -1,6 +1,6 @@
 # Audit de mise à niveau — usine-mobile-app (2026-09-01) — pré-rempli par auditer.sh
 
-> **Niveau atteint : 19/23 conforme · 2 partiel · 2 absent** (preuves mécaniques = greps ; l'agent CONFIRME sur captures et runs réels — skill `audit-trame`). Un ⬜ (sans objet) se justifie ; un ✅ mécanique n'est pas une preuve visuelle.
+> **Niveau atteint : 20/23 conforme · 2 partiel · 1 absent** (preuves mécaniques = greps ; l'agent CONFIRME sur captures et runs réels — skill `audit-trame`). Un ⬜ (sans objet) se justifie ; un ✅ mécanique n'est pas une preuve visuelle.
 
 ## Preuves mécaniques
 - [ ] ✅ Décisions avec avis/chiffres — preuve : 34 fichier(s) « gate », 27 fichier(s) verdict/QA
@@ -22,7 +22,7 @@
 - [ ] 🟡 Sécurité base par script (RLS/policies) — preuve : 0 fichier(s) SQL RLS
 - [ ] 🟡 Erreurs (Sentry) — preuve : 0 fichier(s)
 - [ ] ✅ Analytics produit — preuve : 1 fichier(s)
-- [ ] 🔴 Tests — preuve : 0 fichier(s) de test, verify.sh : non, CI : 0 workflow(s)
+- [x] ✅ Tests — preuve : vitest + 16 tests verts (signature HMAC, badges, lexique), branché dans verifier.sh — 2026-09-07
 - [ ] ✅ CLAUDE.md à jour — preuve : 155 lignes, règles permanentes : 1 mention(s)
 - [ ] ✅ Registre des leçons — preuve : 1 fichier(s) LECONS
 - [ ] ✅ Revue de pilotage sur chiffres — preuve : 4 fichier(s)
@@ -35,6 +35,9 @@
 
 ## Plan de mise à niveau — par ce que chaque maillon DÉBLOQUE (à ordonner par l'agent)
 6. Charte en tokens
-20. Tests
+- [x] **20. Tests — LIVRÉ le 2026-09-07** : vitest + `npm test` ; 16 tests sur la logique pure
+  (signature des liens d'action, badges de statut, lexique). Correction au passage :
+  `termeDe` ne matche plus un terme à l'intérieur d'un autre mot (« go » dans
+  « Google ») — frontière de mot des deux côtés. Relancé par `./verifier.sh`.
 
 Règle : un maillon à la fois, non destructif, testé en réel, commité, coché ici. Leçon → `trames.sh lecon`.

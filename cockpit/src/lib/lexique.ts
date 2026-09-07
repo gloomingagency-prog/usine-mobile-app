@@ -48,7 +48,11 @@ export const LEXIQUE: Record<string, string> = {
 export function termeDe(texte: string): Terme | null {
   const bas = texte.toLowerCase();
   for (const [mot, definition] of Object.entries(LEXIQUE)) {
-    if (bas.includes(mot)) return { mot, definition };
+    // Frontière de mot des DEUX côtés : « go » ne doit pas matcher dans
+    // « Google » (leçon « sang » dans « sanglota » — un préfixe attrape
+    // toujours plus large que la cible).
+    const motif = new RegExp(`(^|[^\\p{L}\\p{N}])${mot}([^\\p{L}\\p{N}]|$)`, "u");
+    if (motif.test(bas)) return { mot, definition };
   }
   return null;
 }
