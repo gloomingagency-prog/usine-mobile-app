@@ -19,3 +19,22 @@ chassis/node_modules/
 
 # Prompt d'adoption généré par la trame — éphémère
 PROMPT_A_COLLER.md
+opencode.json
+.mcp.json
+.claude-session.pid
+.claude-prompt.txt
+LANCER_CLAUDE.command
+.claude-fin.txt
+.claude-fin-envoye
+.claude-consignes.md
+.claude-resume.txt
+
+# Artefacts de session (opencode/Lanceur) — jamais versionnés
+.claude/
+.opencode-agent
+.opencode-port
+.opencode-serveur.log
+.opencode-session
+
+# Artéfact de compilation TypeScript incrémental (régénéré à chaque tsc)
+*.tsbuildinfo
