@@ -653,9 +653,39 @@ export const PROCEDURES: ProcedureSeed[] = [
           "Trois candidats servent régulièrement les LLC détenues par un non-résident. LEURS POLITIQUES CHANGENT SANS PRÉAVIS : vérifier l'éligibilité au moment de l'ouverture, ce texte dit quoi comparer, pas ce qui est vrai aujourd'hui.\n\n" +
           "· MERCURY — le plus courant pour ce profil, ouverture en ligne, sous-comptes inclus, sans frais de tenue.\n" +
           "· RELAY — même principe, connu pour un grand nombre de sous-comptes, utile si l'on veut une enveloppe par app.\n" +
-          "· WISE BUSINESS — pas une banque au sens strict mais fournit des coordonnées bancaires américaines ; intéressant si des devises multiples arrivent un jour.\n\n" +
+          "· WISE BUSINESS — pas une banque au sens strict mais fournit des coordonnées bancaires américaines ; sa marge de change est affichée séparément et nettement plus basse que celle des acteurs qui l'intègrent au taux.\n· PAYONEER — proposé par l'agence qui a constitué l'entité. Bon en SECOURS, mauvais en principal : voir l'étape dédiée, il ne satisfait pas l'exigence de compte bancaire de Shopify Payments US.\n\n" +
           "LE CRITÈRE QUI COMPTE VRAIMENT ICI : que l'établissement accepte explicitement une LLC détenue à 100 % par un non-résident, et qu'il verse sans friction depuis Google. Le reste (interface, cartes) est secondaire tant qu'il n'y a qu'un flux entrant.",
         qui: "humain",
+      },
+      {
+        code: "banque-payoneer",
+        titre: "Payoneer : bon en secours, mauvais en principal — et ce n'est pas neutre",
+        detail:
+          "CE QUE PAYONEER EST, ET N'EST PAS. Ce n'est PAS un compte bancaire : c'est un prestataire de paiement qui fournit des « comptes de réception » — des coordonnées bancaires virtuelles ouvertes chez ses banques partenaires, au nom de Payoneer avec une référence à vous. La distinction est technique, mais elle décide de tout ce qui suit.\n\n" +
+          "POURQUOI ELLE DÉCIDE DE TOUT. Shopify Payments US exige un VRAI compte bancaire d'affaires au nom de l'entité. Des coordonnées de réception y sont couramment refusées. Or Shopify Payments US est précisément la raison d'être de la LLC dans ce projet : il supprime la pénalité de 2 % que le plan Basic applique à toute passerelle tierce (`docs/planning/STRATEGIE.md`). Prendre Payoneer comme compte principal, c'est renoncer à ce pour quoi l'entité a été créée.\n\n" +
+          "LE CALCUL QU'IL FAUT POSER, parce qu'il inverse l'intuition :\n" +
+          "· Voie Shopify Payments US (compte bancaire réel) : pas de pénalité de 2 %.\n" +
+          "· Voie de repli (passerelle tierce + Payoneer) : 2 % de pénalité Basic + de l'ordre de 2 % de marge de change Payoneer sur chaque conversion.\n" +
+          "Soit environ QUATRE points de marge d'écart. Sur une boutique, quatre points, c'est souvent toute la marge nette.\n\n" +
+          "LÀ OÙ PAYONEER EST RÉELLEMENT BON, et il l'est : encaisser depuis des places de marché et des plateformes, et accepter sans difficulté une entité américaine détenue par un non-résident — c'est son marché. Comme SECOURS si Shopify Payments US bloque sur le SSN du représentant (le scénario déjà identifié dans le projet e-commerce), c'est le bon outil.\n\n" +
+          "LE POINT QUI NE SE DIT PAS TOUT SEUL. Payoneer est « partenaire de l'agence qui a créé l'entité ». Les agences qui constituent des LLC pour non-résidents perçoivent très généralement une commission d'apport sur ces inscriptions. Cela ne rend pas l'outil mauvais — mais la recommandation n'est pas neutre, et personne n'a intérêt à mettre en avant la marge de change. La vérifier soi-même n'est pas de la méfiance, c'est de la diligence.",
+        qui: "humain",
+        attention:
+          "AUCUN CHIFFRE DE FRAIS N'EST GARANTI ICI. Les grilles changent, et celle en vigueur au moment de l'inscription est la seule qui compte. Les ordres de grandeur ci-dessus servent à POSER LA QUESTION, pas à décider à sa place : ce qu'il faut lire sur la grille du jour est listé à l'étape suivante.",
+      },
+      {
+        code: "banque-payoneer-frais",
+        titre: "Les quatre lignes à lire sur la grille Payoneer — pas les autres",
+        detail:
+          "Une grille tarifaire est longue et la plupart des lignes ne s'appliquent jamais. Quatre seulement décident du coût réel ici :\n\n" +
+          "1. LA MARGE DE CHANGE. C'est de loin la première dépense, et la plus discrète : elle ne s'affiche pas comme un « frais » mais comme un taux légèrement défavorable. La mesure honnête : demander une conversion de 1 000 € et comparer le montant reçu au taux du marché du moment (celui d'un comparateur public). L'écart en pourcentage EST le prix. À comparer avec Wise, qui affiche sa marge séparément et se situe nettement en dessous.\n" +
+          "   Ce point pèse particulièrement ici : la boutique Croscel est en EUR sur un compte américain — il y aura conversion sur chaque versement.\n\n" +
+          "2. LA RÉCEPTION. Gratuite depuis une place de marché partenaire, facturée en pourcentage depuis un virement bancaire ordinaire. Vérifier dans quelle catégorie tombent un versement Shopify et un versement Google Play : la réponse change le coût du tout au tout.\n\n" +
+          "3. LE RETRAIT VERS UN AUTRE COMPTE. Frais fixe si la devise est identique, marge de change sinon (voir point 1). Un retrait mensuel coûte douze fois moins qu'un retrait hebdomadaire à frais fixe.\n\n" +
+          "4. LES FRAIS DORMANTS : cotisation annuelle de carte, et surtout frais d'INACTIVITÉ au-delà de plusieurs mois sans mouvement. Un compte de secours ouvert « au cas où » et jamais utilisé se met à coûter tout seul — c'est le piège classique d'un second compte ouvert trop tôt.",
+        qui: "humain",
+        attention:
+          "Demander la grille APPLICABLE À L'ENTITÉ (LLC américaine détenue par un résident des Émirats), pas la grille grand public affichée sur le site. Les conditions diffèrent selon le pays du titulaire, et c'est celle du dossier qui s'appliquera.",
       },
       {
         code: "banque-reserve-impots",
