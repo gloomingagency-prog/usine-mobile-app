@@ -63,19 +63,25 @@ export const ENTITE = {
   marque: "Marnwell Studio",
   siteWeb: "https://marnwellstudio.com",
   /**
-   * SECOND DOMAINE POSSÉDÉ, volontairement inutilisé pour l'instant.
+   * LE DOMAINE DE L'ENTITÉ — corrigé le 09/09/2026.
    *
-   * `marnwell.com` est plus court et porte le nom légal — c'est un actif
-   * réel, à garder en renouvellement automatique. Mais il n'apparaît
-   * DANS AUCUNE déclaration : ni D&B, ni Google, ni le site, ni les
-   * politiques de confidentialité. L'introduire aujourd'hui créerait une
-   * seconde identité à réconcilier partout, pour zéro bénéfice.
+   * Il avait été noté ici comme « réservé, inutilisé, n'apparaît nulle
+   * part ». C'était FAUX : la conclusion venait de n'avoir regardé qu'un
+   * seul dépôt. `marnwell.com` est validé et réservé de longue date dans
+   * le projet e-commerce (`ecom/docs/planning/ENTITE_FISCALITE.md`), et
+   * MARNWELL LLC y porte déjà la boutique Croscel — publique depuis le
+   * 27/08/2026, déclarée aux États-Unis à l'adresse de la LLC.
    *
-   * Il deviendra le domaine « corporate » le jour où le portefeuille
-   * portera plusieurs marques. D'ici là, toute démarche officielle passe
-   * par marnwellstudio.com — banque comprise (démarche `compte-bancaire`).
+   * CE QUE ÇA CHANGE. L'entité n'est pas « un studio d'apps » : c'est une
+   * société qui exploite des propriétés numériques — des boutiques en
+   * ligne ET des applications mobiles. Les trois domaines ont donc trois
+   * rôles distincts, et les confondre coûte cher :
+   *   · marnwell.com       → l'ENTITÉ (banque, KYB, corporate)
+   *   · marnwellstudio.com → la marque APPS (profil Google Play, politiques)
+   *   · croscel.com        → la boutique
    */
-  domaineReserve: "marnwell.com",
+  domaineEntite: "marnwell.com",
+  boutiques: ["croscel.com"],
   /**
    * L'adresse de contact PUBLIQUE — la même sur les quatre surfaces :
    * profil développeur Google Play, site du studio, politique de
@@ -586,6 +592,10 @@ export const PROCEDURES: ProcedureSeed[] = [
     valeurs: [
       { label: "Nom du compte (obligatoire, à l'identique)", valeur: "MARNWELL LLC",
         aide: "Le compte s'ouvre au nom LÉGAL, jamais à la marque. « Marnwell Studio » n'est pas déposé en DBA : l'écrire ici ferait échouer la vérification, et aucun versement Google n'arriverait sur un titulaire qui ne correspond pas." },
+      { label: "Site web de l'entreprise (champ « website »)", valeur: "https://marnwell.com",
+        aide: "PAS marnwellstudio.com. La banque clique ce lien pour comprendre CE QUE L'ENTREPRISE FAIT, et confrontera ensuite les mouvements du compte à ce qu'elle y a lu. Or ce compte recevra des règlements Shopify (Croscel) ET des versements Google Play : un site qui ne parle que d'applications mobiles créerait un écart entre l'activité déclarée et les flux réels — c'est exactement ce qui déclenche un contrôle de conformité, puis un gel." },
+      { label: "Description de l'activité (champ libre)", valeur: "Digital products company: direct-to-consumer online stores and mobile applications.",
+        aide: "Couvre les DEUX sources de règlement dès le premier jour. Déclarer les deux à l'ouverture ne coûte rien ; les découvrir après coup dans les relevés coûte un contrôle." },
       { label: "Adresse e-mail à utiliser", valeur: "contact@marnwellstudio.com",
         aide: "PAS marnwell.com — voir l'étape « quelle adresse ». C'est celle que portent déjà le D-U-N-S, le site, le profil développeur et les politiques de confidentialité." },
       { label: "Adresse de l'entité", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, USA",
@@ -617,6 +627,24 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "Ne PAS ouvrir le compte avec une adresse personnelle (gmail). Même raison que pour le compte Google Play : on possède le domaine, donc on possède l'adresse de récupération. Un e-mail perdu, c'est un accès bancaire perdu.",
+      },
+      {
+        code: "banque-site-entite",
+        titre: "L'URL à donner : marnwell.com — et il faut qu'il existe",
+        detail:
+          "RÉPONSE : https://marnwell.com, avec une vraie page. Pas marnwellstudio.com, pas « je n'ai pas de site ».\n\n" +
+          "POURQUOI PAS marnwellstudio.com, alors que c'est lui qu'on donne partout ailleurs. Parce que la question n'est pas la même. Google Play demande le site de l'ÉDITEUR D'APPS : marnwellstudio.com est la bonne réponse, et le restera. La banque, elle, demande ce que fait L'ENTREPRISE — pour confronter ensuite les mouvements du compte à ce qu'elle a lu.\n\n" +
+          "OR CE COMPTE VERRA DEUX FLUX : les règlements Shopify de Croscel (boutique publique depuis le 27/08, portée par MARNWELL LLC, déclarée aux États-Unis) et, plus tard, les versements Google Play. Un site qui ne parle que d'applications mobiles pendant que des règlements de commerce en ligne arrivent, c'est un écart entre l'activité déclarée et les flux réels. C'est le motif de contrôle de conformité le plus banal chez une néobanque — et le contrôle finit parfois en gel.\n\n" +
+          "CE QUE LA PAGE DOIT CONTENIR, et rien de plus :\n" +
+          "· MARNWELL LLC, la dénomination légale exacte ;\n" +
+          "· ce que fait l'entreprise, en une phrase qui couvre les DEUX activités ;\n" +
+          "· les propriétés, avec leurs liens : Croscel (croscel.com) et Marnwell Studio (marnwellstudio.com) ;\n" +
+          "· l'adresse de l'entité et contact@marnwellstudio.com ;\n" +
+          "· l'État de constitution.\n\n" +
+          "PAS de promesses commerciales, PAS de chiffres inventés, PAS de mentions d'équipe qui n'existe pas. Une page de vérification se juge sur sa cohérence avec les registres, jamais sur son ambition.",
+        qui: "humain",
+        attention:
+          "Le domaine est aujourd'hui garé chez IONOS : la page n'existe PAS encore. Un lien qui ne répond pas est pire que pas de lien du tout — l'agent de conformité conclut que l'entreprise n'existe pas. La page doit être en ligne AVANT d'ouvrir le dossier bancaire, ce qui tombe bien : l'attente de l'EIN laisse le temps.",
       },
       {
         code: "banque-choisir",
