@@ -63,6 +63,20 @@ export const ENTITE = {
   marque: "Marnwell Studio",
   siteWeb: "https://marnwellstudio.com",
   /**
+   * SECOND DOMAINE POSSÉDÉ, volontairement inutilisé pour l'instant.
+   *
+   * `marnwell.com` est plus court et porte le nom légal — c'est un actif
+   * réel, à garder en renouvellement automatique. Mais il n'apparaît
+   * DANS AUCUNE déclaration : ni D&B, ni Google, ni le site, ni les
+   * politiques de confidentialité. L'introduire aujourd'hui créerait une
+   * seconde identité à réconcilier partout, pour zéro bénéfice.
+   *
+   * Il deviendra le domaine « corporate » le jour où le portefeuille
+   * portera plusieurs marques. D'ici là, toute démarche officielle passe
+   * par marnwellstudio.com — banque comprise (démarche `compte-bancaire`).
+   */
+  domaineReserve: "marnwell.com",
+  /**
    * L'adresse de contact PUBLIQUE — la même sur les quatre surfaces :
    * profil développeur Google Play, site du studio, politique de
    * confidentialité de chaque app, et l'app elle-même. Un écart entre
@@ -560,6 +574,83 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "Ne pas se contenter du prix unitaire : un tarif attractif assorti d'une expédition à 12 € détruit la marge sans qu'on le voie sur la première ligne du devis.",
+      },
+    ],
+  },
+  {
+    id: "compte-bancaire",
+    titre: "Compte bancaire — quelle adresse, et faut-il en ouvrir deux ?",
+    pourquoi:
+      "Le compte bancaire n'est pas une démarche isolée : c'est un maillon de la CHAÎNE D'ENCAISSEMENT. EIN → compte bancaire → profil de paiement Google → une vente peut être encaissée. Tant qu'un maillon manque, une app publiée ne rapporte rien — et la doctrine dit de ne jamais retarder une vente. L'EIN est aujourd'hui le goulot : déposé le 18/08/2026, il passe par l'IRS en fax ou téléphone (associé étranger), trois à cinq semaines.",
+    rang: 3,
+    valeurs: [
+      { label: "Nom du compte (obligatoire, à l'identique)", valeur: "MARNWELL LLC",
+        aide: "Le compte s'ouvre au nom LÉGAL, jamais à la marque. « Marnwell Studio » n'est pas déposé en DBA : l'écrire ici ferait échouer la vérification, et aucun versement Google n'arriverait sur un titulaire qui ne correspond pas." },
+      { label: "Adresse e-mail à utiliser", valeur: "contact@marnwellstudio.com",
+        aide: "PAS marnwell.com — voir l'étape « quelle adresse ». C'est celle que portent déjà le D-U-N-S, le site, le profil développeur et les politiques de confidentialité." },
+      { label: "Adresse de l'entité", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, USA",
+        aide: "La même que chez D&B et Google. La suite « 201-2828 » fait partie de l'adresse." },
+      { label: "État de constitution", valeur: "New Mexico" },
+      { label: "Numéro fiscal fédéral (EIN)", valeur: "EN ATTENTE — bloque l'ouverture", alerte: true,
+        aide: "Aucune banque d'affaires américaine n'ouvre un compte sans EIN. Cette démarche ne peut pas commencer avant qu'il arrive." },
+      { label: "Documents à avoir sous la main", valeur: "Certificate of Organization + Operating Agreement + passeport",
+        aide: "Les trois sont demandés à l'ouverture, en plus de l'EIN. Les avoir scannés à l'avance évite une session interrompue au milieu." },
+    ],
+    etapes: [
+      {
+        code: "banque-attendre-ein",
+        titre: "Attendre l'EIN — rien ne peut commencer avant",
+        detail:
+          "Aucune banque d'affaires américaine (ni Mercury, ni Relay, ni Wise Business) n'ouvre un compte au nom d'une LLC sans son numéro fiscal fédéral. C'est une vérification réglementaire, pas une préférence : il n'y a pas de contournement.\n\n" +
+          "CE QUI PEUT SE FAIRE PENDANT L'ATTENTE, et qui fait gagner une journée le moment venu : rassembler les trois documents (Certificate of Organization, Operating Agreement, passeport) et vérifier que contact@marnwellstudio.com est relevée.",
+        qui: "attente",
+      },
+      {
+        code: "banque-quelle-adresse",
+        titre: "Quelle adresse : marnwellstudio.com, pas marnwell.com",
+        detail:
+          "RÉPONSE : contact@marnwellstudio.com.\n\n" +
+          "CE QUE LA BANQUE VÉRIFIE, ET CE QU'ELLE NE VÉRIFIE PAS. Le contrôle porte sur l'ENTITÉ : dénomination légale (MARNWELL LLC), EIN, statuts, adresse enregistrée, pièce d'identité de l'associé. L'adresse e-mail n'est PAS un élément d'identité — c'est un identifiant de connexion et un canal de contact. Choisir marnwell.com ne rendrait pas le dossier « plus légal », et choisir marnwellstudio.com ne l'affaiblit pas.\n\n" +
+          "CE QUI TRANCHE, DONC, C'EST LA COHÉRENCE. Le D-U-N-S, le site, le profil développeur Google et les politiques de confidentialité portent TOUS marnwellstudio.com. Une banque qui vérifie l'existence de l'entité sur le web trouve marnwellstudio.com et retrouve la même histoire partout. Une adresse à marnwell.com, qui n'apparaît nulle part ailleurs, n'apporte rien et ouvre une question — petite, mais gratuite à éviter.\n\n" +
+          "LE SEUL ARGUMENT POUR marnwell.com serait qu'il ressemble davantage au nom légal. Il ne tient pas : le compte s'ouvre au nom MARNWELL LLC quel que soit le domaine de l'e-mail. Le domaine ne change pas le titulaire.\n\n" +
+          "QUE FAIRE DE marnwell.com ALORS : le GARDER, renouvellement automatique activé. Il est plus court, il porte le nom légal, et c'est un actif réel — il pourra devenir le domaine « corporate » le jour où le portefeuille aura plusieurs marques. Aujourd'hui, l'utiliser créerait une seconde identité à réconcilier partout (D&B, Google, site, politiques) pour zéro bénéfice.",
+        qui: "humain",
+        attention:
+          "Ne PAS ouvrir le compte avec une adresse personnelle (gmail). Même raison que pour le compte Google Play : on possède le domaine, donc on possède l'adresse de récupération. Un e-mail perdu, c'est un accès bancaire perdu.",
+      },
+      {
+        code: "banque-choisir",
+        titre: "Choisir l'établissement — ce qui compte pour une LLC à associé étranger",
+        detail:
+          "Trois candidats servent régulièrement les LLC détenues par un non-résident. LEURS POLITIQUES CHANGENT SANS PRÉAVIS : vérifier l'éligibilité au moment de l'ouverture, ce texte dit quoi comparer, pas ce qui est vrai aujourd'hui.\n\n" +
+          "· MERCURY — le plus courant pour ce profil, ouverture en ligne, sous-comptes inclus, sans frais de tenue.\n" +
+          "· RELAY — même principe, connu pour un grand nombre de sous-comptes, utile si l'on veut une enveloppe par app.\n" +
+          "· WISE BUSINESS — pas une banque au sens strict mais fournit des coordonnées bancaires américaines ; intéressant si des devises multiples arrivent un jour.\n\n" +
+          "LE CRITÈRE QUI COMPTE VRAIMENT ICI : que l'établissement accepte explicitement une LLC détenue à 100 % par un non-résident, et qu'il verse sans friction depuis Google. Le reste (interface, cartes) est secondaire tant qu'il n'y a qu'un flux entrant.",
+        qui: "humain",
+      },
+      {
+        code: "banque-reserve-impots",
+        titre: "La réserve d'impôts : des SOUS-COMPTES, pas un second établissement",
+        detail:
+          "Le besoin réel derrière « faut-il deux comptes ? » est souvent celui-ci : ne pas dépenser l'argent qui appartient au fisc. Il se règle SANS second établissement.\n\n" +
+          "Mercury comme Relay offrent des sous-comptes gratuits à l'intérieur du même compte : un pour l'exploitation, un pour la réserve fiscale, un par app si le portefeuille grandit. C'est un virement interne instantané, pas une seconde relation bancaire à entretenir.\n\n" +
+          "Le POURCENTAGE à mettre de côté se fixe avec le comptable qui prépare la déclaration : il dépend du régime de la LLC et de la situation personnelle de l'associé. Ne pas le deviner ici.",
+        qui: "humain",
+      },
+      {
+        code: "banque-second-compte",
+        titre: "Deux comptes : OUI, mais pas maintenant — et le déclencheur est écrit",
+        detail:
+          "RÉPONSE COURTE : un seul compte aujourd'hui, un second le jour où de l'argent arrive vraiment.\n\n" +
+          "LA BONNE RAISON D'EN AVOIR DEUX, ET ELLE EST SÉRIEUSE : une LLC détenue par un non-résident, chez une néobanque, peut voir son compte gelé ou fermé sur un simple changement de politique interne — sans faute, sans préavis, et les fonds sont immobilisés plusieurs semaines. Si tout le revenu du portefeuille arrive sur un compte unique, l'activité s'arrête ce jour-là.\n\n" +
+          "LES MAUVAISES RAISONS : séparer les impôts (les sous-comptes le font, gratuitement) et séparer les apps (les sous-comptes aussi).\n\n" +
+          "POURQUOI PAS MAINTENANT : ouvrir un second compte demande une seconde vérification d'identité complète, et protège… zéro euro. Le portefeuille n'a rien encaissé. C'est du travail contre un risque qui n'existe pas encore.\n\n" +
+          "LE DÉCLENCHEUR, ÉCRIT POUR NE PAS ÊTRE OUBLIÉ : ouvrir le second compte à la RÉCEPTION DU PREMIER VERSEMENT GOOGLE. C'est un événement observable, il ne demande aucun jugement, et c'est exactement le moment où un gel commencerait à coûter cher.\n\n" +
+          "UN DÉTAIL QUI ANNULERAIT LE BÉNÉFICE : deux néobanques peuvent s'appuyer sur la MÊME banque partenaire. Deux comptes derrière un seul établissement réel ne protègent de rien. Vérifier que le second repose sur un partenaire différent — sinon prendre une structure différente (une banque traditionnelle, ou Wise).",
+        qui: "humain",
+        attention:
+          "Ne pas ouvrir deux comptes le même jour « pour être tranquille » : deux dossiers KYC simultanés au nom de la même entité, depuis la même adresse IP, déclenchent des contrôles supplémentaires chez les deux établissements.",
       },
     ],
   },
