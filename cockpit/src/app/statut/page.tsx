@@ -13,6 +13,13 @@ type JobRow = {
   lastAt: Date;
   expectedEverySec: number | null;
   note: string | null;
+  /**
+   * Dernier échec CONNU antérieur au passage courant — `null` si aucun
+   * dans les passages retenus. « ✓ passe » ne dit pas depuis quand : un
+   * contrôle vert ce matin et rouge hier n'est pas un contrôle sain, et
+   * c'est précisément le moment où l'on regarde cette page.
+   */
+  dernierEchec: Date | null;
 };
 
 async function fetchStatus() {
@@ -25,16 +32,26 @@ async function fetchStatus() {
       .from(schema.cronHeartbeats)
       .orderBy(desc(schema.cronHeartbeats.startedAt))
       .limit(500);
+    // Les lignes arrivent du plus récent au plus ancien : la PREMIÈRE vue
+    // pour un job est son passage courant, la première en erreur ENSUITE
+    // est son dernier échec connu.
     const byJob = new Map<string, JobRow>();
     for (const r of rows) {
-      if (!byJob.has(r.job)) {
+      const quand = r.finishedAt ?? r.startedAt;
+      const deja = byJob.get(r.job);
+      if (!deja) {
         byJob.set(r.job, {
           job: r.job,
           status: r.status,
-          lastAt: r.finishedAt ?? r.startedAt,
+          lastAt: quand,
           expectedEverySec: r.expectedEverySec,
           note: r.note ?? null,
+          dernierEchec: null,
         });
+        continue;
+      }
+      if (deja.dernierEchec === null && r.status === "error") {
+        deja.dernierEchec = quand;
       }
     }
     return { dbOk: true as const, jobs: [...byJob.values()] };
@@ -134,7 +151,18 @@ export default async function StatutPage() {
                     <td className={g.status === "error" ? "danger" : nonLance ? "meta" : "ok"}>
                       {g.status === "error" ? "✗ en échec" : nonLance ? "· non lancé" : "✓ passe"}
                     </td>
-                    <td>{ageLabel(now - g.lastAt.getTime())}</td>
+                    <td>
+                      {ageLabel(now - g.lastAt.getTime())}
+                      {/* Le passé du contrôle, quand il y en a un : c'est la
+                          différence entre « ça passe » et « ça passe depuis
+                          peu ». Affiché seulement s'il a VRAIMENT échoué
+                          avant — sinon la colonne resterait bruyante. */}
+                      {g.status !== "error" && g.dernierEchec && (
+                        <span className="danger" style={{ display: "block", fontSize: "0.85em" }}>
+                          a échoué {ageLabel(now - g.dernierEchec.getTime())}
+                        </span>
+                      )}
+                    </td>
                     <td className="meta">{protege}</td>
                   </tr>
                 );

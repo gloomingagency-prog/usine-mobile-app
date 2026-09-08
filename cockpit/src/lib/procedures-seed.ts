@@ -564,6 +564,55 @@ export const PROCEDURES: ProcedureSeed[] = [
     ],
   },
   {
+    id: "sentry-cockpit",
+    titre: "Sentry du cockpit — voir les erreurs au lieu de les subir",
+    pourquoi:
+      "Les crons ont leur heartbeat et leur alerte de veille ; les PAGES du cockpit n'avaient rien. Une page de pilotage qui plante en production n'était vue que si on tombait dessus — et une décision qui ne se prend pas parce qu'un écran est cassé ne laisse aucune trace. Le code est POSÉ et attend son DSN : tant qu'il est absent, rien ne s'initialise et le cockpit fonctionne exactement comme avant.",
+    rang: 6,
+    valeurs: [
+      { label: "Nom du projet Sentry", valeur: "usine-cockpit",
+        aide: "Distinct de celui de l'app. Mélanger les deux flux rendrait la première question devant une erreur — « laquelle des deux ? » — sans réponse." },
+      { label: "Plateforme à choisir", valeur: "Next.js" },
+      { label: "Variable à poser (serveur)", valeur: "SENTRY_DSN_COCKPIT",
+        aide: "Le DSN donné par Sentry après création du projet. À poser dans les variables Vercel du projet `usine-apps-mobile` (Production ET Preview), puis en APPEND dans cockpit/.env pour le local." },
+      { label: "Variable à poser (navigateur)", valeur: "NEXT_PUBLIC_SENTRY_DSN_COCKPIT",
+        aide: "MÊME valeur que ci-dessus. Le préfixe NEXT_PUBLIC_ la rend visible dans le bundle : c'est normal et sans risque — un DSN autorise à ENVOYER une erreur, jamais à en lire une." },
+      { label: "Quota gratuit", valeur: "5 000 erreurs / mois",
+        aide: "Largement au-dessus de ce qu'un cockpit à un utilisateur produit. Les traces de performance sont désactivées dans le code (`tracesSampleRate: 0`) : on cherche des erreurs, pas des mesures de vitesse." },
+    ],
+    etapes: [
+      {
+        code: "sentry-projet",
+        titre: "Créer le projet Sentry",
+        detail:
+          "sentry.io → Projects → Create Project → plateforme « Next.js » → nom `usine-cockpit`.\n\n" +
+          "Le compte Sentry existe déjà (l'app PromptLandia y envoie ses erreurs) : il s'agit d'ajouter un SECOND projet dans la même organisation, pas d'un nouveau compte.",
+        qui: "humain",
+        attention:
+          "Ne PAS réutiliser le DSN de PromptLandia. Les deux produits n'ont ni le même public, ni le même rythme, ni les mêmes erreurs : un flux commun rendrait les deux illisibles.",
+      },
+      {
+        code: "sentry-variables",
+        titre: "Poser les deux variables sur Vercel",
+        detail:
+          "Projet Vercel `usine-apps-mobile` (nom trompeur : c'est bien le cockpit) → Settings → Environment Variables.\n\n" +
+          "Poser SENTRY_DSN_COCKPIT et NEXT_PUBLIC_SENTRY_DSN_COCKPIT à la MÊME valeur, sur Production et Preview.\n\n" +
+          "Puis en local, en APPEND à la fin de cockpit/.env (la dernière occurrence fait foi).",
+        qui: "humain",
+        attention:
+          "Un redéploiement est nécessaire pour que les variables prennent effet : `./livrer.sh` s'en charge et vérifie les routes derrière.",
+      },
+      {
+        code: "sentry-preuve",
+        titre: "Prouver que ça remonte — ne pas croire sur parole",
+        detail:
+          "Une surveillance qu'on n'a pas vue fonctionner ne surveille rien (c'est la leçon du 19/08/2026 sur les mises à jour : « publier n'est pas livrer »).\n\n" +
+          "Ouvrir une page du cockpit avec une adresse volontairement fausse (ex. /viabilite/inexistant), puis vérifier que l'erreur apparaît dans Sentry en moins d'une minute.",
+        qui: "humain",
+      },
+    ],
+  },
+  {
     id: "apple-developer",
     titre: "Compte Apple Developer — organisation",
     pourquoi:

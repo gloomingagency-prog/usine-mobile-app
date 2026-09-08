@@ -20,7 +20,7 @@
 - [ ] ✅ Aucun secret côté client — preuve : 0 NEXT_PUBLIC_*SECRET/KEY/TOKEN
 - [ ] ✅ Webhooks signés/idempotents — preuve : 4 fichier(s) hmac/signature
 - [ ] 🟡 Sécurité base par script (RLS/policies) — preuve : 0 fichier(s) SQL RLS
-- [ ] 🟡 Erreurs (Sentry) — preuve : 0 fichier(s)
+- [ ] 🟡 Erreurs (Sentry) — CODE POSÉ le 08/09/2026 : `@sentry/nextjs`, `instrumentation.ts` (+ `onRequestError`, qui seul fait remonter une page serveur qui plante), configurations serveur/edge/client, `withSentryConfig`. **Inerte tant que `SENTRY_DSN_COCKPIT` est absent** — reste 🟡 jusqu'à la création du projet Sentry (geste humain : démarche `sentry-cockpit` au cockpit). Du code sans DSN ne surveille rien : le cocher vert serait un mensonge.
 - [ ] ✅ Analytics produit — preuve : 1 fichier(s)
 - [x] ✅ Tests — preuve : vitest + 16 tests verts (signature HMAC, badges, lexique), branché dans verifier.sh — 2026-09-07
 - [ ] ✅ CLAUDE.md à jour — preuve : 155 lignes, règles permanentes : 1 mention(s)

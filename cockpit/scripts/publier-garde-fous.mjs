@@ -43,8 +43,11 @@ try {
       insert into cron_heartbeats (id, job, status, expected_every_sec, started_at, finished_at, note)
       values (${id}, ${"garde-fou:" + r.nom}, ${status}, null, now(), now(), ${note})`;
   }
-  // On garde les 3 derniers passages par garde-fou : l'historique utile,
-  // pas un journal qui gonfle à chaque livraison.
+  // On garde les 10 derniers passages par garde-fou. À 3, la page Statut
+  // ne pouvait presque jamais montrer un échec passé : trois livraisons
+  // suffisaient à l'effacer, et « ✓ passe » se lisait alors comme « ça a
+  // toujours passé ». Dix couvre une journée de travail sans faire gonfler
+  // le journal.
   await sql`
     delete from cron_heartbeats h
     where h.job like 'garde-fou:%'
@@ -52,7 +55,7 @@ try {
         select id from (
           select id, row_number() over (partition by job order by started_at desc) as rn
           from cron_heartbeats where job like 'garde-fou:%'
-        ) t where t.rn <= 3
+        ) t where t.rn <= 10
       )`;
 } catch {
   // Silence voulu — voir l'en-tête.
