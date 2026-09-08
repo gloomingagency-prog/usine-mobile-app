@@ -24,6 +24,7 @@ opencode.json
 .claude-session.pid
 .claude-prompt.txt
 LANCER_CLAUDE.command
+OUVRIR_OPENCODE.command
 .claude-fin.txt
 .claude-fin-envoye
 .claude-consignes.md
