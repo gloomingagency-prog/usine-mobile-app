@@ -681,8 +681,9 @@ export const PROCEDURES: ProcedureSeed[] = [
           "PAS de promesses commerciales, PAS de chiffres inventés, PAS de mentions d'équipe qui n'existe pas. Une page de vérification se juge sur sa cohérence avec les registres, jamais sur son ambition.",
         qui: "humain",
         attention:
-          "PAGE PRÊTE (09/09/2026), dans le dépôt de l'usine, dossier `site-entite/` : HTML autonome, aucune dépendance ni police distante — elle doit s'afficher instantanément derrière le réseau filtré d'une banque. Vérifiée sans débordement en 1280 px comme en 390 px.\n\n" +
-          "IL RESTE DEUX GESTES : la déployer (`cd site-entite && npx vercel --prod`), puis faire pointer marnwell.com dessus chez IONOS. Tant que ce n'est pas fait, le domaine reste garé et le lien ne répond pas — or un lien mort est pire que pas de lien : l'agent de conformité en conclut que l'entreprise n'existe pas.",
+          "PAGE EN LIGNE depuis le 09/09/2026 : https://marnwell.vercel.app — visible tout de suite, avant même le DNS.\n\n" +
+          "IL RESTE UN SEUL GESTE, chez IONOS : créer un enregistrement A sur marnwell.com vers 76.76.21.21. Le certificat HTTPS s'émet ensuite tout seul, en quelques minutes.\n\n" +
+          "Le code de la page vit dans le dépôt de l'usine, dossier `site-entite/` — un fichier HTML, sans dépendance. Où le code habite n'a aucune importance pour la banque : ce qu'elle voit, c'est l'adresse.",
       },
       {
         code: "banque-choisir",

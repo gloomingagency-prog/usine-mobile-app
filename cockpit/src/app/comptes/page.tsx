@@ -53,6 +53,46 @@ export default async function ComptesPage() {
         faites, rien ne se publie — quel que soit l&apos;état du code.
       </p>
 
+      {/* LES TROIS ADRESSES, EN TÊTE ET EN CINQ LIGNES.
+          Retour du propriétaire, 09/09/2026 : « je ne sais pas où placer
+          tout ça », « tes infos ne sont pas claires ». Il avait raison :
+          la réponse existait, mais noyée dans trois procédures de mille
+          mots. Une question qui revient à chaque formulaire mérite une
+          carte qu'on lit en cinq secondes, AVANT le raisonnement — le
+          raisonnement reste dessous pour qui le cherche. */}
+      <div className="card" style={{ marginBottom: 20 }}>
+        <h3 style={{ marginBottom: 10 }}>Quelle adresse, pour quoi</h3>
+        <table style={{ width: "100%", fontSize: 14 }}>
+          <tbody>
+            <tr>
+              <td style={{ paddingBottom: 8, whiteSpace: "nowrap" }}><strong>marnwell.com</strong></td>
+              <td style={{ paddingBottom: 8, paddingLeft: 14 }}>
+                la société — banque, fisc, agent, prestataires de paiement
+                <br />
+                <code>contact@marnwell.com</code>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ paddingBottom: 8, whiteSpace: "nowrap" }}><strong>marnwellstudio.com</strong></td>
+              <td style={{ paddingBottom: 8, paddingLeft: 14 }}>
+                les applications — Google Play, politiques, support
+                <br />
+                <code>contact@marnwellstudio.com</code>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ whiteSpace: "nowrap" }}><strong>croscel.com</strong></td>
+              <td style={{ paddingLeft: 14 }}>la boutique</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="meta" style={{ marginTop: 12 }}>
+          La règle tient en une phrase : <strong>l&apos;adresse suit l&apos;identité
+          qu&apos;on présente</strong>. Société → marnwell.com. Éditeur d&apos;apps →
+          marnwellstudio.com. Rien d&apos;autre à décider.
+        </p>
+      </div>
+
       {/* Sommaire : la page est longue, et l'identité de l'entité s'y
           perdait entre les listes d'étapes. */}
       {/* SOMMAIRE EN PASTILLES, pas en liens de texte. Mesurés à 18px de
