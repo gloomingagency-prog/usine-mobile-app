@@ -697,9 +697,8 @@ export const PROCEDURES: ProcedureSeed[] = [
           "PAS de promesses commerciales, PAS de chiffres inventés, PAS de mentions d'équipe qui n'existe pas. Une page de vérification se juge sur sa cohérence avec les registres, jamais sur son ambition.",
         qui: "humain",
         attention:
-          "PAGE EN LIGNE depuis le 09/09/2026 : https://marnwell.vercel.app — visible tout de suite, avant même le DNS.\n\n" +
-          "IL RESTE UN SEUL GESTE, chez IONOS : créer un enregistrement A sur marnwell.com vers 76.76.21.21. Le certificat HTTPS s'émet ensuite tout seul, en quelques minutes.\n\n" +
-          "Le code de la page vit dans le dépôt de l'usine, dossier `site-entite/` — un fichier HTML, sans dépendance. Où le code habite n'a aucune importance pour la banque : ce qu'elle voit, c'est l'adresse.",
+          "SITE COMPLET ET EN LIGNE : https://marnwell.com — logo, métadonnées, page Privacy Policy, page Terms of Use, robots.txt et sitemap.xml. Les deux pages légales sont ce qu'un examinateur bancaire clique EN PREMIER sur un site d'entreprise ; leur absence est un motif de rejet à elle seule, indépendamment de tout ce que dit la page principale.\n\n" +
+          "Le code vit dans le dépôt de l'usine, dossier `site-entite/`.",
       },
       {
         code: "banque-choisir",
