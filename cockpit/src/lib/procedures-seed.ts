@@ -770,7 +770,8 @@ export const PROCEDURES: ProcedureSeed[] = [
     id: "voies-encaissement",
     titre: "Les voies d'encaissement — et le SSN, qui décide de laquelle",
     pourquoi:
-      "L'EIN est arrivé : le compte bancaire, le profil de paiement Google et Shopify Payments US sont désormais atteignables. Reste UNE question, et elle vaut plusieurs points de marge : le représentant de la société n'a pas de SSN américain. Selon la réponse de Shopify, la boutique encaisse par la voie la moins chère ou par la plus chère — et l'écart, sur une boutique, c'est souvent toute la marge nette.",
+      "L'EIN est arrivé : le compte bancaire, le profil de paiement Google et Shopify Payments US sont désormais atteignables. Reste UNE question, et elle vaut plusieurs points de marge : le représentant de la société n'a pas de SSN américain. Selon la réponse de Shopify, la boutique encaisse par la voie la moins chère ou par la plus chère — et l'écart, sur une boutique, c'est souvent toute la marge nette.\n\n" +
+      "CONFIRMÉ CÔTÉ E-COMMERCE le 09/09/2026, et ça vaut aussi pour les apps : UNE SEULE entité porte les deux activités — même EIN, même compte bancaire, même dossier D-U-N-S. Aucune raison d'ouvrir une seconde LLC pour les applications : ça multiplierait les déclarations fiscales (une Form 5472 par entité) et les agents enregistrés, pour zéro bénéfice. Séparer n'aurait de sens que le jour où l'on revend une des deux activités.",
     rang: 4,
     valeurs: [
       { label: "SSN — ce que c'est", valeur: "Social Security Number",
@@ -779,6 +780,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "Le numéro fiscal de la SOCIÉTÉ, celui qui vient d'arriver. EIN ≠ SSN : l'un identifie MARNWELL LLC, l'autre identifierait Mehdi Faid en tant que personne aux États-Unis. Avoir l'EIN ne répond donc PAS à la question du SSN — c'est la confusion la plus coûteuse ici, parce qu'elle fait croire que tout est débloqué." },
       { label: "Adresse du représentant (à ne jamais falsifier)", valeur: "le domicile RÉEL à Dubaï", alerte: true,
         aide: "Jamais l'adresse de l'agent en Californie. C'est l'adresse d'une SOCIÉTÉ, pas d'une personne : l'écrire comme domicile du représentant est une fausse déclaration sur un formulaire de vérification d'identité." },
+      { label: "Formulaire fiscal pour Google Play / Apple", valeur: "W-8BEN-E — jamais W-9",
+        aide: "TROUVÉ le 09/09/2026 (dossier e-commerce, même contrainte) : le W-9 déclare une US person et demande un SSN — impossible sans SSN. Le W-8BEN-E est celui d'une entité étrangère, au nom de MARNWELL LLC, avec l'EIN comme identifiant. C'est ce que les deux stores demanderont avant le premier versement — le savoir avant d'être devant le formulaire évite une recherche dans l'urgence." },
     ],
     etapes: [
       {
