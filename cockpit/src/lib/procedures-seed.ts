@@ -43,7 +43,13 @@ export const ENTITE = {
   activiteDeclaree: "Digital Services",
   exerciceComptable: "clôture en décembre · déclaration au 15 avril",
   rapportAnnuel: "aucun (le Nouveau-Mexique n'en exige pas pour une LLC)",
-  einStatut: "EN COURS D'OBTENTION auprès de l'IRS (SS-4 et 8821 déposés, 18/08/2026)",
+  einStatut:
+    "OBTENU — confirmation reçue le 09/09/2026 (SS-4 et 8821 déposés le 18/08). " +
+    "Le NUMÉRO ne figure ni ici ni dans aucun dépôt : c'est un identifiant fiscal, " +
+    "sa place est un gestionnaire de mots de passe (et la base du projet e-commerce, " +
+    "qui porte déjà son contrôle de forme et sa procédure de confirmation 147C). " +
+    "Ce qu'il débloque, d'un coup : le compte bancaire, le profil de paiement Google " +
+    "et Shopify Payments US.",
   /**
    * La marque affichée sur les stores. DISTINCTE de la dénomination
    * légale, et c'est permis — mais elle la contient volontairement.
@@ -584,6 +590,37 @@ export const PROCEDURES: ProcedureSeed[] = [
     ],
   },
   {
+    id: "identites-adresses",
+    titre: "Une adresse par identité — la règle qui évite de se poser la question à chaque fois",
+    pourquoi:
+      "La question « quelle adresse ? » revient à chaque formulaire, et y répondre au cas par cas produit exactement ce qu'on veut éviter : une identité qui varie d'un registre à l'autre. Une règle en une phrase la referme pour toutes les démarches à venir.",
+    rang: 2,
+    valeurs: [
+      { label: "Administratif et argent", valeur: "contact@marnwell.com",
+        aide: "Banque, IRS, agent enregistré, Payoneer, Shopify Payments, tout contrat signé par la société. On s'y présente comme MARNWELL LLC." },
+      { label: "Boutiques et applications", valeur: "contact@marnwellstudio.com",
+        aide: "Profil développeur Google Play, politiques de confidentialité des apps, support. On s'y présente comme Marnwell Studio, l'éditeur." },
+      { label: "À NE PAS TOUCHER pour l'instant", valeur: "l'e-mail déclaré chez Dun & Bradstreet", alerte: true,
+        aide: "D&B porte contact@marnwellstudio.com. Google recoupe la fiche D&B pendant la vérification du compte développeur : la modifier maintenant ferait diverger deux registres au pire moment. Elle se change APRÈS la validation du compte Play, si on le juge utile — ou jamais." },
+    ],
+    etapes: [
+      {
+        code: "identites-regle",
+        titre: "La règle : l'adresse suit l'identité qu'on présente",
+        detail:
+          "RÉPONSE À LA QUESTION POSÉE : oui, c'est bien ça — et la formulation exacte compte.\n\n" +
+          "Ce n'est pas « administratif contre technique », c'est QUI PARLE :\n" +
+          "· On se présente comme MARNWELL LLC, la société → contact@marnwell.com. Banque, fisc, agent enregistré, prestataires de paiement, contrats. Le site donné dans ces formulaires est marnwell.com : même domaine pour le site et l'e-mail, la banque n'a pas deux histoires à recoller.\n" +
+          "· On se présente comme Marnwell Studio, l'éditeur d'applications → contact@marnwellstudio.com. Profil Google Play, politiques de confidentialité, support des apps. Le site donné là est marnwellstudio.com.\n\n" +
+          "POURQUOI CETTE COUPURE TIENT. Un vérificateur ne compare pas les domaines entre eux : il vérifie que CE qu'on lui montre est cohérent avec CE qu'on lui déclare. Une société qui a un domaine corporate et une marque produit est banale ; ce qui alerte, c'est un dossier où le site parle d'une activité et les flux d'une autre.\n\n" +
+          "CE QUE CETTE RÈGLE CORRIGE. Cette fiche a d'abord indiqué contact@marnwellstudio.com pour la banque, alors que le site donné au même formulaire était marnwell.com. Incohérent, et corrigé.",
+        qui: "humain",
+        attention:
+          "AVANT d'écrire contact@marnwell.com dans un formulaire : vérifier que la boîte EXISTE et qu'elle est relevée. Le domaine est chez IONOS et la boîte n'a peut-être jamais été créée. Une adresse administrative qui rebondit, c'est un dossier bancaire refusé sans explication — et un avertissement fiscal qu'on ne voit jamais. S'envoyer un message et vérifier la réception avant tout.",
+      },
+    ],
+  },
+  {
     id: "compte-bancaire",
     titre: "Compte bancaire — quelle adresse, et faut-il en ouvrir deux ?",
     pourquoi:
@@ -596,8 +633,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         aide: "PAS marnwellstudio.com. La banque clique ce lien pour comprendre CE QUE L'ENTREPRISE FAIT, et confrontera ensuite les mouvements du compte à ce qu'elle y a lu. Or ce compte recevra des règlements Shopify (Croscel) ET des versements Google Play : un site qui ne parle que d'applications mobiles créerait un écart entre l'activité déclarée et les flux réels — c'est exactement ce qui déclenche un contrôle de conformité, puis un gel." },
       { label: "Description de l'activité (champ libre)", valeur: "Digital products company: direct-to-consumer online stores and mobile applications.",
         aide: "Couvre les DEUX sources de règlement dès le premier jour. Déclarer les deux à l'ouverture ne coûte rien ; les découvrir après coup dans les relevés coûte un contrôle." },
-      { label: "Adresse e-mail à utiliser", valeur: "contact@marnwellstudio.com",
-        aide: "PAS marnwell.com — voir l'étape « quelle adresse ». C'est celle que portent déjà le D-U-N-S, le site, le profil développeur et les politiques de confidentialité." },
+      { label: "Adresse e-mail à utiliser", valeur: "contact@marnwell.com",
+        aide: "CORRIGÉ le 09/09/2026 : cette fiche disait contact@marnwellstudio.com. C'était incohérent avec le site donné au même formulaire (marnwell.com). Devant la banque on se présente comme L'ENTITÉ : même domaine pour le site et pour l'e-mail. Voir l'étape « une adresse par identité »." },
       { label: "Adresse de l'entité", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, USA",
         aide: "La même que chez D&B et Google. La suite « 201-2828 » fait partie de l'adresse." },
       { label: "État de constitution", valeur: "New Mexico" },
@@ -644,7 +681,8 @@ export const PROCEDURES: ProcedureSeed[] = [
           "PAS de promesses commerciales, PAS de chiffres inventés, PAS de mentions d'équipe qui n'existe pas. Une page de vérification se juge sur sa cohérence avec les registres, jamais sur son ambition.",
         qui: "humain",
         attention:
-          "Le domaine est aujourd'hui garé chez IONOS : la page n'existe PAS encore. Un lien qui ne répond pas est pire que pas de lien du tout — l'agent de conformité conclut que l'entreprise n'existe pas. La page doit être en ligne AVANT d'ouvrir le dossier bancaire, ce qui tombe bien : l'attente de l'EIN laisse le temps.",
+          "PAGE PRÊTE (09/09/2026), dans le dépôt de l'usine, dossier `site-entite/` : HTML autonome, aucune dépendance ni police distante — elle doit s'afficher instantanément derrière le réseau filtré d'une banque. Vérifiée sans débordement en 1280 px comme en 390 px.\n\n" +
+          "IL RESTE DEUX GESTES : la déployer (`cd site-entite && npx vercel --prod`), puis faire pointer marnwell.com dessus chez IONOS. Tant que ce n'est pas fait, le domaine reste garé et le lien ne répond pas — or un lien mort est pire que pas de lien : l'agent de conformité en conclut que l'entreprise n'existe pas.",
       },
       {
         code: "banque-choisir",
@@ -709,6 +747,69 @@ export const PROCEDURES: ProcedureSeed[] = [
         qui: "humain",
         attention:
           "Ne pas ouvrir deux comptes le même jour « pour être tranquille » : deux dossiers KYC simultanés au nom de la même entité, depuis la même adresse IP, déclenchent des contrôles supplémentaires chez les deux établissements.",
+      },
+    ],
+  },
+  {
+    id: "voies-encaissement",
+    titre: "Les voies d'encaissement — et le SSN, qui décide de laquelle",
+    pourquoi:
+      "L'EIN est arrivé : le compte bancaire, le profil de paiement Google et Shopify Payments US sont désormais atteignables. Reste UNE question, et elle vaut plusieurs points de marge : le représentant de la société n'a pas de SSN américain. Selon la réponse de Shopify, la boutique encaisse par la voie la moins chère ou par la plus chère — et l'écart, sur une boutique, c'est souvent toute la marge nette.",
+    rang: 4,
+    valeurs: [
+      { label: "SSN — ce que c'est", valeur: "Social Security Number",
+        aide: "Le numéro d'identité fiscale et sociale d'une PERSONNE aux États-Unis (9 chiffres). Délivré aux citoyens, résidents et travailleurs autorisés. Un non-résident n'en a pas, et n'en obtient pas sans motif de résidence ou de travail." },
+      { label: "EIN — à ne pas confondre", valeur: "Employer Identification Number",
+        aide: "Le numéro fiscal de la SOCIÉTÉ, celui qui vient d'arriver. EIN ≠ SSN : l'un identifie MARNWELL LLC, l'autre identifierait Mehdi Faid en tant que personne aux États-Unis. Avoir l'EIN ne répond donc PAS à la question du SSN — c'est la confusion la plus coûteuse ici, parce qu'elle fait croire que tout est débloqué." },
+      { label: "Adresse du représentant (à ne jamais falsifier)", valeur: "le domicile RÉEL à Dubaï", alerte: true,
+        aide: "Jamais l'adresse de l'agent en Californie. C'est l'adresse d'une SOCIÉTÉ, pas d'une personne : l'écrire comme domicile du représentant est une fausse déclaration sur un formulaire de vérification d'identité." },
+    ],
+    etapes: [
+      {
+        code: "encaissement-ssn-test",
+        titre: "TESTER LA QUESTION DU SSN MAINTENANT — avant de bâtir dessus",
+        detail:
+          "C'est l'action la plus rentable du moment : elle coûte dix minutes et décide de plusieurs points de marge.\n\n" +
+          "Ouvrir le formulaire d'activation de Shopify Payments sur la boutique, aller jusqu'à la section « représentant de l'entreprise », et REGARDER si le champ SSN est exigé — ou si un passeport, un ITIN ou une pièce d'identité étrangère sont acceptés à la place.\n\n" +
+          "NE PAS SOUMETTRE le dossier à ce stade : on regarde ce qui est demandé, on note, on ressort. Un dossier soumis puis refusé laisse une trace sur le compte marchand ; un formulaire simplement ouvert n'en laisse aucune.\n\n" +
+          "POURQUOI MAINTENANT ET PAS PLUS TARD : toute la stratégie e-commerce repose sur « la LLC rend Shopify Payments US accessible, ce qui supprime la pénalité de 2 % du plan Basic ». Si le SSN bloque, cette prémisse tombe — et il vaut mieux le savoir avant d'avoir ouvert un compte bancaire, configuré un profil de paiement et lancé une seconde boutique sur une hypothèse fausse.",
+        qui: "humain",
+      },
+      {
+        code: "encaissement-tableau",
+        titre: "Le coût réel de chaque voie — additions faites",
+        detail:
+          "Les coûts ne se voient qu'ADDITIONNÉS : chaque ligne prise isolément paraît raisonnable, c'est le cumul qui décide.\n\n" +
+          "VOIE A — Shopify Payments US (si le SSN ne bloque pas)\n" +
+          "· pénalité passerelle tierce du plan Basic : AUCUNE\n" +
+          "· commission carte : celle de Shopify Payments\n" +
+          "· versement : vers le compte bancaire américain, en USD\n" +
+          "· change : seulement si la devise de vente diffère du compte\n" +
+          "→ la voie la moins chère, et la seule qui justifie la création de la LLC.\n\n" +
+          "VOIE B — passerelle tierce (Stripe, 2Checkout) + compte bancaire\n" +
+          "· pénalité passerelle tierce du plan Basic : ~2 % du chiffre d'affaires\n" +
+          "· commission carte : celle de la passerelle\n" +
+          "→ environ deux points de plus que la voie A, sans autre bénéfice.\n\n" +
+          "VOIE C — passerelle tierce + Payoneer\n" +
+          "· pénalité passerelle tierce : ~2 %\n" +
+          "· marge de change Payoneer : de l'ordre de 2 % à chaque conversion\n" +
+          "· frais dormants si le compte reste inactif entre deux versements\n" +
+          "→ environ quatre points de plus que la voie A. À réserver au cas où A ET B sont fermées.\n\n" +
+          "CE QUE CE TABLEAU N'EST PAS : une grille tarifaire. Les pourcentages de commission carte changent par pays et par plan ; ils se lisent sur les grilles du jour. Ce qui est stable, et ce que ce tableau retient, c'est l'ÉCART ENTRE LES VOIES — c'est lui qui décide.",
+        qui: "humain",
+        attention:
+          "La voie C cumule deux prélèvements qui ne se voient pas au même endroit : la pénalité apparaît sur la facture Shopify, la marge de change n'apparaît nulle part — elle est déjà déduite du montant reçu. C'est précisément pour cela qu'on l'oublie dans les calculs.",
+      },
+      {
+        code: "encaissement-si-bloque",
+        titre: "Si le SSN bloque : les issues, dans l'ordre où les essayer",
+        detail:
+          "1. VÉRIFIER QU'IL S'AGIT BIEN D'UN BLOCAGE. Certains formulaires demandent le SSN mais acceptent un passeport ou un ITIN en alternative, parfois derrière un lien discret « je n'ai pas de SSN ». Chercher cette porte avant de conclure.\n\n" +
+          "2. L'ITIN (Individual Taxpayer Identification Number) — l'équivalent du SSN pour qui n'y a pas droit. Il s'obtient auprès de l'IRS, et c'est long. À n'engager que si la voie A en dépend vraiment et que le volume le justifie.\n\n" +
+          "3. LA VOIE B (passerelle tierce + compte bancaire réel) : ~2 points, encaissement immédiat, aucune démarche supplémentaire. C'est le repli raisonnable.\n\n" +
+          "4. LA VOIE C (Payoneer) en dernier, et seulement si B est fermée aussi.\n\n" +
+          "CE QU'IL NE FAUT PAS FAIRE : déclarer un représentant qui aurait un SSN sans en être un réellement, ou donner l'adresse américaine de l'agent comme domicile personnel. Une vérification d'identité qui se révèle fausse ferme le compte marchand ET expose l'entité — pour économiser deux points.",
+        qui: "humain",
       },
     ],
   },
