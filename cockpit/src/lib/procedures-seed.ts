@@ -951,4 +951,58 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
     ],
   },
+  {
+    id: "mettre-une-app-en-ligne",
+    titre: "Mettre une app en ligne — l'adresse et l'APK",
+    pourquoi:
+      "Une app déployée dont le cockpit ne connaît pas l'adresse est une app qu'on ne peut pas montrer : le jour où quelqu'un demande « c'est où ? », il faut retourner fouiller dans la console de l'hébergeur. Les deux liens qui comptent — l'adresse web qu'on envoie à un ami, l'APK qu'on installe — vivent donc sur la fiche de l'app, à portée de pouce.",
+    rang: 7,
+    valeurs: [
+      { label: "Adresse de la fiche app", valeur: "https://usine-cockpit.vercel.app/apps/<id>",
+        aide: "Remplacer <id> par l'identifiant de l'app (ex. `promptlandia`, `pronos-potes`). C'est là que se collent l'adresse publique et que s'affiche le bouton d'installation." },
+      { label: "Variable du webhook EAS", valeur: "EAS_WEBHOOK_SECRET",
+        aide: "Déjà posée sur Vercel. C'est elle qui signe les appels d'EAS (HMAC-SHA1, en-tête `expo-signature`) : sans elle, le cockpit répond 503 et l'APK n'arrive jamais." },
+      { label: "Point d'entrée du webhook", valeur: "https://usine-cockpit.vercel.app/api/eas-webhook",
+        aide: "À déclarer une fois par projet EAS : `eas webhook:create --event BUILD --url <cette adresse> --secret <EAS_WEBHOOK_SECRET>`." },
+    ],
+    etapes: [
+      {
+        code: "en-ligne-fiche",
+        titre: "D'abord : l'app a-t-elle une fiche ?",
+        detail:
+          "Ouvrir /apps et vérifier que l'app y figure. Sans fiche, ni l'adresse ni l'APK n'ont d'endroit où vivre — et le webhook EAS jette son appel en silence.\n\n" +
+          "L'identifiant de la fiche est celui qu'on retrouvera partout ensuite : le choisir court, en minuscules, avec des tirets (ex. `pronos-potes`).",
+        qui: "humain",
+        attention:
+          "L'identifiant de la fiche doit être EXACTEMENT le nom du projet EAS (`projectName` dans app.json). Le webhook retrouve l'app par ce nom : s'ils diffèrent d'un caractère, le build se termine, l'e-mail arrive, et l'APK n'apparaît sur aucune fiche — sans la moindre erreur visible.",
+      },
+      {
+        code: "en-ligne-web",
+        titre: "Déployer, puis coller l'adresse dans la fiche",
+        detail:
+          "Après le déploiement, copier l'adresse de PRODUCTION (pas une adresse de prévisualisation, qui change à chaque build), puis sur /apps/<id> → « Enregistrer l'adresse publique » → coller → Enregistrer.\n\n" +
+          "L'adresse s'affiche ensuite avec un bouton « copier » : c'est ce qu'on envoie à un ami pour qu'il essaie l'app.",
+        qui: "humain",
+        attention:
+          "https uniquement : le champ refuse tout le reste, parce que cette valeur finit dans un lien cliquable. Vider le champ retire l'adresse.",
+      },
+      {
+        code: "en-ligne-apk",
+        titre: "L'APK Android : rien à coller",
+        detail:
+          "Il arrive tout seul à la fin d'un build EAS, par le webhook : la fiche affiche alors « Installer l'app (APK Android) », et un e-mail part en même temps.\n\n" +
+          "Si le bouton n'apparaît pas après un build réussi, l'ordre de vérification est : le webhook est-il déclaré sur CE projet EAS (`eas webhook:list`) ; le nom du projet est-il identique à l'identifiant de la fiche ; le build est-il bien « finished ».",
+        qui: "attente",
+      },
+      {
+        code: "en-ligne-preuve",
+        titre: "Ouvrir les deux liens depuis le téléphone",
+        detail:
+          "Un lien qu'on n'a pas ouvert n'est pas un lien livré. Depuis le téléphone : ouvrir l'adresse publique (l'app doit se charger), puis appuyer sur le bouton d'installation (le téléchargement de l'APK doit démarrer).",
+        qui: "humain",
+        attention:
+          "C'est la même règle que pour tout déploiement du cockpit : un push n'est jamais une mise en ligne, et une URL affichée n'est pas une URL qui répond.",
+      },
+    ],
+  },
 ];

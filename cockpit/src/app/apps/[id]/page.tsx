@@ -6,12 +6,12 @@ import { getDb, schema } from "@/db";
 export const dynamic = "force-dynamic";
 
 import { STATUS_LABEL, statusBadgeClass } from "@/lib/app-status";
-import { basculerMaillon } from "./actions";
+import { basculerMaillon, enregistrerUrlWeb } from "./actions";
 import { BlocBanniere } from "./banniere";
 import { promptBanniere, manquesIdentite, type IdentiteApp } from "@/lib/prompt-banniere";
 import { fichesStore, SECURITE_DONNEES, NOTE_REVUE_APPLE } from "@/lib/fiche-store";
 import { verifierPublication, bloquants, urlsAVerifier, testerUrls } from "@/lib/pret-a-publier";
-import { BlocCopiable } from "@/components/copiable";
+import { BlocCopiable, Copiable } from "@/components/copiable";
 
 type Maillon = { code: string; titre: string; fait: boolean };
 type Attente = { texte: string; qui: string; fait?: boolean };
@@ -33,6 +33,8 @@ type Meta = {
   identite?: IdentiteApp;
   /** Ce qu'on a délibérément refusé de construire, et pourquoi. */
   ligneRouge?: string;
+  /** L'adresse publique de l'app déployée — celle qu'on envoie à quelqu'un. */
+  urlWeb?: string;
   origine?: string;
 };
 
@@ -139,6 +141,63 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
         )}
       </p>
 
+      {/* ── OÙ EST L'APP ──────────────────────────────────────────────
+          Les deux liens qu'on cherche depuis un téléphone : l'adresse web
+          (celle qu'on envoie à quelqu'un) et l'APK (celle qu'on installe).
+          L'APK arrive TOUT SEUL par le webhook EAS ; l'URL web se colle à
+          la main, parce qu'aucune machine ne sait laquelle des adresses
+          d'un projet est celle qu'on assume publiquement. */}
+      <h2>Où est l&apos;app</h2>
+      {meta.urlWeb ? (
+        <>
+          <Copiable
+            label="Adresse publique"
+            valeur={meta.urlWeb}
+            aide="Le lien qu'on envoie à quelqu'un pour qu'il essaie l'app."
+          />
+          <p className="detail">
+            <a href={meta.urlWeb} target="_blank" rel="noreferrer">
+              Ouvrir l&apos;app
+            </a>
+          </p>
+        </>
+      ) : (
+        <p className="meta">
+          Aucune adresse publique enregistrée. Après le déploiement, coller
+          l&apos;URL ici — sinon elle se cherche dans la console de l&apos;hébergeur
+          le jour où quelqu&apos;un la demande.
+        </p>
+      )}
+
+      {meta.lastBuild?.artifact && meta.lastBuild.status === "finished" ? (
+        <a className="primary bouton-installer" href={meta.lastBuild.artifact}>
+          📲 Installer l&apos;app (APK Android)
+        </a>
+      ) : (
+        <p className="meta">
+          Aucun APK disponible. Il arrive tout seul à la fin d&apos;un build EAS
+          (webhook <code>/api/eas-webhook</code>) — rien à coller à la main.
+        </p>
+      )}
+
+      <details className="pourquoi">
+        <summary>{meta.urlWeb ? "Changer l'adresse publique" : "Enregistrer l'adresse publique"}</summary>
+        <form action={enregistrerUrlWeb} className="ligne-actions">
+          <input type="hidden" name="appId" value={id} />
+          <input
+            type="url"
+            name="urlWeb"
+            placeholder="https://…"
+            defaultValue={meta.urlWeb ?? ""}
+            style={{ flex: "1 1 16rem", minWidth: 0 }}
+          />
+          <button className="primary" type="submit">
+            Enregistrer
+          </button>
+          <span className="src">https uniquement · vider le champ pour retirer</span>
+        </form>
+      </details>
+
       {meta.lastBuild && (
         <div className="card decision">
           <div className="head">
@@ -157,14 +216,6 @@ export default async function AppFichePage({ params }: { params: Promise<{ id: s
             </span>
             {meta.lastBuild.at && <span className="id">{meta.lastBuild.at.slice(0, 16).replace("T", " ")} UTC</span>}
           </div>
-          {/* Le lien d'installation est l'action principale de cette
-              carte, et elle se fait DEPUIS UN TÉLÉPHONE : bouton pleine
-              largeur, pas un lien noyé dans une phrase. */}
-          {meta.lastBuild.artifact && meta.lastBuild.status === "finished" && (
-            <a className="primary bouton-installer" href={meta.lastBuild.artifact}>
-              📲 Installer l&apos;app (APK)
-            </a>
-          )}
           <p className="detail">
             {meta.lastBuild.url && (
               <a href={meta.lastBuild.url} target="_blank" rel="noreferrer">
