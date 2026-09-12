@@ -266,7 +266,8 @@ export const PROCEDURES: ProcedureSeed[] = [
         code: "compte-google-proprietaire",
         titre: "AVANT tout : choisir le compte Google qui sera propriétaire",
         detail:
-          "RÉPONSE : contact@marnwellstudio.com — PAS gloomingagency@gmail.com.\n\n" +
+          "ÉTAT AU 12/09/2026 : le chemin direct (« utiliser mon adresse actuelle ») s'est révélé BLOQUÉ ou indisponible pour contact@marnwellstudio.com. Ce n'est pas un accroc nouveau — c'est exactement le cas que ce texte anticipait plus bas (« SI CE LIEN N'APPARAÎT PAS »). Bascule sur le repli prévu : un Gmail DÉDIÉ, neuf, qui ne sert à rien d'autre, avec marnwellstudio.com posé en adresse de RÉCUPÉRATION et en CONTACT PUBLIC Play Console. Nom exact du Gmail à consigner ici une fois choisi — jamais gloomingagency@gmail.com (compte personnel généraliste, voir raison n° 2 ci-dessous).\n\n" +
+          "RÉPONSE DE PRINCIPE, inchangée : contact@marnwellstudio.com — PAS gloomingagency@gmail.com.\n\n" +
           "LA RAISON QUI TRANCHE, ET ELLE EST SIMPLE : on POSSÈDE marnwellstudio.com, on ne possède pas un gmail. " +
           "Si l'accès au compte propriétaire se perd, la récupération passe par l'adresse de secours. Avec une adresse du domaine, cette adresse se recrée depuis le panneau du bureau d'enregistrement, en cinq minutes, parce qu'on est propriétaire du domaine. Avec un gmail, Google est seul juge — et un compte Google suspendu ou perdu emporte AVEC LUI le compte développeur, donc tout le portefeuille. Google ne rend pas un compte développeur sur simple demande.\n\n" +
           "TROIS RAISONS QUI S'ADDITIONNENT :\n" +
