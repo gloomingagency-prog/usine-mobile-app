@@ -1,5 +1,7 @@
 /* Charte du cockpit — tokens uniques, utilisés partout.
-   Niveau visé : Linear/Stripe. Zéro couleur en dur hors de :root. */
+   Niveau visé : Linear/Stripe pour la densité, matière Revolut pour la
+   finition (recette NIVEAU_PREMIUM.md, décidée le 12/09/2026 — étalon de
+   toute la trame, web comme mobile). Zéro couleur en dur hors de :root. */
 :root {
   --bg: #f2f4f3;
   --surface: #ffffff;
@@ -17,17 +19,32 @@
   --go-soft: #e3f1e7;
   --warn-soft: #f6ecd9;
   --danger-soft: #f9e5e2;
-  --shadow: 0 1px 2px rgba(23, 30, 35, 0.05), 0 4px 12px rgba(23, 30, 35, 0.04);
-  --radius: 10px;
+  /* La profondeur vient de l'ombre, jamais du trait (prise 2) : l'ombre
+     est TEINTÉE (couleur du fond profond, pas du noir), en deux couches —
+     une courte qui ancre l'élément, une longue et diffuse qui creuse
+     l'espace derrière lui. --shadow-lift sert au survol/au tap. */
+  --shadow: 0 1px 2px rgba(23, 30, 35, 0.06), 0 14px 32px -12px rgba(23, 30, 35, 0.12);
+  --shadow-lift: 0 2px 4px rgba(23, 30, 35, 0.07), 0 22px 44px -14px rgba(23, 30, 35, 0.16);
+  /* Rayons généreux (prise 2) : 4px sur une grande carte fait « fenêtre
+     de système », pas « produit ». */
+  --radius: 16px;
+  --radius-s: 10px;
+  --radius-lg: 24px;
   --build: #5b7fbf;
-  /* Ombre et voile : une valeur noire convient au thème clair, pas au
-     sombre où elle disparaît dans le fond. */
+  /* Ombre et voile du tiroir mobile : une valeur noire convient au thème
+     clair, pas au sombre où elle disparaît dans le fond. */
   --ombre-tiroir: 0 0 40px rgba(0, 0, 0, 0.35);
   --voile: rgba(0, 0, 0, 0.45);
   /* Texte posé SUR la couleur d'accent — elle reste foncée dans les deux
      thèmes, mais le nommer évite de le redécouvrir à chaque bouton. */
   --sur-accent: #ffffff;
-  --radius-s: 7px;
+  /* Mouvement : trois durées, pas trente (prise 4). 400ms est le plafond
+     absolu — au-delà on n'a plus l'impression de fluidité mais d'attente. */
+  --t-tap: 120ms;
+  --t-etat: 200ms;
+  --t-entree: 300ms;
+  --e-sortie: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -50,7 +67,10 @@
     --go-soft: #16281c;
     --warn-soft: #2d2415;
     --danger-soft: #301a17;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+    /* Même teinte qu'en clair, opacités plus hautes : un fond sombre
+       absorbe l'ombre, une ombre invisible ne sert à rien. */
+    --shadow: 0 1px 2px rgba(3, 6, 8, 0.5), 0 16px 36px -12px rgba(3, 6, 8, 0.45);
+    --shadow-lift: 0 2px 4px rgba(3, 6, 8, 0.55), 0 24px 48px -14px rgba(3, 6, 8, 0.5);
   }
 }
 
@@ -95,7 +115,7 @@ nav.main a {
   display: flex; align-items: center; justify-content: space-between;
   text-decoration: none; color: var(--muted); font-weight: 500;
   padding: 0.44rem 0.7rem; border-radius: var(--radius-s);
-  transition: background 150ms ease, color 150ms ease;
+  transition: background var(--t-etat) var(--e-sortie), color var(--t-etat) var(--e-sortie);
 }
 nav.main a:hover { color: var(--ink); background: var(--surface-2); }
 nav.main a[aria-current="page"] {
@@ -187,7 +207,7 @@ nav.main a[aria-current="page"] {
     /* Hors champ, pas `display:none` : c'est ce qui permet de GLISSER
        au lieu d'apparaître d'un coup. */
     transform: translateX(-100%);
-    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform var(--t-entree) var(--e-sortie);
     visibility: hidden;
   }
   nav.main.ouverte {
@@ -206,7 +226,7 @@ nav.main a[aria-current="page"] {
     background: var(--voile);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.24s ease;
+    transition: opacity var(--t-entree) var(--e-sortie);
   }
   .voile.visible { opacity: 1; pointer-events: auto; }
   /* Ouverte, les groupes REVIENNENT : c'est en pleine largeur qu'ils
@@ -253,7 +273,7 @@ p { max-width: 70ch; margin: 0.55rem 0; }
 
 /* ---- Cartes ---- */
 .card {
-  background: var(--surface); border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: var(--radius); padding: 1rem 1.2rem;
   box-shadow: var(--shadow);
 }
@@ -275,12 +295,12 @@ p { max-width: 70ch; margin: 0.55rem 0; }
 /* ---- Pipeline (Synthèse) ---- */
 .pipeline { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1.25rem 0; counter-reset: stage -1; }
 .stage {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 0.7rem 0.9rem; flex: 1 1 12rem; min-width: 11rem; counter-increment: stage;
-  transition: border-color 150ms ease;
+  transition: box-shadow var(--t-etat) var(--e-sortie);
 }
-.stage:hover { border-color: var(--line-strong); }
+.stage:hover { box-shadow: var(--shadow-lift); }
 .stage::before {
   content: "Étage " counter(stage);
   display: block; font-size: 0.65rem; text-transform: uppercase;
@@ -298,7 +318,7 @@ p { max-width: 70ch; margin: 0.55rem 0; }
 .tablewrap {
   overflow-x: auto; margin: 1rem 0;
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--surface); box-shadow: var(--shadow);
+  background: var(--surface);
 }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th, td { text-align: left; padding: 0.6rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
@@ -307,7 +327,7 @@ thead th {
   letter-spacing: 0.09em; color: var(--muted); font-weight: 600;
   background: var(--surface-2);
 }
-tbody tr { transition: background 120ms ease; }
+tbody tr { transition: background var(--t-tap) var(--e-sortie); }
 tbody tr:hover { background: var(--surface-2); }
 td { font-variant-numeric: tabular-nums; }
 
@@ -355,7 +375,7 @@ button {
   border-radius: var(--radius-s); border: 1px solid var(--line-strong);
   background: var(--surface); color: var(--ink);
   padding: 0.4rem 0.95rem; cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease, transform 80ms ease;
+  transition: background var(--t-etat) var(--e-sortie), border-color var(--t-etat) var(--e-sortie), transform var(--t-tap) var(--e-ressort);
 }
 button:hover { border-color: var(--accent); color: var(--accent-ink); }
 button:active { transform: scale(0.98); }
@@ -369,7 +389,7 @@ input, select {
   font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--surface-2);
   border: 1px solid var(--line-strong); border-radius: var(--radius-s);
   padding: 0.4rem 0.65rem;
-  transition: border-color 150ms ease;
+  transition: border-color var(--t-etat) var(--e-sortie);
 }
 input:hover, select:hover { border-color: var(--accent); }
 .costform { display: flex; gap: 0.9rem; align-items: end; flex-wrap: wrap; }
@@ -387,9 +407,9 @@ input:hover, select:hover { border-color: var(--accent); }
 }
 .toast {
   border-radius: var(--radius); padding: 0.6rem 1rem; margin: 1rem 0;
-  font-size: 0.9rem; font-weight: 600; border: 1px solid var(--line);
+  font-size: 0.9rem; font-weight: 600;
   background: var(--surface); box-shadow: var(--shadow);
-  animation: toast-in 250ms ease-out;
+  animation: toast-in var(--t-entree) var(--e-sortie);
 }
 .toast.ok { border-left: 3px solid var(--go); color: var(--go); }
 .toast.err { border-left: 3px solid var(--danger); color: var(--danger); }
@@ -407,8 +427,8 @@ input:hover, select:hover { border-color: var(--accent); }
 
 /* ---- Docs ---- */
 .doc {
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 1.8rem 2.2rem; box-shadow: var(--shadow);
+  background: var(--surface);
+  border-radius: var(--radius-lg); padding: 1.8rem 2.2rem; box-shadow: var(--shadow);
 }
 .doc h1 { font-size: 1.45rem; }
 .doc h2 { font-size: 1.15rem; }
@@ -419,8 +439,8 @@ input:hover, select:hover { border-color: var(--accent); }
 .doc blockquote { border-left: 3px solid var(--accent); margin-left: 0; padding-left: 1rem; color: var(--muted); }
 .doclist { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
 .doclist a { text-decoration: none; display: block; }
-.doclist .card { display: block; transition: border-color 150ms ease; }
-.doclist .card:hover { border-color: var(--accent); }
+.doclist .card { display: block; transition: box-shadow var(--t-etat) var(--e-sortie); }
+.doclist .card:hover { box-shadow: var(--shadow-lift); }
 .doclist b { display: block; font-family: var(--font-display), sans-serif; color: var(--ink); }
 .doclist span { color: var(--muted); font-size: 0.82rem; }
 
@@ -545,7 +565,6 @@ details.folded summary:hover { color: var(--danger); }
   align-items: center;
   gap: 0.9rem;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: var(--radius);
   /* 56px de haut minimum : c'est une cible tactile, pas une ligne de
      texte. En dessous de 44px on tape à côté, et sur un cockpit taper
@@ -555,8 +574,9 @@ details.folded summary:hover { color: var(--danger); }
   text-decoration: none;
   color: inherit;
   box-shadow: var(--shadow);
+  transition: box-shadow var(--t-etat) var(--e-sortie);
 }
-.attentes a:hover { border-color: var(--accent); }
+.attentes a:hover { box-shadow: var(--shadow-lift); }
 .attentes .nb {
   flex: 0 0 auto;
   min-width: 2.1rem;
