@@ -1,7 +1,7 @@
 {
   "trame": "adoptee",
   "source": "git@github.com:mehdi-stark/trames.git",
-  "version": "2026-09-01",
+  "version": "2026-09-13",
   "plateformes": [
     "mobile",
     "web"

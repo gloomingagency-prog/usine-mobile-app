@@ -90,6 +90,17 @@ ajouter "charte du cockpit" \
         "un bouton invisible — donc une valeur retapée à la main" \
         "node '$ICI/cockpit/scripts/verifier-charte.mjs'" 0
 
+# Les deux contrôles venus de la trame (⑰ et ⑱, 12 et 13/09/2026). Ils vivent
+# dans ~/code/trames et sont copiés dans TRAME/ à chaque `maj` : on appelle la
+# copie LOCALE, pour que le contrôle reste possible sans le dépôt central.
+ajouter "matière premium (étalon Revolut)" \
+        "une interface plate et dure : ombres noires, blanc pur, rayons de fenêtre système" \
+        "python3 '$ICI/TRAME/3-outillage/scripts/verifier-premium.py' '$ICI/cockpit' --jetons globals.css,identite.css" 0
+
+ajouter "identité du projet" \
+        "une app propre, vide et interchangeable avec les six autres de l'atelier" \
+        "python3 '$ICI/TRAME/3-outillage/scripts/verifier-identite.py' '$ICI'" 0
+
 ajouter "tests du cockpit" \
         "une régression logique (signature, badges, lexique) passée en production" \
         "cd '$ICI/cockpit' && npx vitest run" 0

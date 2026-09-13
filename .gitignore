@@ -39,3 +39,13 @@ OUVRIR_OPENCODE.command
 
 # Artéfact de compilation TypeScript incrémental (régénéré à chaque tsc)
 *.tsbuildinfo
+
+# photo d'état régénérée à chaque session (etat-projet.py)
+docs/planning/ETAT.md
+
+# La TRAME est de la MÉTHODE, pas du code produit : elle est copiée depuis
+# ~/code/trames à chaque `mettre_a_jour.sh` et se resynchronise toute seule.
+# La commiter faisait entrer 60+ fichiers dans chaque diff (règle du CLAUDE.md :
+# « ne jamais commiter » ; même leçon déjà payée sur pronos-potes le 12/09).
+TRAME/
+.DS_Store

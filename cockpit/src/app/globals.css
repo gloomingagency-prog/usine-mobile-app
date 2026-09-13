@@ -1,4 +1,8 @@
-/* Charte du cockpit — tokens uniques, utilisés partout.
+@import "./identite.css";
+
+/* MATIÈRE du cockpit — fonds, profondeur, rayons, mouvement, échelle.
+   L'accent et les tons de vie vivent dans identite.css : la matière se
+   partage entre projets, la charte jamais (recette IDENTITE_PROJET.md).
    Niveau visé : Linear/Stripe pour la densité, matière Revolut pour la
    finition (recette NIVEAU_PREMIUM.md, décidée le 12/09/2026 — étalon de
    toute la trame, web comme mobile). Zéro couleur en dur hors de :root. */
@@ -10,9 +14,6 @@
   --muted: #5e6a71;
   --line: #e3e8e5;
   --line-strong: #cdd5d1;
-  --accent: #0e7a6e;
-  --accent-ink: #0b5f56;
-  --accent-soft: #e2efec;
   --go: #257a41;
   --warn: #96660f;
   --danger: #b23629;
@@ -30,7 +31,6 @@
   --radius: 16px;
   --radius-s: 10px;
   --radius-lg: 24px;
-  --build: #5b7fbf;
   /* Ombre et voile du tiroir mobile : une valeur noire convient au thème
      clair, pas au sombre où elle disparaît dans le fond. */
   --ombre-tiroir: 0 0 40px rgba(0, 0, 0, 0.35);
@@ -55,12 +55,8 @@
     --muted: #97a3aa;
     --line: #262f36;
     --line-strong: #35414a;
-    --build: #7fa0d9;
     --ombre-tiroir: 0 0 40px rgba(0, 0, 0, 0.6);
     --voile: rgba(0, 0, 0, 0.65);
-    --accent: #3fb9a4;
-    --accent-ink: #74d2c1;
-    --accent-soft: #17332e;
     --go: #58b878;
     --warn: #d5a13f;
     --danger: #e0695c;

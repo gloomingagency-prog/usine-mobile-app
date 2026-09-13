@@ -1,0 +1,38 @@
+/* IDENTITÉ DU COCKPIT — la charte propre à CE projet (docs/planning/IDENTITE.md).
+   Ce fichier ne contient QUE l'accent, les tons de vie et leurs teintes.
+   La MATIÈRE (ombres, rayons, durées, échelle) reste dans globals.css :
+   c'est cette séparation qui permet de rhabiller l'outil sans toucher à sa
+   finition (recette IDENTITE_PROJET.md, 13/09/2026).
+
+   Le concept : le poste de pilotage d'une usine qui fabrique des apps.
+   Des voyants, des rangées, des verdicts. */
+
+:root {
+  /* L'ACCENT — le vert des VOYANTS d'un tableau de contrôle : la couleur qui
+     dit que la chaîne tourne. Défini ici, plus dans globals.css. */
+  --accent: #0e7a6e;
+  --accent-ink: #0b5f56;
+  --accent-soft: #e2efec;
+
+  /* LES DEUX TONS DE VIE — ils séparent les deux moitiés de l'usine. */
+  --vie-1: #5b7fbf; /* bleu acier : ce que la MACHINE fabrique seule */
+  --vie-2: #6b5b95; /* encre du registre : ce que l'HUMAIN a tranché */
+
+  /* Alias historique : les pastilles de catégorie écrivent `--build` depuis
+     l'origine. Le renommer partout n'apporterait rien — le ton est le même. */
+  --build: var(--vie-1);
+
+  /* Teintes — la couleur passe par là, jamais en aplat (prise 1). */
+  --vie-1-soft: color-mix(in oklab, var(--vie-1) 12%, var(--surface));
+  --vie-2-soft: color-mix(in oklab, var(--vie-2) 12%, var(--surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #3fb9a4;
+    --accent-ink: #74d2c1;
+    --accent-soft: #17332e;
+    --vie-1: #7fa0d9;
+    --vie-2: #a293c9;
+  }
+}

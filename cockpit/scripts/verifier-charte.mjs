@@ -46,7 +46,14 @@ const EXEMPTIONS = [
     // C'est le seul endroit où une couleur DOIT être écrite en clair :
     // `--accent: #0e7a6e`. Interdire ici reviendrait à interdire d'avoir
     // une charte.
-    test: (fichier, ligne) => fichier.endsWith("globals.css") && /--[a-z0-9-]+\s*:/.test(ligne),
+    //
+    // DEUX fichiers, depuis le 13/09/2026 : la recette IDENTITE_PROJET sépare
+    // la MATIÈRE (globals.css, partagée entre projets) de la CHARTE
+    // (identite.css, jamais copiée). Ne reconnaître que globals.css rendait
+    // rouge la séparation que la trame demande — un contrôle qui interdit la
+    // bonne pratique se fait désactiver, et emporte les neuf autres.
+    test: (fichier, ligne) =>
+      /(globals|identite)\.css$/.test(fichier) && /--[a-z0-9-]+\s*:/.test(ligne),
   },
   {
     quoi: "e-mail HTML",

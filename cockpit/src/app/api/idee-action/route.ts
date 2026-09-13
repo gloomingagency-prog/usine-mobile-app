@@ -15,7 +15,7 @@ function page(titre: string, corps: string, code = 200) {
     `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titre}</title>
 <body style="font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;background:#F4F5F3;color:#1B2126;display:grid;place-items:center;min-height:100vh;margin:0">
-<div style="background:#fff;border:1px solid #DDE1DC;border-left:4px solid #0E7A6E;border-radius:8px;padding:24px 32px;max-width:480px">
+<div style="background:#FEFEFF;border-left:4px solid #0E7A6E;border-radius:16px;box-shadow:0 1px 2px rgba(23,30,35,.06),0 14px 32px -12px rgba(23,30,35,.12);padding:24px 32px;max-width:480px">
 <div style="font-weight:700;margin-bottom:8px">Usine<span style="color:#0E7A6E">·</span>Cockpit</div>
 <p>${corps}</p>
 <p><a href="https://usine-cockpit.vercel.app/idees" style="color:#0B5F56">Ouvrir la file d'idées</a></p>
