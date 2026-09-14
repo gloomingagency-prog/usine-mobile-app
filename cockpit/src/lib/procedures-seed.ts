@@ -1005,4 +1005,56 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
     ],
   },
+  {
+    id: "confier-mascotte-illustrateur",
+    titre: "Confier la mascotte d'une app à un illustrateur",
+    pourquoi:
+      "Une identité posée par l'agent est une DIRECTION : un tracé géométrique propre, pas encore une marque. Ce qui rend une app reconnaissable dans un groupe WhatsApp — la chèvre de Mon Petit Prono, le hibou de Duolingo — c'est un trait d'auteur. Première app concernée : pronos-potes, son hibou aux yeux-ballons.",
+    rang: 8,
+    valeurs: [
+      { label: "Brief à joindre (pronos-potes)", valeur: "docs/planning/BRIEF_ILLUSTRATEUR.md",
+        aide: "Dans le dépôt usine-apps/pronos-potes. Cinq livrables (hibou, trois humeurs, monogramme 16 px, vignette de verdict, deux scènes vides), couleurs fixées, aucun élément NBA, aucun texte." },
+      { label: "Titre de l'annonce", valeur: "Mascotte d'app mobile : un hibou aux yeux-ballons de basket (5 livrables SVG)",
+        aide: "À coller tel quel sur Malt ou Fiverr Pro." },
+      { label: "Clause de droits", valeur: "Cession exclusive des droits patrimoniaux d'exploitation (reproduction, représentation, adaptation), tous supports, monde entier, durée légale de protection, fichiers sources inclus.",
+        aide: "À faire figurer dans le devis ACCEPTÉ, pas seulement dans le message : sans cession écrite, l'illustrateur reste propriétaire de la mascotte." },
+    ],
+    etapes: [
+      {
+        code: "mascotte-direction",
+        titre: "D'abord : valider la direction de l'app",
+        detail:
+          "Pour pronos-potes, la décision D18 (« Les oiseaux de nuit ») doit être tranchée sur /decisions. Commander un trait avant d'avoir validé la direction, c'est payer deux fois.",
+        qui: "humain",
+        attention:
+          "Le NOM (D17) peut attendre : le brief interdit tout texte dans le dessin, justement pour que le hibou survive à un changement de nom.",
+      },
+      {
+        code: "mascotte-annonce",
+        titre: "Publier l'annonce et retenir trois portfolios",
+        detail:
+          "Malt (France, facture propre) ou Fiverr Pro. Coller le titre ci-dessus, joindre le brief. Retenir trois profils dont le portfolio montre des MASCOTTES expressives en peu de traits — pas seulement de belles illustrations.\n\n" +
+          "Ordre de grandeur constaté sur ces plateformes pour ce périmètre : quelques centaines d'euros. C'est une estimation, pas un devis : demander un prix ferme aux trois.",
+        qui: "humain",
+        attention:
+          "Refuser tout portfolio qui contient des logos NBA ou des maillots d'équipe : c'est le signe qu'il en remettra dans notre hibou, et c'est un risque juridique pour l'app.",
+      },
+      {
+        code: "mascotte-esquisses",
+        titre: "Choisir sur esquisses, avec le test à 16 px",
+        detail:
+          "Demander 2 à 3 pistes en noir et blanc AVANT la couleur. Les regarder réduites à la taille d'un favicon et en miniature WhatsApp : on doit reconnaître un hibou aux yeux-ballons et voir s'il fête ou s'il dort.",
+        qui: "attente",
+      },
+      {
+        code: "mascotte-livraison",
+        titre: "Recevoir les sources et les confier à l'agent",
+        detail:
+          "Vérifier la présence des SVG avec les formes nommées (oeil-gauche, aile-droite…) et de la cession de droits signée. Déposer les fichiers dans une session : l'agent remplace le tracé provisoire (components/marque.tsx, monogramme, icônes, vignette) et rejoue les captures.",
+        qui: "humain",
+        attention:
+          "Un PNG seul ne suffit pas : les humeurs s'animent en CSS, il faut le vectoriel avec des formes séparées.",
+      },
+    ],
+  },
 ];
