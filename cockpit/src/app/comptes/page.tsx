@@ -99,11 +99,27 @@ export default async function ComptesPage() {
           haut, ces liens étaient sous la moitié de la cible tactile
           recommandée : sur un téléphone on vise la ligne du dessous. */}
       <nav className="sommaire" aria-label="Sections de la page">
-        {PROCEDURES.map((p) => (
-          <a key={p.id} href={`#${p.id}`}>
-            {p.titre.split(" — ")[0]}
-          </a>
-        ))}
+        {procedures.map((p) => {
+          const faites = p.etapes.filter((e) => e.fait).length;
+          const total = p.etapes.length;
+          const complet = total > 0 && faites === total;
+          return (
+            <a
+              key={p.id}
+              href={`#${p.id}`}
+              aria-label={`${p.titre} — ${faites}/${total} étapes faites`}
+            >
+              {p.titre.split(" — ")[0]}{" "}
+              <span
+                className="id"
+                title={`${faites}/${total} étapes faites`}
+                style={{ color: complet ? "var(--go)" : undefined }}
+              >
+                {complet ? "✓" : `${faites}/${total}`}
+              </span>
+            </a>
+          );
+        })}
         <a href="#entite-fold">Fiche de l&apos;entité</a>
         <Link href="/apps/promptlandia">Fiche de l&apos;app →</Link>
       </nav>

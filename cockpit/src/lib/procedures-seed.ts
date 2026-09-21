@@ -166,8 +166,8 @@ export const PROCEDURES: ProcedureSeed[] = [
       { label: "Year business started", valeur: "2026" },
       { label: "Number of employees", valeur: "1",
         aide: "L'associé unique se compte lui-même. Zéro ferait douter de l'activité réelle." },
-      { label: "Numéro fiscal fédéral (EIN)", valeur: "en cours d'obtention auprès de l'IRS", alerte: true,
-        aide: "Nécessaire au PROFIL DE PAIEMENT, pas à la création du compte. Le conserver dans un gestionnaire de mots de passe." },
+      { label: "Numéro fiscal fédéral (EIN)", valeur: "OBTENU — confirmation IRS reçue le 09/09/2026 (voir la fiche de l'entité)",
+        aide: "Ne bloque plus rien : il conditionnait le PROFIL DE PAIEMENT, pas la création du compte. Le numéro ne figure dans aucun dépôt (identifiant fiscal) — il vit dans le gestionnaire de mots de passe et la base du projet e-commerce." },
       { label: "Doing Business As (D&B)", valeur: "LAISSER VIDE", alerte: true,
         aide: "Le formulaire l'exige : « Must have DBA Certificate registered with the state or county ». Aucun DBA n'a été déposé. Y écrire « Marnwell Studio » serait une déclaration inexacte sur un formulaire recoupé. Et c'est inutile : Google Play n'exige PAS de DBA pour afficher un nom développeur différent de la dénomination légale — « Marnwell Studio » se saisit dans la Play Console, pas chez D&B." },
       { label: "Business Structure (D&B)", valeur: "Corporation/LLC",
@@ -209,9 +209,9 @@ export const PROCEDURES: ProcedureSeed[] = [
       },
       {
         code: "ein-attente",
-        titre: "Attendre l'EIN — MAIS il ne bloque pas la création du compte",
+        titre: "EIN reçu le 09/09/2026 — il ne bloque plus rien",
         detail:
-          "L'IRS renvoie le numéro au prestataire désigné (formulaire 8821), qui le transmet. Trois à cinq semaines.\n\n" +
+          "REÇU : l'IRS a renvoyé le numéro au prestataire désigné (formulaire 8821), confirmé le 09/09/2026 (fiche de l'entité). Le profil de paiement Google et l'ouverture bancaire sont désormais débloqués — voir la procédure « Compte bancaire ».\n\n" +
           "CE QU'IL BLOQUE, ET CE QU'IL NE BLOQUE PAS — c'est la confusion qui coûte le plus de temps ici :\n" +
           "· Il NE bloque PAS la création du compte développeur (25 $) : celle-ci demande le D-U-N-S, obtenu.\n" +
           "· Il NE bloque PAS la publication d'une app GRATUITE.\n" +
@@ -329,6 +329,19 @@ export const PROCEDURES: ProcedureSeed[] = [
         lien: "https://play.google.com/console/signup",
         attention:
           "Le type de compte ne se change pas après coup : il faudrait en recréer un, donc racheter les 25 $ et refaire toute la vérification. Et la dénomination légale se colle au caractère près — « Marwell Studio » saisi de travers chez D&B le 19/08 a suffi à ouvrir un dossier parasite.",
+      },
+      {
+        code: "play-parcours-reel",
+        titre: "Relever le parcours réel de l'inscription (écrans dans l'ordre)",
+        detail:
+          "La procédure ne décrit volontairement PAS l'ordre des écrans : il change au fil des versions de la Play Console, et un cheminement inventé fait suivre des étapes qui n'existent pas. On le relève EN LE FAISANT, ici.\n\n" +
+          "RELEVÉ du 14/09/2026 — après le choix de l'organisation, la console ouvre une section « À propos de vous » :\n" +
+          "1. « Votre expérience avec la Play Console et Android » — texte libre 0/5000. Réponse prête dans les valeurs ci-dessus, à RELIRE avec tes impressions réelles.\n" +
+          "2. « Autres comptes Google » — avez-vous utilisé un autre compte Google pour accéder à la Play Console ces 6 derniers mois ? Critère exact dans les valeurs ci-dessus ; répondre VRAI.\n\n" +
+          "COMPLÉTER cet ordre à chaque nouvel écran rencontré : c'est ce relevé qui fera gagner du temps à la prochaine app, puis à Apple.",
+        qui: "humain",
+        attention:
+          "La question « Autres comptes Google » est recoupée (appareil, adresse, historique) : une réponse fausse peut suspendre le compte définitivement. Créer un compte Google bloqué n'est PAS un accès Play Console.",
       },
       {
         code: "compte-verification",
@@ -641,7 +654,7 @@ export const PROCEDURES: ProcedureSeed[] = [
     id: "compte-bancaire",
     titre: "Compte bancaire — quelle adresse, et faut-il en ouvrir deux ?",
     pourquoi:
-      "Le compte bancaire n'est pas une démarche isolée : c'est un maillon de la CHAÎNE D'ENCAISSEMENT. EIN → compte bancaire → profil de paiement Google → une vente peut être encaissée. Tant qu'un maillon manque, une app publiée ne rapporte rien — et la doctrine dit de ne jamais retarder une vente. L'EIN est aujourd'hui le goulot : déposé le 18/08/2026, il passe par l'IRS en fax ou téléphone (associé étranger), trois à cinq semaines.",
+      "Le compte bancaire n'est pas une démarche isolée : c'est un maillon de la CHAÎNE D'ENCAISSEMENT. EIN → compte bancaire → profil de paiement Google → une vente peut être encaissée. Tant qu'un maillon manque, une app publiée ne rapporte rien — et la doctrine dit de ne jamais retarder une vente. L'EIN n'est plus le goulot : reçu le 09/09/2026, il a débloqué l'ouverture, et les comptes sont ouverts. Ce qui reste sur la chaîne est le PROFIL DE PAIEMENT Google.",
     rang: 3,
     valeurs: [
       { label: "Nom du compte (obligatoire, à l'identique)", valeur: "MARNWELL LLC",
@@ -659,8 +672,8 @@ export const PROCEDURES: ProcedureSeed[] = [
       { label: "Adresse de l'entité", valeur: "15442 Ventura Blvd, Ste 201-2828, Sherman Oaks, CA 91403, USA",
         aide: "La même que chez D&B et Google. La suite « 201-2828 » fait partie de l'adresse." },
       { label: "État de constitution", valeur: "New Mexico" },
-      { label: "Numéro fiscal fédéral (EIN)", valeur: "EN ATTENTE — bloque l'ouverture", alerte: true,
-        aide: "Aucune banque d'affaires américaine n'ouvre un compte sans EIN. Cette démarche ne peut pas commencer avant qu'il arrive." },
+      { label: "Numéro fiscal fédéral (EIN)", valeur: "OBTENU — ne bloque plus l'ouverture (voir la fiche de l'entité)",
+        aide: "Il conditionnait l'ouverture (aucune banque d'affaires n'ouvre sans EIN), désormais reçu. Le numéro ne figure dans aucun dépôt : gestionnaire de mots de passe et base du projet e-commerce." },
       { label: "Role — 1er choix si « Other » accepte du texte", valeur: "Managing Member",
         aide: "Le menu Mercury (CEO, COO, CTO, CFO, Founder, President, General Partner, Finance Team, Other) ne propose PAS le terme d'une LLC. Si « Other » ouvre un champ libre, y écrire « Managing Member » : c'est le titre exact de l'Operating Agreement ET celui déclaré à Dun & Bradstreet. Deux registres qui disent la même chose, c'est une question de moins." },
       { label: "Role — sinon", valeur: "CEO",
@@ -679,10 +692,10 @@ export const PROCEDURES: ProcedureSeed[] = [
     etapes: [
       {
         code: "banque-attendre-ein",
-        titre: "Attendre l'EIN — rien ne peut commencer avant",
+        titre: "EIN reçu — l'ouverture était conditionnée, elle est faite",
         detail:
-          "Aucune banque d'affaires américaine (ni Mercury, ni Relay, ni Wise Business) n'ouvre un compte au nom d'une LLC sans son numéro fiscal fédéral. C'est une vérification réglementaire, pas une préférence : il n'y a pas de contournement.\n\n" +
-          "CE QUI PEUT SE FAIRE PENDANT L'ATTENTE, et qui fait gagner une journée le moment venu : rassembler les trois documents (Certificate of Organization, Operating Agreement, passeport) et vérifier que contact@marnwellstudio.com est relevée.",
+          "Aucune banque d'affaires américaine (ni Mercury, ni Relay, ni Wise Business) n'ouvre un compte au nom d'une LLC sans son numéro fiscal fédéral : c'était une vérification réglementaire, pas une préférence.\n\n" +
+          "ÉTAT : EIN reçu le 09/09/2026, compte(s) ouvert(s). Ce qui reste sur la chaîne d'encaissement n'est plus bancaire : c'est le PROFIL DE PAIEMENT Google, qui exige le compte (voir « Les voies d'encaissement »).",
         qui: "attente",
       },
       {

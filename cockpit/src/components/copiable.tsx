@@ -96,9 +96,39 @@ export function BlocCopiable({
   intro?: string;
   valeurs: { label: string; valeur: string; aide?: string; alerte?: boolean }[];
 }) {
+  const [toutCopie, setToutCopie] = useState(false);
+
+  // Copier TOUT le bloc d'un geste : sur un formulaire qui enchaîne dix
+  // champs (D&B, Play, paiement), on colle plusieurs valeurs de suite.
+  // Un aller-retour par champ sur un téléphone, c'est dix gestes — et
+  // chaque aller-retour est une occasion de se tromper de champ.
+  const copierTout = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        valeurs.map((v) => `${v.label} : ${v.valeur}`).join("\n"),
+      );
+      setToutCopie(true);
+      setTimeout(() => setToutCopie(false), 2000);
+    } catch {
+      // Presse-papiers refusé : les valeurs restent copiables une à une.
+    }
+  };
+
   return (
     <div style={{ marginTop: 18 }}>
-      <h3 style={{ fontSize: "0.95rem", marginBottom: 4 }}>{titre}</h3>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <h3 style={{ fontSize: "0.95rem", margin: 0 }}>{titre}</h3>
+        {valeurs.length > 1 && (
+          <button
+            type="button"
+            onClick={copierTout}
+            aria-label="Copier toutes les valeurs du bloc"
+            className={`kv-copier${toutCopie ? " fait" : ""}`}
+          >
+            {toutCopie ? "copié ✓" : `copier les ${valeurs.length}`}
+          </button>
+        )}
+      </div>
       {intro && (
         <p className="meta" style={{ marginTop: 0, marginBottom: 12 }}>
           {intro}
