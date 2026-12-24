@@ -40,6 +40,26 @@ export const FR: Textes = {
     surStore: 'Google Play',
     lienConfidentialite: 'Confidentialité',
     lienSupport: 'Aide',
+    defiFamille: {
+      titre: 'Trois réflexes pour comprendre l’IA en famille, dès 6 ans',
+      intro: 'Lisez ces trois questions ensemble. Laissez votre enfant expliquer son choix, puis ouvrez la réponse. Aucune IA, aucun compte ni information à saisir.',
+      etapes: [
+        {
+          titre: '1. Quelle demande est la plus claire : « Donne-moi une idée » ou « Propose trois jeux sans écran, à faire à deux à la maison en dix minutes » ?',
+          corps: 'La deuxième. Elle précise le but, le nombre de personnes, le lieu et le temps disponible. Ces détails aident une machine à donner une réponse plus utile.',
+        },
+        {
+          titre: '2. Une machine affirme : « Le Soleil tourne autour de la Terre en 24 heures. » Faut-il la croire ou vérifier ?',
+          corps: 'Vérifier ! La Terre tourne sur elle-même, ce qui donne l’impression que le Soleil se déplace dans le ciel. Une machine peut se tromper, même quand elle paraît sûre. Cherchez dans un livre de sciences fiable ou demandez à un adulte de confiance.',
+        },
+        {
+          titre: '3. Pour demander une idée de dessin, faut-il donner son nom complet et le nom de son école à une machine ?',
+          corps: 'Non. Décrivez le dessin, pas votre identité. Vous pourriez demander une image d’un renard roux dans la neige sans partager d’informations personnelles.',
+        },
+      ],
+      note: 'Pour les adultes : reprenez ces questions une semaine plus tard. Demandez à votre enfant pourquoi il choisit chaque réponse, et pas seulement s’il s’en souvient.',
+      cta: 'Voir PromptLandia sur Google Play',
+    },
     refusTitre: 'Ce que nous refusons',
     refusIntro:
       'Une app pour enfants gagne l’essentiel de son argent avec ce que nous refusons de faire. C’est tout le propos : autant l’écrire ici plutôt que de l’enterrer dans une politique.',

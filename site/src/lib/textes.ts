@@ -57,6 +57,13 @@ export type Textes = {
     surStore: string;
     lienConfidentialite: string;
     lienSupport: string;
+    defiFamille: {
+      titre: string;
+      intro: string;
+      etapes: [Carte, Carte, Carte];
+      note: string;
+      cta: string;
+    };
     refusTitre: string;
     refusIntro: string;
     refus: Carte[];

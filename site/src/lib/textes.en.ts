@@ -36,6 +36,26 @@ export const EN: Textes = {
     surStore: 'Google Play',
     lienConfidentialite: 'Privacy',
     lienSupport: 'Support',
+    defiFamille: {
+      titre: 'Three AI habits for families, ages 6+',
+      intro: 'Read these three questions together. Let your child explain their choice, then open the answer. No AI, account or information to enter.',
+      etapes: [
+        {
+          titre: '1. Which request is clearer: “Give me an idea” or “Suggest three screen-free games for two people to play at home in ten minutes”?',
+          corps: 'The second request. It explains the goal, the number of people, the place and the time available. Those details help a machine give a more useful answer.',
+        },
+        {
+          titre: '2. A machine says: “The Sun goes around Earth every 24 hours.” Should you believe it, or check?',
+          corps: 'Check! Earth spins, which makes the Sun appear to move across the sky. A machine can sound confident and still be wrong. Look in a reliable science book or ask a trusted grown-up.',
+        },
+        {
+          titre: '3. To ask for a drawing idea, should you tell a machine your full name and school?',
+          corps: 'No. Describe what you want to draw rather than who you are. You can ask for a picture of a red fox in the snow without sharing personal details.',
+        },
+      ],
+      note: 'For grown-ups: try these questions again in a week. Ask your child why they chose each answer, not just whether they remember it.',
+      cta: 'View PromptLandia on Google Play',
+    },
     refusTitre: 'What we refuse',
     refusIntro:
       'A children’s app makes most of its money from the things we will not do. That is the whole point, so it is written here rather than buried in a policy.',
