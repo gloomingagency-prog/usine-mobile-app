@@ -163,6 +163,40 @@ export const EN: Textes = {
     publiePar: (denom) => `Published by ${denom}.`,
   },
 
+  suppressionDonnees: {
+    metaTitre: 'Delete some of my data',
+    metaDescription:
+      'How to delete a child profile or part of your PromptLandia data without deleting your Marnwell Studio account.',
+    titre: 'Delete some of your data',
+    chapeau: 'PromptLandia, by Marnwell Studio: you can erase part of your data and keep your account.',
+    enfantTitre: 'Delete a child profile — from inside the app, immediate',
+    enfantCorps: 'Open Profile → Account settings → tap the child’s profile → Delete this profile, and confirm.',
+    enfantNote:
+      'Behind a parental check, so a child cannot trigger it. The parent account and the other profiles stay untouched.',
+    enfantEfface: [
+      'The child’s first name and avatar.',
+      'Their progress: finished lessons, experience points, streaks, badges and rewards.',
+      'Everything they wrote in the Workshop.',
+      'Their daily learning time records and the parent report built from them.',
+    ],
+    parMailTitre: 'Any other data — by email',
+    parMailCorps: 'from the email address of the account, with the subject',
+    parMailObjet: 'Delete some of my data',
+    parMailExemples: [
+      'Say what you want erased, for example: the texts written in the Workshop, or the learning time history.',
+      'We reply by email once the deletion is done.',
+    ],
+    parMailDelai: 'Timeframe: usually within two working days, and within one month at the latest.',
+    conserveTitre: 'What is not deleted',
+    conserve: [
+      'The parent account (email address and credentials): to erase it, delete the account.',
+      'Anonymous crash reports, with no account or profile identifier, kept at most 90 days.',
+      'Purchase records held by Google Play or the App Store, which belong to the store.',
+    ],
+    compteEntier: 'To erase everything, account included:',
+    compteEntierLien: 'delete your account',
+  },
+
   legal: {
     metaTitre: 'Legal',
     metaDescription: 'Legal notice, website privacy and terms of use for Marnwell Studio.',

@@ -170,6 +170,41 @@ export const FR: Textes = {
     publiePar: (denom) => `Éditée par ${denom}.`,
   },
 
+  suppressionDonnees: {
+    metaTitre: 'Supprimer une partie de mes données',
+    metaDescription:
+      'Comment supprimer un profil enfant ou une partie de vos données PromptLandia, sans supprimer votre compte Marnwell Studio.',
+    titre: 'Supprimer une partie de vos données',
+    chapeau:
+      'PromptLandia, de Marnwell Studio : vous pouvez effacer une partie de vos données et garder votre compte.',
+    enfantTitre: 'Supprimer un profil enfant — depuis l’application, immédiat',
+    enfantCorps: 'Ouvrez Profil → Réglages du compte → touchez le profil de l’enfant → Supprimer ce profil, puis confirmez.',
+    enfantNote:
+      'Protégé par une vérification parentale : un enfant ne peut pas le déclencher. Le compte parent et les autres profils restent intacts.',
+    enfantEfface: [
+      'Le prénom et l’avatar de l’enfant.',
+      'Sa progression : leçons terminées, points d’expérience, séries, badges et récompenses.',
+      'Tout ce qu’il a écrit dans l’Atelier.',
+      'Ses relevés de temps d’apprentissage quotidien et le rapport parent qui s’y rapporte.',
+    ],
+    parMailTitre: 'Toute autre donnée — par e-mail',
+    parMailCorps: 'depuis l’adresse e-mail du compte, avec pour objet',
+    parMailObjet: 'Supprimer une partie de mes données',
+    parMailExemples: [
+      'Précisez ce que vous voulez effacer, par exemple : les textes écrits dans l’Atelier, ou l’historique du temps d’apprentissage.',
+      'Nous confirmons par retour d’e-mail une fois l’effacement fait.',
+    ],
+    parMailDelai: 'Délai : en général sous deux jours ouvrés, et au plus tard sous un mois.',
+    conserveTitre: 'Ce qui n’est pas effacé',
+    conserve: [
+      'Le compte parent (adresse e-mail et identifiants) : pour l’effacer, il faut supprimer le compte.',
+      'Les rapports de plantage anonymes, sans identifiant de compte ni de profil, conservés 90 jours au maximum.',
+      'Les enregistrements d’achat détenus par Google Play ou l’App Store, qui appartiennent à la boutique.',
+    ],
+    compteEntier: 'Pour tout effacer, compte compris :',
+    compteEntierLien: 'supprimer votre compte',
+  },
+
   legal: {
     metaTitre: 'Mentions légales',
     metaDescription:
