@@ -101,6 +101,53 @@ export function Suppression({ lang }: { lang: Lang }) {
   );
 }
 
+export function SuppressionDonnees({ lang }: { lang: Lang }) {
+  const t = T(lang).suppressionDonnees;
+  return (
+    <div className="page">
+      <h1>{t.titre}</h1>
+      <p className="chapeau">{t.chapeau}</p>
+
+      <h2>{t.enfantTitre}</h2>
+      <div className="carte">
+        <p>
+          <b>{t.enfantCorps}</b>
+        </p>
+        <p className="doux">{t.enfantNote}</p>
+      </div>
+      <ul>
+        {t.enfantEfface.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+
+      <h2>{t.parMailTitre}</h2>
+      <div className="carte">
+        <p>
+          <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(t.parMailObjet)}`}>{CONTACT}</a>{' '}
+          {t.parMailCorps} <b>{t.parMailObjet}</b>.
+        </p>
+        {t.parMailExemples.map((x) => (
+          <p key={x} className="doux">{x}</p>
+        ))}
+        <p className="doux">{t.parMailDelai}</p>
+      </div>
+
+      <h2>{t.conserveTitre}</h2>
+      <ul>
+        {t.conserve.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+
+      <p>
+        {t.compteEntier} <Link href={lien(lang, '/delete-account')}>{t.compteEntierLien}</Link>.
+      </p>
+      <p className="doux">{T(lang).suppression.publiePar(ENTITE.denomination)}</p>
+    </div>
+  );
+}
+
 export function LegalIndex({ lang }: { lang: Lang }) {
   const t = T(lang).legal;
   return (

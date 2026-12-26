@@ -133,7 +133,7 @@ export const APPS: App[] = [
     // Servie par CE site, dans les deux langues, depuis le 20/08/2026.
     // L'ancienne adresse sur le serveur de l'app redirige ici.
     confidentialite: '/apps/promptlandia/privacy',
-    store: null,
+    store: 'https://play.google.com/store/apps/details?id=com.marnwellstudio.promptlandia',
   },
 ];
 

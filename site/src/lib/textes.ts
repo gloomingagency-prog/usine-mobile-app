@@ -57,6 +57,13 @@ export type Textes = {
     surStore: string;
     lienConfidentialite: string;
     lienSupport: string;
+    defiFamille: {
+      titre: string;
+      intro: string;
+      etapes: [Carte, Carte, Carte];
+      note: string;
+      cta: string;
+    };
     refusTitre: string;
     refusIntro: string;
     refus: Carte[];
@@ -97,6 +104,28 @@ export type Textes = {
     appsTitre: string;
     voirPolitique: string;
     publiePar: (denom: string) => string;
+  };
+
+  /** Supprimer UNE PARTIE de ses données sans supprimer le compte —
+   *  l'URL facultative de la section « Sécurité des données » de Google Play. */
+  suppressionDonnees: {
+    metaTitre: string;
+    metaDescription: string;
+    titre: string;
+    chapeau: string;
+    enfantTitre: string;
+    enfantCorps: string;
+    enfantNote: string;
+    enfantEfface: string[];
+    parMailTitre: string;
+    parMailCorps: string;
+    parMailObjet: string;
+    parMailExemples: string[];
+    parMailDelai: string;
+    conserveTitre: string;
+    conserve: string[];
+    compteEntier: string;
+    compteEntierLien: string;
   };
 
   legal: {
