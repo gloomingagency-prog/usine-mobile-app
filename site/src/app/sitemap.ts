@@ -10,10 +10,14 @@ const CHEMINS = [
   { chemin: '', priorite: 1 },
   { chemin: '/support', priorite: 0.8 },
   { chemin: '/delete-account', priorite: 0.8 },
+  { chemin: '/delete-data', priorite: 0.6 },
   { chemin: '/legal', priorite: 0.4 },
   { chemin: '/legal/notice', priorite: 0.3 },
   { chemin: '/legal/privacy', priorite: 0.3 },
   { chemin: '/legal/terms', priorite: 0.3 },
+  // La politique PROPRE à chaque app : c'est l'adresse déclarée dans la
+  // Play Console, que l'examen de Google ouvre — elle doit être connue.
+  { chemin: '/apps/promptlandia/privacy', priorite: 0.5 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

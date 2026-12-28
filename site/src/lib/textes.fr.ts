@@ -40,6 +40,26 @@ export const FR: Textes = {
     surStore: 'Google Play',
     lienConfidentialite: 'Confidentialité',
     lienSupport: 'Aide',
+    defiFamille: {
+      titre: 'Trois réflexes pour comprendre l’IA en famille, dès 6 ans',
+      intro: 'Lisez ces trois questions ensemble. Laissez votre enfant expliquer son choix, puis ouvrez la réponse. Aucune IA, aucun compte ni information à saisir.',
+      etapes: [
+        {
+          titre: '1. Quelle demande est la plus claire : « Donne-moi une idée » ou « Propose trois jeux sans écran, à faire à deux à la maison en dix minutes » ?',
+          corps: 'La deuxième. Elle précise le but, le nombre de personnes, le lieu et le temps disponible. Ces détails aident une machine à donner une réponse plus utile.',
+        },
+        {
+          titre: '2. Une machine affirme : « Le Soleil tourne autour de la Terre en 24 heures. » Faut-il la croire ou vérifier ?',
+          corps: 'Vérifier ! La Terre tourne sur elle-même, ce qui donne l’impression que le Soleil se déplace dans le ciel. Une machine peut se tromper, même quand elle paraît sûre. Cherchez dans un livre de sciences fiable ou demandez à un adulte de confiance.',
+        },
+        {
+          titre: '3. Pour demander une idée de dessin, faut-il donner son nom complet et le nom de son école à une machine ?',
+          corps: 'Non. Décrivez le dessin, pas votre identité. Vous pourriez demander une image d’un renard roux dans la neige sans partager d’informations personnelles.',
+        },
+      ],
+      note: 'Pour les adultes : reprenez ces questions une semaine plus tard. Demandez à votre enfant pourquoi il choisit chaque réponse, et pas seulement s’il s’en souvient.',
+      cta: 'Voir PromptLandia sur Google Play',
+    },
     refusTitre: 'Ce que nous refusons',
     refusIntro:
       'Une app pour enfants gagne l’essentiel de son argent avec ce que nous refusons de faire. C’est tout le propos : autant l’écrire ici plutôt que de l’enterrer dans une politique.',
@@ -148,6 +168,41 @@ export const FR: Textes = {
     appsTitre: 'Applications concernées',
     voirPolitique: 'politique de confidentialité',
     publiePar: (denom) => `Éditée par ${denom}.`,
+  },
+
+  suppressionDonnees: {
+    metaTitre: 'Supprimer une partie de mes données',
+    metaDescription:
+      'Comment supprimer un profil enfant ou une partie de vos données PromptLandia, sans supprimer votre compte Marnwell Studio.',
+    titre: 'Supprimer une partie de vos données',
+    chapeau:
+      'PromptLandia, de Marnwell Studio : vous pouvez effacer une partie de vos données et garder votre compte.',
+    enfantTitre: 'Supprimer un profil enfant — depuis l’application, immédiat',
+    enfantCorps: 'Ouvrez Profil → Réglages du compte → touchez le profil de l’enfant → Supprimer ce profil, puis confirmez.',
+    enfantNote:
+      'Protégé par une vérification parentale : un enfant ne peut pas le déclencher. Le compte parent et les autres profils restent intacts.',
+    enfantEfface: [
+      'Le prénom et l’avatar de l’enfant.',
+      'Sa progression : leçons terminées, points d’expérience, séries, badges et récompenses.',
+      'Tout ce qu’il a écrit dans l’Atelier.',
+      'Ses relevés de temps d’apprentissage quotidien et le rapport parent qui s’y rapporte.',
+    ],
+    parMailTitre: 'Toute autre donnée — par e-mail',
+    parMailCorps: 'depuis l’adresse e-mail du compte, avec pour objet',
+    parMailObjet: 'Supprimer une partie de mes données',
+    parMailExemples: [
+      'Précisez ce que vous voulez effacer, par exemple : les textes écrits dans l’Atelier, ou l’historique du temps d’apprentissage.',
+      'Nous confirmons par retour d’e-mail une fois l’effacement fait.',
+    ],
+    parMailDelai: 'Délai : en général sous deux jours ouvrés, et au plus tard sous un mois.',
+    conserveTitre: 'Ce qui n’est pas effacé',
+    conserve: [
+      'Le compte parent (adresse e-mail et identifiants) : pour l’effacer, il faut supprimer le compte.',
+      'Les rapports de plantage anonymes, sans identifiant de compte ni de profil, conservés 90 jours au maximum.',
+      'Les enregistrements d’achat détenus par Google Play ou l’App Store, qui appartiennent à la boutique.',
+    ],
+    compteEntier: 'Pour tout effacer, compte compris :',
+    compteEntierLien: 'supprimer votre compte',
   },
 
   legal: {

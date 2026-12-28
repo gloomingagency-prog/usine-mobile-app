@@ -36,6 +36,26 @@ export const EN: Textes = {
     surStore: 'Google Play',
     lienConfidentialite: 'Privacy',
     lienSupport: 'Support',
+    defiFamille: {
+      titre: 'Three AI habits for families, ages 6+',
+      intro: 'Read these three questions together. Let your child explain their choice, then open the answer. No AI, account or information to enter.',
+      etapes: [
+        {
+          titre: '1. Which request is clearer: “Give me an idea” or “Suggest three screen-free games for two people to play at home in ten minutes”?',
+          corps: 'The second request. It explains the goal, the number of people, the place and the time available. Those details help a machine give a more useful answer.',
+        },
+        {
+          titre: '2. A machine says: “The Sun goes around Earth every 24 hours.” Should you believe it, or check?',
+          corps: 'Check! Earth spins, which makes the Sun appear to move across the sky. A machine can sound confident and still be wrong. Look in a reliable science book or ask a trusted grown-up.',
+        },
+        {
+          titre: '3. To ask for a drawing idea, should you tell a machine your full name and school?',
+          corps: 'No. Describe what you want to draw rather than who you are. You can ask for a picture of a red fox in the snow without sharing personal details.',
+        },
+      ],
+      note: 'For grown-ups: try these questions again in a week. Ask your child why they chose each answer, not just whether they remember it.',
+      cta: 'View PromptLandia on Google Play',
+    },
     refusTitre: 'What we refuse',
     refusIntro:
       'A children’s app makes most of its money from the things we will not do. That is the whole point, so it is written here rather than buried in a policy.',
@@ -141,6 +161,40 @@ export const EN: Textes = {
     appsTitre: 'Which apps this covers',
     voirPolitique: 'privacy policy',
     publiePar: (denom) => `Published by ${denom}.`,
+  },
+
+  suppressionDonnees: {
+    metaTitre: 'Delete some of my data',
+    metaDescription:
+      'How to delete a child profile or part of your PromptLandia data without deleting your Marnwell Studio account.',
+    titre: 'Delete some of your data',
+    chapeau: 'PromptLandia, by Marnwell Studio: you can erase part of your data and keep your account.',
+    enfantTitre: 'Delete a child profile — from inside the app, immediate',
+    enfantCorps: 'Open Profile → Account settings → tap the child’s profile → Delete this profile, and confirm.',
+    enfantNote:
+      'Behind a parental check, so a child cannot trigger it. The parent account and the other profiles stay untouched.',
+    enfantEfface: [
+      'The child’s first name and avatar.',
+      'Their progress: finished lessons, experience points, streaks, badges and rewards.',
+      'Everything they wrote in the Workshop.',
+      'Their daily learning time records and the parent report built from them.',
+    ],
+    parMailTitre: 'Any other data — by email',
+    parMailCorps: 'from the email address of the account, with the subject',
+    parMailObjet: 'Delete some of my data',
+    parMailExemples: [
+      'Say what you want erased, for example: the texts written in the Workshop, or the learning time history.',
+      'We reply by email once the deletion is done.',
+    ],
+    parMailDelai: 'Timeframe: usually within two working days, and within one month at the latest.',
+    conserveTitre: 'What is not deleted',
+    conserve: [
+      'The parent account (email address and credentials): to erase it, delete the account.',
+      'Anonymous crash reports, with no account or profile identifier, kept at most 90 days.',
+      'Purchase records held by Google Play or the App Store, which belong to the store.',
+    ],
+    compteEntier: 'To erase everything, account included:',
+    compteEntierLien: 'delete your account',
   },
 
   legal: {

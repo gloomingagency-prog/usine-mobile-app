@@ -16,6 +16,7 @@ import { lien, type Lang } from '@/lib/textes';
  */
 export function Accueil({ lang }: { lang: Lang }) {
   const t = T(lang).accueil;
+  const promptlandia = APPS.find((app) => app.slug === 'promptlandia');
 
   return (
     <>
@@ -88,6 +89,25 @@ export function Accueil({ lang }: { lang: Lang }) {
             </article>
           ))}
         </div>
+
+        {promptlandia?.store && (
+          <div className="atelier" id="defi-famille">
+            <h3>{t.defiFamille.titre}</h3>
+            <p className="intro-bloc">{t.defiFamille.intro}</p>
+            {t.defiFamille.etapes.map((etape) => (
+              <details key={etape.titre} className="carte">
+                <summary>{etape.titre}</summary>
+                <p className="doux">{etape.corps}</p>
+              </details>
+            ))}
+            <p className="atelier-note">{t.defiFamille.note}</p>
+            <p>
+              <a className="bouton bouton-vide" href={promptlandia.store}>
+                {t.defiFamille.cta}
+              </a>
+            </p>
+          </div>
+        )}
       </section>
 
       <section>
